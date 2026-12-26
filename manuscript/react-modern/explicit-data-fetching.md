@@ -1,22 +1,43 @@
 ## Explicit Data Fetching with React
 
-Re-fetching all data each time someone types in the input field isn't optimal. Since we're using a third-party API to fetch the data, its internals are out of our reach. Eventually, we will be confronted with [rate limiting](https://bit.ly/2ZaJXI8) which returns an error instead of data. To solve this problem, we will change the implementation details from implicit to explicit data (re-)fetching. In other words, the application will refetch data only if someone clicks a confirmation button.
+Fetching the data each time someone types into the input field isn't optimal. Most of the responses are for unfinished search terms which nobody is interested in, and sooner or later the API may respond with an error because of its rate limiting. To solve this problem, we will change the data fetching from implicit to explicit. In other words, the application will only fetch data if someone clicks a button.
 
-**Task:** The server-side search executes every time a user types into the input field. The new implementation should only execute a search when a user clicks a confirmation button. As long as the button is not clicked, the search term can change but isn't executed as API request.
+**Task:** The server-side search runs every time a user types into the input field. The new implementation should only run a search when a user clicks a submit button. As long as the button is not clicked, the search term can change, but there is no request.
 
 **Optional Hints:**
 
-* Add a button element to confirm the search request.
-* Create a stateful value for the confirmed search.
-* The button's event handler sets confirmed search as state by using the current search term.
-* Only when the new confirmed search is set as state, execute the side-effect to perform a server-side search.
+* Add a button element to submit the search.
+* Create a second state for the submitted search.
+* The button's event handler sets the submitted search by using the current search term.
+* The side-effect should only fetch the data when the submitted search changes.
 
-What's important with this feature is that we need a state for the fluctuating `searchTerm` and a new state for the confirmed search. But first of all, create a new button element which confirms the search and executes the data request eventually:
+What's important for this feature is that we need two states: one for the `searchTerm`, which changes with every keystroke, and one for the `search` that a user has submitted. Until now, the `searchTerm` had both jobs. Let's start with the new state. In the beginning, there should be a search for the term from the local storage as before, so we use the `searchTerm` for its initial state. Since there will be two handlers soon, rename `handleSearch` to `handleSearchInput`, also in the JSX, and add a `handleSearchSubmit` handler, which sets the submitted search:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
+function App() {
+  const [searchTerm, setSearchTerm] = useStorageState(
+    'search',
+    'React'
+  );
+
+# leanpub-start-insert
+  const [search, setSearch] = useState({ term: searchTerm });
+# leanpub-end-insert
+
   ...
+
+# leanpub-start-insert
+  const handleSearchInput = (event) => {
+# leanpub-end-insert
+    setSearchTerm(event.target.value);
+  };
+
+# leanpub-start-insert
+  const handleSearchSubmit = () => {
+    setSearch({ term: searchTerm });
+  };
+# leanpub-end-insert
 
   return (
     <div>
@@ -33,6 +54,27 @@ const App = () => {
         <strong>Search:</strong>
       </InputWithLabel>
 
+      ...
+    </div>
+  );
+}
+~~~~~~~
+
+You may wonder why the search is an object with a `term` and not just a string. We will get to it at the end of this section. Second, create a new button element below the input field which submits the search. If there is no search term, the button is disabled, so that nobody can submit an empty search:
+
+{title="src/App.jsx",lang="javascript"}
+~~~~~~~
+function App() {
+  ...
+
+  return (
+    <div>
+      <h1>My Hacker Stories</h1>
+
+      <InputWithLabel ... >
+        <strong>Search:</strong>
+      </InputWithLabel>
+
 # leanpub-start-insert
       <button
         type="button"
@@ -43,92 +85,97 @@ const App = () => {
       </button>
 # leanpub-end-insert
 
+      <hr />
+
       ...
     </div>
   );
-};
+}
 ~~~~~~~
 
-Second, we distinguish between the handler of the input field and the button. While the renamed handler of the input field still sets the stateful `searchTerm`, the new handler of the button sets the new stateful value called `url` which is derived from the *current* `searchTerm` and the static API endpoint as a new state:
+The button is there, but it doesn't make a difference yet, because typing into the input field still sends the requests. So third, the data fetching has to use the submitted `search` instead of the `searchTerm`. The URL gets longer with every section, therefore we move it to a function called `getUrl` outside of the App component. All three places with the `searchTerm` in `handleFetchStories` change:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
-  const [searchTerm, setSearchTerm] = useStorageState(
-    'search',
-    'React'
-  );
+const API_ENDPOINT =
+  'https://hn.algolia.com/api/v1/search?tags=story&query=';
 
 # leanpub-start-insert
-  const [url, setUrl] = React.useState(
-    `${API_ENDPOINT}${searchTerm}`
-  );
+function getUrl(search) {
+  return `${API_ENDPOINT}${encodeURIComponent(search.term)}`;
+}
 # leanpub-end-insert
 
+function App() {
   ...
 
+  const handleFetchStories = useCallback(() => {
 # leanpub-start-insert
-  const handleSearchInput = (event) => {
-# leanpub-end-insert
-    setSearchTerm(event.target.value);
-  };
-
-# leanpub-start-insert
-  const handleSearchSubmit = () => {
-    setUrl(`${API_ENDPOINT}${searchTerm}`);
-  };
+    if (!search.term) return;
 # leanpub-end-insert
 
-  ...
-};
-~~~~~~~
-
-Third, instead of running the data fetching side-effect on every `searchTerm` change (which happens each time the input field's value changes like we have seen before), the new stateful `url` is used whenever a user changes it by confirming a search request when clicking the button:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-const App = () => {
-  ...
-
-  const handleFetchStories = React.useCallback(() => {
     dispatchStories({ type: 'STORIES_FETCH_INIT' });
 
 # leanpub-start-insert
-    fetch(url)
+    fetch(getUrl(search))
 # leanpub-end-insert
-      .then((response) => response.json())
-      .then((result) => {
-        dispatchStories({
-          type: 'STORIES_FETCH_SUCCESS',
-          payload: result.hits,
-        });
+      .then((response) => {
+        ...
       })
-      .catch(() =>
-        dispatchStories({ type: 'STORIES_FETCH_FAILURE' })
-      );
+      .then((result) => {
+        ...
+      })
+      .catch((error) => {
+        ...
+      });
 # leanpub-start-insert
-  }, [url]);
+  }, [search]);
 # leanpub-end-insert
 
-  React.useEffect(() => {
+  useEffect(() => {
     handleFetchStories();
   }, [handleFetchStories]);
 
   ...
-};
+}
 ~~~~~~~
 
-Before the `searchTerm` was used for two cases: updating the input field's state and activating the side-effect for fetching data. Now it's only used for the former. A second state called `url` got introduced for triggering the side-effect that fetches the data which only happens when a user clicks the confirmation button.
+Now you can type whatever you want into the input field without a single request. The `search` only changes when you click the button. This leads to a new `handleFetchStories` function, which runs the side-effect. The `searchTerm` is responsible for the input field, and the `search` is responsible for the data fetching. We still need the check for an empty term, because someone could clear the input field and reload the page. Then the application starts with an empty search.
+
+Couldn't the button's handler just call the function for the data fetching? It could, but then there would be two places which start a request: the effect for the first search and the handler for all the others. With the `search` as state, there is only one: Whenever the search changes, the effect fetches the stories for it.
+
+This leaves the question of why the `search` is an object. Let's assume it was a string. The state is `'React'`, you click the button without changing the input field, and the handler sets the state to `'React'` again. For React nothing has changed, so there is no re-rendering, no side-effect, and no request. This sounds reasonable, until a request fails: You see "Something went wrong ...", you click the button to try it again, and nothing happens.
+
+With an object, it's different. You have learned in the last section that two functions with the same code are not equal. The same is true for two objects with the same properties:
+
+{title="Code Playground",lang="javascript"}
+~~~~~~~
+console.log('React' === 'React');
+// true
+
+console.log({ term: 'React' } === { term: 'React' });
+// false
+~~~~~~~
+
+The handler creates a new object with every click. That's always a new state for React, so every click on the button sends a request, even if the term is the same. This is also why we pass the whole `search` object to the `getUrl` function and not only its `term`: The request belongs to the search that a user has submitted, not to its text. Keep it this way, because it will be important again once React Compiler takes care of the dependencies in the section about performance.
+
+One thing is still inconvenient: When you press the "Enter" key in the input field, nothing happens. We will take care of it when we get to forms.
 
 ### Exercises:
 
-* Compare your source code against the author's [source code](https://tinyurl.com/8k7fmj6p).
-  * Recap all the [source code changes](https://tinyurl.com/4we2j96f) from this section.
-  * Optional: If you are using TypeScript, check out the author's source code [here](https://bit.ly/42tCHUa).
+* Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_explicit-data-fetching).
+  * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_memoized-handler...2026_explicit-data-fetching) from this section.
+  * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_explicit-data-fetching-ts).
+* Dismiss a story and click the button without changing the search term. Why is the story back?
+* Type a new search term into the input field, but don't click the button. Then reload the page. Which stories do you see, and why?
 
 ### Interview Questions:
 
-* Question: Why is `useState` instead of `useStorageState` used for the `url` state management?
-  * Answer: We do not want to remember the `url` in the browser's local storage, because it's already derived from a static string (here: `API_ENDPOINT`) and the `searchTerm` which already comes from the browser's local storage.
-* Question: Why is there no check for an empty `searchTerm` in the `handleFetchStories` function anymore?
-  * Answer: Preventing a server-side search happens in the new button, because it gets disabled whenever there is no `searchTerm`.
+* Question: Why do we need two states, `searchTerm` and `search`?
+  * Answer: The `searchTerm` is the text in the input field and changes with every keystroke. The `search` is what a user has submitted, and only this one leads to a request.
+* Question: Why is the `search` an object and not a string?
+  * Answer: Every click on the button creates a new object, which is a new state for React. With a string, submitting the same term again (e.g. after an error) wouldn't do anything.
+* Question: Why does `useState` manage the `search` and not our custom hook `useStorageState`?
+  * Answer: We don't need to store it, because its initial state comes from the `searchTerm`, which is already in the local storage.
+* Question: The button is disabled if there is no search term. Why do we still check for an empty term before fetching the data?
+  * Answer: Because the application could start with an empty term from the local storage. In this case, nobody has clicked the button.

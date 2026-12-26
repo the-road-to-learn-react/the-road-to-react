@@ -1,21 +1,27 @@
 ## Third-Party Libraries in React
 
-We previously introduced the native fetch API (which the browser provides) to perform requests to the Hacker News API. However, not all browsers support this, especially the older ones. Also, once you start testing your application in a [headless browser environment](https://bit.ly/3ncFfSs), issues can arise with the fetch API, because the actual browser is not there. There are a couple of ways to make fetch work in older browsers ([polyfills](https://bit.ly/3ASC86Y)) and in tests (isomorphic fetch), but these concepts are a bit off-task for the purpose of this learning experience.
+So far, we have used the browser's native `fetch()` function to perform requests to the Hacker News API. It does the job, and because it comes with every browser, there is nothing to install. However, there are many libraries out there which solve such everyday problems in a more convenient way. In this section, you will learn how to add a third-party library to your project by replacing `fetch()` with a popular library called [axios](https://github.com/axios/axios).
 
-One alternative is to substitute the native fetch API with a stable library like [axios](https://bit.ly/3jjEupg), which performs asynchronous requests to remote APIs. In this section, we will discover how to substitute a library -- a native API of the browser in this case -- with another library from the npm registry.
+Why would anyone use a library if the browser can do it too? There are two reasons in our case. First, we had to check `response.ok` ourselves, because the promise from `fetch()` doesn't reject if the server responds with an error. It's easy to forget this check. With axios, the promise rejects in this case without any help from us. And second, there is less code to write, because axios also turns the JSON into a JavaScript object for you. In addition, axios is used in many projects, so you will most likely come across it at work.
 
-If you know how to install axios via npm and use it as replacement for the browser's fetch API, go ahead and implement it yourself. Otherwise, the book will guide you through the implementation. First, install axios from the command line:
+If you know how to install axios via npm and how to use it as a replacement for `fetch()`, go ahead and implement it yourself. Otherwise, the book will guide you through the implementation. First, install axios from the command line. If your development server is running there, open a second command line and navigate to your project's folder:
 
 {title="Command Line",lang="text"}
 ~~~~~~~
 npm install axios
 ~~~~~~~
 
-Second, import axios in your App component's file:
+Afterward, you will find axios in the `dependencies` of your *package.json* file next to React. Second, import axios in the file of your App component:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-import * as React from 'react';
+import {
+  useCallback,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 # leanpub-start-insert
 import axios from 'axios';
 # leanpub-end-insert
@@ -23,19 +29,23 @@ import axios from 'axios';
 ...
 ~~~~~~~
 
-You can use `axios` instead of `fetch`. Its usage looks almost identical to the native fetch API: It takes the URL as an argument and returns a promise. You don't have to transform the returned response to JSON anymore, since axios wraps the result into a data object in JavaScript for you. Just make sure to adapt your code to the returned data structure:
+If the message `Failed to resolve import "axios" from "src/App.jsx"` covers the page, axios isn't installed yet. The message may stay there after the installation, so reload the page in this case.
+
+Third, use `axios.get()` instead of `fetch()`. It takes the URL as an argument and returns a promise as well. Delete the whole first `then()` with the check for `response.ok` and the `response.json()`, because axios does both for us. Only the payload needs a small change:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
+function App() {
   ...
 
-  const handleFetchStories = React.useCallback(() => {
+  const handleFetchStories = useCallback(() => {
+    if (!search.term) return;
+
     dispatchStories({ type: 'STORIES_FETCH_INIT' });
 
 # leanpub-start-insert
     axios
-      .get(url)
+      .get(getUrl(search))
 # leanpub-end-insert
       .then((result) => {
         dispatchStories({
@@ -45,36 +55,54 @@ const App = () => {
 # leanpub-end-insert
         });
       })
-      .catch(() =>
-        dispatchStories({ type: 'STORIES_FETCH_FAILURE' })
-      );
-  }, [url]);
+      .catch((error) => {
+        console.error(error);
+        dispatchStories({ type: 'STORIES_FETCH_FAILURE' });
+      });
+  }, [search]);
 
   ...
-};
+}
 ~~~~~~~
 
-In this code, we call axios `axios.get()` for an explicit [HTTP GET request](https://mzl.la/3n5kUyi), which is the same HTTP method we used by default with the browser's native fetch API. You can use other HTTP methods such as HTTP POST with `axios.post()` as well. We can see with these examples that axios is a powerful library for performing requests to remote APIs. I recommend it over the native fetch API when requests become complex, working with older browsers, or for testing.
+The `result` is the whole response, and axios puts the JavaScript object with the `hits` into its `data` property. This `data` has nothing to do with the `data` in our `stories` state, they just happen to have the same name. If you forget this change, you will see a blank page, and the console says `Cannot read properties of undefined (reading 'map')`.
+
+For a user, the application works the same way. To see that the errors are still covered, add `page=x&` to the `API_ENDPOINT` again, like we did when we used `fetch()` for the first time:
+
+{title="Code Playground",lang="javascript"}
+~~~~~~~
+const API_ENDPOINT =
+  'https://hn.algolia.com/api/v1/search?page=x&tags=story&query=';
+~~~~~~~
+
+The page shows "Something went wrong ...", and there is an `AxiosError: Request failed with status code 400` in the console, this time without a check of our own. Undo this change afterward. Keep in mind that axios cannot know about every failure though. For example, if a server sends a maintenance page with a status code for success, there is no error for axios, but there are no `hits` either.
+
+The `get()` stands for an [HTTP GET request](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/GET), which is used to read data. It's what `fetch()` does by default too. If you want to send data to an API, for example to create a new story, you need a POST request with `axios.post()`.
+
+So should you always use axios? No. For an application like ours, `fetch()` with a check for `response.ok` is just as good. We will continue with axios, but whenever you want to install a library, ask yourself whether it saves you enough work to be worth it.
+
+This question is about more than convenience, because every library is code from someone else that runs on your machine and in your application. On 31 March 2026, an attacker took over the npm account of axios' lead maintainer and [published two versions with malware](https://github.com/axios/axios/issues/10636), 1.14.1 and 0.30.4. They were removed after about three hours. The versions that you get today are not affected, but it can happen to every library. There are a few things that you can do about it:
+
+* Keep the *package-lock.json* file and add it to your Git repository. It makes sure that everybody on the team installs the same versions, and not one that has just been published.
+* Don't be the first one to install a new version. With `npm install axios --min-release-age=7`, npm only takes versions which are older than seven days. The two versions from above were gone long before that.
+* Run `npm audit` from time to time. It tells you about known security problems in your dependencies.
 
 ### Exercises:
 
-* Compare your source code against the author's [source code](https://tinyurl.com/34bm9s62).
-  * Recap all the [source code changes](https://tinyurl.com/3hvu5r85) from this section.
-  * Optional: If you are using TypeScript, check out the author's source code [here](https://bit.ly/3Ss6Yyb).
-* Read more about [popular libraries in React](https://www.robinwieruch.de/react-libraries/).
-* Optional: Read more about [axios](https://bit.ly/3jjEupg).
+* Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_third-party-libraries).
+  * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_explicit-data-fetching...2026_third-party-libraries) from this section.
+  * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_third-party-libraries-ts).
+* Read more about [the first steps with axios](https://axios.rest/pages/getting-started/first-steps). The examples there use `await`, which we will get to know in the next section.
+* Optional: Read more about [popular libraries in React](https://www.robinwieruch.de/react-libraries/).
+* Run `npm audit` on the command line and check what it says about your project.
 
 ### Interview Questions:
 
-* Question: What is Axios in the context of React?
-  * Answer: Axios is a popular JavaScript library for making HTTP requests, commonly used in React applications for data fetching.
-* Question: How does Axios differ from the Fetch API in React?
-  * Answer: Axios is a third-party library providing additional features and a more convenient API compared to the native Fetch API.
-* Question: Why might you choose Axios over Fetch in a React project?
-  * Answer: Axios offers features like automatic JSON parsing, request/response interceptors, and better browser support, making it a preferred choice for many developers.
-* Question: How do you make a GET request using Axios in React?
-  * Answer: Use axios.get(url) to make a GET request in React with Axios.
-* Question: How is error handling done in Axios requests in React?
-  * Answer: Axios provides a .catch() method to handle errors in the request.
-* Question: What is the main advantage of using Fetch API in React?
-  * Answer: The Fetch API is built into modern browsers, eliminating the need for additional dependencies and making it a lightweight choice for simple scenarios.
+* Question: How do you add a third-party library to a React project?
+  * Answer: By installing it with `npm install` on the command line and importing it in the file where you need it.
+* Question: What is the difference between axios and `fetch()` if the server responds with an error?
+  * Answer: The promise from axios rejects, so the error ends up in the `catch()`. The promise from `fetch()` doesn't reject, so you have to check `response.ok` yourself.
+* Question: What speaks for using `fetch()` instead of axios?
+  * Answer: It comes with the browser, so there is no dependency that you have to install and keep up to date.
+* Question: Why should you add the *package-lock.json* file to your Git repository?
+  * Answer: Because it contains the exact versions of all dependencies, so that everybody on the team installs the same ones.

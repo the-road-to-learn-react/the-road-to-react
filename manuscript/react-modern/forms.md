@@ -1,12 +1,14 @@
 ## Forms in React
 
-There is no modern application that doesn't use forms. A form is just a proper vehicle to submit data via a button from various input controls (e.g. input field, checkbox, radio button, slider). Earlier we introduced a new button to fetch data explicitly with a button click. We'll advance its use with a proper HTML form, which encapsulates the button and input field for the search term with its label.
+There is hardly any modern application without forms. A form is just a vehicle to submit data from various input controls (e.g. input field, checkbox, radio button, slider) with a button. Earlier we introduced a button to fetch data explicitly. Now we'll put this button, the input field for the search term, and its label into a proper HTML form.
 
-Forms aren't much different in React's JSX than in HTML. We'll implement it in two refactoring steps with some HTML/JavaScript. First, wrap the input field and button into an HTML form element:
+Forms aren't much different in React's JSX than in HTML. We will implement ours in two versions: first with an event handler, which works in every version of React, and afterward with an action, which is the newer way. The second version is the one that we will keep.
+
+Let's start with the form itself. Wrap the input field and the button into an HTML form element. The `handleSearchSubmit` handler moves from the button's `onClick` attribute to the form's `onSubmit` attribute, and the button's `type` changes from `button` to `submit`:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
+function App() {
   ...
 
   return (
@@ -27,10 +29,8 @@ const App = () => {
 
 # leanpub-start-insert
         <button type="submit" disabled={!searchTerm}>
-# leanpub-end-insert
           Submit
         </button>
-# leanpub-start-insert
       </form>
 # leanpub-end-insert
 
@@ -39,63 +39,67 @@ const App = () => {
       ...
     </div>
   );
-};
+}
 ~~~~~~~
 
-Instead of passing the `handleSearchSubmit()` handler to the button, it's used in the new form element's `onSubmit` attribute. The button receives a new `type` attribute called `submit`, which indicates that the form element's `onSubmit` handles the click and not the button. Next, since the handler is used for the form event, it executes `preventDefault()` additionally on React's synthetic event. This prevents the HTML form's native behavior which would lead to a browser reload:
+A button with the type `submit` submits the form that surrounds it. So it's not the button anymore which has the handler, but the form. And there is a second way to submit a form: pressing the "Enter" key in the input field. Give it a try and keep an eye on the page.
+
+Did you notice it? The search seems to work, but the whole page reloads. You can also tell by the URL in the address bar, which has a `?` at the end now. That's the native behavior of an HTML form: The browser sends the data to a server and loads the page again. We only see the right stories, because the search term comes back from the local storage. However, in a React application we want to take care of what happens next ourselves. We already mentioned the solution when we talked about event handlers. It's the event's `preventDefault()` method:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
+function App() {
   ...
 
 # leanpub-start-insert
   const handleSearchSubmit = (event) => {
-# leanpub-end-insert
-    setUrl(`${API_ENDPOINT}${searchTerm}`);
-
-# leanpub-start-insert
     event.preventDefault();
 # leanpub-end-insert
+
+    setSearch({ term: searchTerm });
   };
 
   ...
-};
+}
 ~~~~~~~
 
-Now we can execute the search feature with the keyboard's "Enter" key, because we are using a form instead of just a standalone button. In the next two steps, we will separate the whole form into a new SearchForm component. If you want to go ahead yourself, do not hesitate. Anyway, this is how the form can be extracted into its own component:
+Now you can search with the button and with the "Enter" key, and the page doesn't reload anymore. That's convenient for everyone, and even more so for people who don't use a mouse.
+
+Next, we will move the whole form into a new SearchForm component. If you want to go ahead yourself, do not hesitate. This is how the form can be extracted into its own component. It receives the search term and both handlers as props:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
+function App() { ... }
+
 # leanpub-start-insert
-const SearchForm = ({
-  searchTerm,
-  onSearchInput,
-  onSearchSubmit,
-}) => (
-  <form onSubmit={onSearchSubmit}>
-    <InputWithLabel
-      id="search"
-      value={searchTerm}
-      isFocused
-      onInputChange={onSearchInput}
-    >
-      <strong>Search:</strong>
-    </InputWithLabel>
+function SearchForm({ searchTerm, onSearchInput, onSearchSubmit }) {
+  return (
+    <form onSubmit={onSearchSubmit}>
+      <InputWithLabel
+        id="search"
+        value={searchTerm}
+        isFocused
+        onInputChange={onSearchInput}
+      >
+        <strong>Search:</strong>
+      </InputWithLabel>
 
-    <button type="submit" disabled={!searchTerm}>
-      Submit
-    </button>
-  </form>
-);
+      <button type="submit" disabled={!searchTerm}>
+        Submit
+      </button>
+    </form>
+  );
+}
 # leanpub-end-insert
+
+function InputWithLabel({ ... }) { ... }
 ~~~~~~~
 
-The new component is instantiated in the App component. The App component still manages the state for the form though, because the state triggers the data request in the App component where the requested data will eventually get passed as props (here: `stories.data`) to the List component:
+In the App component, delete the form with everything in it and use the new component in its place. The App component still manages the state, because it needs the submitted search for fetching the data:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
+function App() {
   ...
 
   return (
@@ -112,6 +116,238 @@ const App = () => {
 
       <hr />
 
+      ...
+    </div>
+  );
+}
+~~~~~~~
+
+That's a form in React with an event handler: The input field and the button are in a form element, the button has the type `submit`, and the form's `onSubmit` handler takes care of the rest. You will see this version in many React projects.
+
+### Exercises:
+
+* Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_forms-onsubmit).
+  * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_async-await...2026_forms-onsubmit) from this section.
+  * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_forms-onsubmit-ts).
+* Read more about [preventDefault for events in React](https://www.robinwieruch.de/react-preventdefault/).
+* Change the button's `type` back to `button`. What happens when you click it, and what happens when you press "Enter"? The browser still submits a form with only one input field when you press "Enter", even without a submit button. Undo your change afterward.
+
+## Forms with Actions
+
+In HTML, a form can have an `action` attribute with the URL of the server which should receive the form's data. Since version 19, React allows us to pass a function to this attribute instead. This function is called an **action**, and React runs it when a user submits the form. Don't confuse it with the actions that we dispatch to our reducer. They only share the name.
+
+What's the benefit of it? React calls the function with the data of the form. With `onSubmit`, our handler had to get the search term from the state. An action gets everything that a user has entered from the form itself. With one input field, that's not a big difference. But imagine a form with ten of them. In addition, React prevents the native browser behavior for us, so there is no `preventDefault()` that you could forget.
+
+The form's data only includes input fields which have a name, and ours doesn't have one yet. So first, give the input field a `name` attribute in the InputWithLabel component. We can use the `id` for it, which is `search` in our case:
+
+{title="src/App.jsx",lang="javascript"}
+~~~~~~~
+function InputWithLabel({ ... }) {
+  ...
+
+  return (
+    <>
+      <label htmlFor={id}>{children}</label>
+      &nbsp;
+      <input
+        ref={inputRef}
+        id={id}
+# leanpub-start-insert
+        name={id}
+# leanpub-end-insert
+        type={type}
+        value={value}
+        onChange={onInputChange}
+      />
+    </>
+  );
+}
+~~~~~~~
+
+Second, replace the whole `handleSearchSubmit` handler in the App component with a function called `searchAction`, and pass it to the SearchForm component instead of the `onSearchSubmit` prop. Continue with the SearchForm component below before you save the file, because both components have to match:
+
+{title="src/App.jsx",lang="javascript"}
+~~~~~~~
+function App() {
+  ...
+
+# leanpub-start-insert
+  const searchAction = (formData) => {
+    setSearch({ term: formData.get('search') });
+  };
+# leanpub-end-insert
+
+  return (
+    <div>
+      <h1>My Hacker Stories</h1>
+
+      <SearchForm
+        searchTerm={searchTerm}
+        onSearchInput={handleSearchInput}
+# leanpub-start-insert
+        searchAction={searchAction}
+# leanpub-end-insert
+      />
+
+      ...
+    </div>
+  );
+}
+~~~~~~~
+
+And third, use the new prop in the SearchForm component. The form's `action` attribute replaces the `onSubmit` attribute:
+
+{title="src/App.jsx",lang="javascript"}
+~~~~~~~
+# leanpub-start-insert
+function SearchForm({ searchTerm, onSearchInput, searchAction }) {
+# leanpub-end-insert
+  return (
+# leanpub-start-insert
+    <form action={searchAction}>
+# leanpub-end-insert
+      ...
+    </form>
+  );
+}
+~~~~~~~
+
+When a user submits the form, React collects the values of all input fields with a name in a `FormData` object and passes it to our action. This object comes from the browser, and its `get()` method returns the value for a name. If nothing happens when you submit the form, and the console is empty too, compare the `name` of the input field with the one in `formData.get('search')`. If they don't match, there is no value, and our check for an empty term stops the request.
+
+For a user, nothing has changed. You should still be able to search with the button and with the "Enter" key. Note that React resets the input fields of a form after its action has run. Ours keeps its text, because it's a controlled element, so its value comes from React's state.
+
+So which version should you use? React recommends the action for new code, but `onSubmit` is not outdated. It gives you access to the event, and you will find it in many existing applications. For the rest of this book, we will continue with the action.
+
+### Checkpoint
+
+A lot has happened since the last checkpoint, so here is the complete *src/App.jsx* file again. If your application doesn't work as expected, compare your file with it before you continue with the next section:
+
+{title="src/App.jsx",lang="javascript"}
+~~~~~~~
+import {
+  useCallback,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
+import axios from 'axios';
+
+function storiesReducer(state, action) {
+  switch (action.type) {
+    case 'STORIES_FETCH_INIT':
+      return {
+        ...state,
+        isLoading: true,
+        isError: false,
+      };
+    case 'STORIES_FETCH_SUCCESS':
+      return {
+        ...state,
+        isLoading: false,
+        isError: false,
+        data: action.payload,
+      };
+    case 'STORIES_FETCH_FAILURE':
+      return {
+        ...state,
+        isLoading: false,
+        isError: true,
+      };
+    case 'REMOVE_STORY':
+      return {
+        ...state,
+        data: state.data.filter(
+          (story) => action.payload.objectID !== story.objectID
+        ),
+      };
+    default:
+      throw new Error('Unknown action: ' + action.type);
+  }
+}
+
+function useStorageState(key, initialState) {
+  const [value, setValue] = useState(
+    localStorage.getItem(key) ?? initialState
+  );
+
+  useEffect(() => {
+    localStorage.setItem(key, value);
+  }, [value, key]);
+
+  return [value, setValue];
+}
+
+const API_ENDPOINT =
+  'https://hn.algolia.com/api/v1/search?tags=story&query=';
+
+function getUrl(search) {
+  return `${API_ENDPOINT}${encodeURIComponent(search.term)}`;
+}
+
+function App() {
+  const [searchTerm, setSearchTerm] = useStorageState(
+    'search',
+    'React'
+  );
+
+  const [search, setSearch] = useState({ term: searchTerm });
+
+  const [stories, dispatchStories] = useReducer(storiesReducer, {
+    data: [],
+    isLoading: false,
+    isError: false,
+  });
+
+  const handleFetchStories = useCallback(async () => {
+    if (!search.term) return;
+
+    dispatchStories({ type: 'STORIES_FETCH_INIT' });
+
+    try {
+      const result = await axios.get(getUrl(search));
+
+      dispatchStories({
+        type: 'STORIES_FETCH_SUCCESS',
+        payload: result.data.hits,
+      });
+    } catch (error) {
+      console.error(error);
+      dispatchStories({ type: 'STORIES_FETCH_FAILURE' });
+    }
+  }, [search]);
+
+  useEffect(() => {
+    handleFetchStories();
+  }, [handleFetchStories]);
+
+  const handleRemoveStory = (item) => {
+    dispatchStories({
+      type: 'REMOVE_STORY',
+      payload: item,
+    });
+  };
+
+  const handleSearchInput = (event) => {
+    setSearchTerm(event.target.value);
+  };
+
+  const searchAction = (formData) => {
+    setSearch({ term: formData.get('search') });
+  };
+
+  return (
+    <div>
+      <h1>My Hacker Stories</h1>
+
+      <SearchForm
+        searchTerm={searchTerm}
+        onSearchInput={handleSearchInput}
+        searchAction={searchAction}
+      />
+
+      <hr />
+
       {stories.isError && <p>Something went wrong ...</p>}
 
       {stories.isLoading ? (
@@ -121,98 +357,113 @@ const App = () => {
       )}
     </div>
   );
-};
+}
+
+function SearchForm({ searchTerm, onSearchInput, searchAction }) {
+  return (
+    <form action={searchAction}>
+      <InputWithLabel
+        id="search"
+        value={searchTerm}
+        isFocused
+        onInputChange={onSearchInput}
+      >
+        <strong>Search:</strong>
+      </InputWithLabel>
+
+      <button type="submit" disabled={!searchTerm}>
+        Submit
+      </button>
+    </form>
+  );
+}
+
+function InputWithLabel({
+  id,
+  value,
+  type = 'text',
+  onInputChange,
+  isFocused,
+  children,
+}) {
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    if (isFocused && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [isFocused]);
+
+  return (
+    <>
+      <label htmlFor={id}>{children}</label>
+      &nbsp;
+      <input
+        ref={inputRef}
+        id={id}
+        name={id}
+        type={type}
+        value={value}
+        onChange={onInputChange}
+      />
+    </>
+  );
+}
+
+function List({ list, onRemoveItem }) {
+  return (
+    <ul>
+      {list.map((item) => (
+        <Item
+          key={item.objectID}
+          item={item}
+          onRemoveItem={onRemoveItem}
+        />
+      ))}
+    </ul>
+  );
+}
+
+function Item({ item, onRemoveItem }) {
+  return (
+    <li>
+      <span>
+        <a href={item.url}>{item.title}</a>
+      </span>
+      <span>{item.author}</span>
+      <span>{item.num_comments}</span>
+      <span>{item.points}</span>
+      <span>
+        <button type="button" onClick={() => onRemoveItem(item)}>
+          Dismiss
+        </button>
+      </span>
+    </li>
+  );
+}
+
+export default App;
 ~~~~~~~
 
-Forms aren't much different in React than in plain HTML. When we have input fields and a button to submit data from them, we can give our HTML more structure by wrapping it into a form element with a `onSubmit` attribute. The button that executes the submission therefore needs the "submit" `type` to refer the process to the form element's handler. After all, it makes it more accessible for keyboard users as well.
+This is the end of the fundamentals. Take a moment to scroll through the file. In the beginning, there was only a component with a headline. By now, it's an application which gets real data from a remote API, and you have typed every line of it yourself. It doesn't look like much yet, and there are still a few features missing, for example sorting the stories or getting more than 20 of them. The next section shows you where the road goes from here.
 
 ### Exercises:
 
-* Compare your source code against the author's [source code](https://tinyurl.com/mra85b3s).
-  * Recap all the [source code changes](https://tinyurl.com/3ecdcpje) from this section.
-  * Optional: If you are using TypeScript, check out the author's source code [here](https://bit.ly/42qnJ18).
-* Read more about [forms in React](https://www.robinwieruch.de/react-form/).
-* Try what happens without using `preventDefault`.
-  * Read more about [preventDefault for events in React](https://www.robinwieruch.de/react-preventdefault/).
+* Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_forms-actions).
+  * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_forms-onsubmit...2026_forms-actions) from this section.
+  * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_forms-actions-ts).
+* Read more about [form actions](https://react.dev/reference/react-dom/components/form#handle-form-submission-with-an-action-prop). You can stop when you reach the section about Server Functions.
+* Read more about [forms in React](https://www.robinwieruch.de/react-form/). The article uses `onSubmit` for its forms.
+* Optional: Read more about [form data in React](https://www.robinwieruch.de/react-form-data/) and about [showing a loading state for a form](https://www.robinwieruch.de/react-form-loading-pending-action/). Both articles use TypeScript.
+* Submit a search. Then remove the `value` and `onChange` attributes from the input field in the InputWithLabel component, reload the page, and submit another one. What happens to your text? Undo your changes afterward.
 
 ### Interview Questions:
 
-* Questions: How do you handle form input in React?
-  * Answers: In React, form input is typically managed using state. Each input field has a corresponding state variable, and the value of the input is set to the state.
-* Questions: What is the purpose of the onChange event in React forms?
-  * Answers: The onChange event is used to capture user input in real-time and update the state accordingly, ensuring the form reflects the latest input.
-* Questions: How can you prevent the default form submission behavior in React?
-  * Answers: Use the e.preventDefault() method within the form's submit handler to prevent the default form submission behavior.
-* Questions: What is controlled and uncontrolled form input in React?
-  * Answers: Controlled form input is when React state manages the input value. Uncontrolled input is when the DOM handles the input, and React does not track its state.
-* Questions: How do you perform form validation in React?
-  * Answers: Form validation in React is typically done by checking the input values against certain conditions or using validation libraries. The onSubmit handler is a common place to implement validation.
-* Questions: What is the purpose of the value attribute in form inputs?
-  * Answers: The value attribute sets the initial value of a form input and ensures that the input is controlled by React state.
-* Questions: How can you handle multiple form inputs with a single onChange handler in React?
-  * Answers: Use the name attribute on each input field and access the corresponding value using event.target.name in the onChange handler.
-* Questions: What is the role of the onSubmit event in React forms?
-  * Answers: The onSubmit event is triggered when the form is submitted. It's where you handle form validation, data processing, or any other actions related to the form submission.
-
-## Forms with Actions
-
-React forms are a powerful tool to submit data. In the previous section, we introduced a form to submit a search term to fetch data from an API. We used the `onSubmit` event handler to trigger the data fetching process. In this section, we'll introduce a new concept to the form: the `action` attribute. The `action` attribute is a standard HTML attribute that specifies the URL where the form data should be submitted. When using React, you can pass in an action function to the form component, which will be executed when the form is submitted:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
-const SearchForm = ({ searchTerm, onSearchInput, searchAction }) => (
-  <form action={searchAction}>
-# leanpub-end-insert
-    <InputWithLabel
-      id="search"
-      value={searchTerm}
-      isFocused
-      onInputChange={onSearchInput}
-    >
-      <strong>Search:</strong>
-    </InputWithLabel>
-
-    <button type="submit" disabled={!searchTerm}>
-      Submit
-    </button>
-  </form>
-);
-~~~~~~~
-
-Instead of passing the submit handler to the form's `onSubmit` attribute, we pass a new `searchAction` function to the form's `action` attribute:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-<SearchForm
-  searchTerm={searchTerm}
-  onSearchInput={handleSearchInput}
-# leanpub-start-insert
-  searchAction={searchAction}
-# leanpub-end-insert
-/>
-~~~~~~~
-
-Since we are closer to the native form behavior, we can remove the `preventDefault()` call from the submit handler:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
-const searchAction = () => {
-# leanpub-end-insert
-  setUrl(`${API_ENDPOINT}${searchTerm}`);
-
-# leanpub-start-insert
-  // event.preventDefault(); <--- we don't need this anymore
-# leanpub-end-insert
-};
-~~~~~~~
-
-Moving forward with React 19, the `action` attribute will be used over the `onSubmit` attribute to submit form data, because it takes more advantage of the native form behavior. Optionally the form action's function signature would give you access to the [form data](https://tinyurl.com/bddjd59s), which can be useful for form validation or other form-related tasks.
-
-### Exercises:
-
-* Compare your source code against the author's [source code](https://tinyurl.com/4nchwt46).
-  * Recap all the [source code changes](https://tinyurl.com/2vnwf7ty) from this section.
-* Read more about [React and FormData](https://www.robinwieruch.de/react-form-data/).
-* Read more about [Forms and their Loading State](https://www.robinwieruch.de/react-form-loading-pending-action/).
+* Question: Why do you need `preventDefault()` in an `onSubmit` handler?
+  * Answer: Because the browser reloads the page when a form is submitted. The method prevents this native behavior.
+* Question: Why should an input field and its button be in a form element?
+  * Answer: Because a user can submit the form with the button or by pressing the "Enter" key in the input field, and both do the same.
+* Question: What does a form action receive as an argument?
+  * Answer: A `FormData` object with the values of all input fields which have a `name` attribute. You can read a value with `formData.get('search')`.
+* Question: What is the difference between `onSubmit` and `action` in React?
+  * Answer: An `onSubmit` handler receives the event and has to prevent the native browser behavior itself. An action receives the form's data, and React prevents the native behavior.
