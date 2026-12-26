@@ -13,7 +13,7 @@ We will get there in three steps: push the project to GitHub, prepare it for its
 
 ### Push the Project to GitHub
 
-If you haven't used Git so far, go back to the end of the setup section now. It explains how to install Git, tell it your name, and save your project with a first commit. If you have been using it all along, make sure that your latest changes are committed, and that you are not on the branch of a side path anymore. You can see it with `git branch`, where a star marks the current branch. If your latest code is still on such a branch, for example because you kept the styled application, bring it to your own branch first with `git switch main` (or `master`) and `git merge styling`.
+If you haven't used Git so far, go back to the end of the setup section now. It explains how to install Git, tell it your name, and save your project with a first commit. If you have been using it all along, make sure that your latest changes are committed, and that you are not on the branch of a side path anymore. You can see it with `git branch`, where a star marks the current branch. If your latest code is still on such a branch, for example because you kept the styled application, bring it to your own branch first: Run `git switch main` (or `master`), and then `git merge` with the name of the one branch that you want to keep (e.g. `git merge styling`).
 
 Next, you need an account on [GitHub](https://github.com/). Once you are signed in, click the plus icon in the upper-right corner and select *New repository*. Then fill out the form:
 
@@ -33,6 +33,14 @@ git push -u origin main
 The first command tells Git where the repository on GitHub is, and gives this place the short name `origin`. The second one names your current branch `main`. Depending on your version of Git, it may have had this name already, or it was called `master`. GitHub writes the command with a capital `-M`, which would replace another branch with this name without asking, so the small one is safer. And the third one uploads all your commits. You only need the `-u` for the first time. It connects your branch with the one on GitHub, so from now on `git push` is enough.
 
 With the first push, GitHub wants to know who you are. If you are on Windows, a window should open where you can sign in, because the needed tool comes with Git. If the command line asks you for a password instead, don't be surprised that the password of your account doesn't work there. GitHub doesn't accept it anymore. In this case, install the [GitHub CLI](https://cli.github.com/), run `gh auth login`, and choose *GitHub.com*, *HTTPS*, *Yes* for authenticating Git, and the login with a web browser. Afterward, push again. You can find the details in [GitHub's documentation](https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git).
+
+If the push says `Repository not found`, there is most likely a typo in the address. Running the first command again doesn't help, because it only says `error: remote origin already exists.` Copy the address from the page on GitHub, change it with the following command, and push again:
+
+{title="Command Line",lang="text"}
+~~~~~~~
+git remote set-url origin https://github.com/<username>/hacker-stories.git
+git push -u origin main
+~~~~~~~
 
 Reload the page on GitHub. You should see the files of your project there, except for the *node_modules/* and *dist/* folders, because they are listed in the *.gitignore* file.
 
@@ -71,7 +79,7 @@ We could build the application on our machine and upload the *dist/* folder. But
 
 First, tell GitHub Pages that the files will come from a workflow. Open your repository on GitHub and click *Settings* in the row below its name. In the sidebar, click *Pages*. Under *Build and deployment*, there is a menu with the name *Source*. Select *GitHub Actions* there. GitHub may suggest a few templates now, but we don't need them, because we write the file ourselves.
 
-Second, create a new file in your project. GitHub only finds it if it's in the *.github/workflows/* folder, so mind the dot and the spelling. The name of the file itself is up to you:
+Second, create a new file in your project. GitHub only finds it if it's in the *.github/workflows/* folder, so mind the dot and the spelling. In VSCode, you can type the whole path as the name of a new file next to your *package.json* file, and the folders are created for you. The name of the file itself is up to you:
 
 {title=".github/workflows/deploy.yml",lang="yaml"}
 ~~~~~~~
@@ -169,7 +177,7 @@ GitHub Pages is a good fit for learning projects and demos, but GitHub doesn't a
 * Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_github-pages).
   * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_performance...2026_github-pages) from this section.
 * Change something that you can see on the page, for example the `<title>` in the *index.html* file. Commit and push it, and watch how it gets online without any further work.
-* Change the headline in the App component without changing the test for it, and push it. What happens to the run and what happens to your page? Undo your change afterward.
+* Change the headline in the App component without changing the test for it, and push it. What happens to the run and what happens to your page? Undo your change afterward, then commit and push again.
 * Optional: Read more about [GitHub Actions](https://docs.github.com/en/actions/get-started/understand-github-actions).
 * Optional: If you own a domain, [connect it to your page](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site). What do you have to change in the *vite.config.ts* file for it?
 

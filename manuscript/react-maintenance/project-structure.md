@@ -289,7 +289,7 @@ You don't have to decide on a structure at the start of a project. Begin with a 
   * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_project-structure-ts).
 * Read more about [JavaScript's import and export statements](https://www.robinwieruch.de/javascript-import-export/).
 * Read more about [how a folder structure grows along with a React project](https://www.robinwieruch.de/react-folder-structure/). You can stop when you reach the section about boundaries between features, because the rest is for very large projects.
-* Move your files into the domain-oriented folder structure from this section. Which imports do you have to change? Undo your changes afterward, because the book continues with the flat list of files.
+* Move your files into the domain-oriented folder structure from this section. Which imports do you have to change? The book continues with the flat list of files, so commit your changes first, and then try it on a branch like in the roadmap, for example with `git switch -c folders`. Afterward, commit again and go back with `git switch -`. If you don't use Git, try it in a copy of your project.
 
 ### Interview Questions:
 

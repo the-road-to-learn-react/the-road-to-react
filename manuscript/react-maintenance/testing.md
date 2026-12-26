@@ -75,7 +75,7 @@ There are three functions from Vitest in this file:
 
 You can almost read the assertion like a sentence: expect true to be true. The words *truthy* and *falsy* in the description are what JavaScript developers call values which are treated as true or false.
 
-Now start the tests with your new script. Since your development server keeps its command line busy, use a second one for it:
+Now start the tests with your new script (short: `npm test`). Since your development server keeps its command line busy, use a second one for it:
 
 {title="Command Line",lang="text"}
 ~~~~~~~
@@ -372,7 +372,7 @@ This is what they are for:
 * *@testing-library/jest-dom* adds matchers for HTML elements to Vitest, for example one that checks whether a button is disabled.
 * *@testing-library/user-event* acts like a user who clicks and types.
 
-Vitest has to know about jsdom. It shares the configuration file with Vite, so open the *vite.config.js* file and add a `test` property. The `defineConfig` function has to come from `vitest/config` instead of `vite` now, because this version of the function knows about tests. If you have more plugins in there from the styling sections, keep them:
+Vitest has to know about jsdom. It shares the configuration file with Vite, so open the *vite.config.js* file and add a `test` property. Also, import the `defineConfig` function from `vitest/config` instead of `vite`. The tests run with both, but only this version has a type for the `test` property, which matters once we use TypeScript. If you have more plugins in there from the styling sections, keep them:
 
 {title="vite.config.js",lang="javascript"}
 ~~~~~~~
@@ -693,7 +693,7 @@ describe('SearchForm', () => {
 
 `getByLabelText` finds the input field by its label. So this test also makes sure that the label and the input field are connected. The input field and its label come from the InputWithLabel component, which the SearchForm component renders as a child component. We don't need another test file for it, because React Testing Library renders everything, like in a real application.
 
-There are three more things that the SearchForm component does. Try to write a test for each of them yourself. You already know everything that you need, except for `user.type()`, which takes an element and a text, and the `toBeDisabled` matcher:
+There are three more things that the SearchForm component does. You already know everything that you need to test them, except for `user.type()`, which takes an element and a text, the `toBeDisabled` matcher, and `mock.calls`. That's where a mock function remembers the arguments of all its calls, so `mock.calls[0][0]` is the first argument of the first call. Try to write the three tests yourself:
 
 * It calls `onSearchInput` when a user types a character.
 * It calls `searchAction` with the form data when a user submits the form.
@@ -759,7 +759,7 @@ describe('SearchForm', () => {
 });
 ~~~~~~~
 
-The second one of these tests needs an explanation. React calls our `searchAction` with a form data object, and we want to look into this object. A mock function remembers all its calls in `mock.calls`, which is an array of arrays: The first `[0]` stands for the first call, and the second `[0]` for the first argument of this call.
+In the second one of these tests, React calls our `searchAction` with a form data object. We get this object from `mock.calls`, and then we can look into it with `get()`, like the App component does.
 
 Break it once: Remove `name={id}` from the InputWithLabel component. Without a name, the input field isn't part of the form data anymore, so the search doesn't work. The test says `expected null to be 'React'`. Undo the change afterward.
 
@@ -881,7 +881,7 @@ it('fetches stories and renders them', () => {
 });
 ~~~~~~~
 
-This test fails with `Unable to find an element with the text: React`, although nothing is wrong with our application. If you scroll through the HTML below the message, you can see that it still says "Loading ...". The promise from our mock resolves right away, but React needs a moment to render the stories. The test doesn't wait for it. That's what `findByText` is for. Replace the last line with the following two, and make the function of the test `async`:
+This test fails with `Unable to find an element with the text: React`, although nothing is wrong with our application. If you scroll through the HTML below the message, you can see that it still says "Loading ...". (The long `action` of the form, which contains an `Error`, comes from React and isn't the problem.) The promise from our mock resolves right away, but React needs a moment to render the stories. The test doesn't wait for it. That's what `findByText` is for. Replace the last line with the following two, and make the function of the test `async`:
 
 {title="src/App.test.jsx",lang="javascript"}
 ~~~~~~~
@@ -1121,7 +1121,7 @@ called with [ Array(1) ]
 Undo the change. There are four more features which are worth a test. If you want to practice, write them yourself first:
 
 * The application remembers only the last five searches.
-* If a user searches for the same term twice, there is only one button for it.
+* If a user searches for the same term twice, and then for something else, there is only one button for the first term.
 * The "More" button adds the next page to the list. After the last page, the button is gone.
 * If there is a search term in the local storage, the application starts with it.
 
@@ -1317,9 +1317,10 @@ Your tests stay in the project from now on, so keep them running while you conti
 
 ### Exercises:
 
-* Close two of the gaps, and break each feature once to see that your test finds it:
+* Close three of the gaps, and break each feature once to see that your test finds it:
   * If there is an empty search term in the local storage, the application doesn't send a request. Hint: There is a `toHaveBeenCalled` matcher, and you can put `.not` in front of it.
   * If the list is sorted by "Title" in reverse order and a user clicks "Points", the points start with their normal order.
+  * If a user types something into the input field without submitting it, "More" still loads the next page of the current search. Hint: To break it, replace `search.term` with `searchTerm` in the `handleMore` function.
 * Optional: Read more about [writing tests with Playwright](https://playwright.dev/docs/writing-tests), and write an E2E test which opens your application and searches for a story.
 
 ### Interview Questions:

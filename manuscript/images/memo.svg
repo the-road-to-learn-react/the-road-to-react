@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 508" role="img" aria-labelledby="memo-title memo-desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 482" role="img" aria-labelledby="memo-title memo-desc">
   <title id="memo-title">You type, and List renders for nothing</title>
-  <desc id="memo-desc">You type into the input field of SearchForm, but the stories stay the same. On the left, the default: App, SearchForm and List all render again, the console shows B:App and B:List. On the right, with memo and useCallback or with React Compiler: App and SearchForm render again, but List is skipped, because all its props are the same as before. The console shows only B:App.</desc>
+  <desc id="memo-desc">You type into the input field of SearchForm, but the stories stay the same. On the left, the default: App, SearchForm and List all render again, the console shows B:App and B:List. On the right, memoized by hand or with React Compiler: App and SearchForm render again, but List is skipped, because all its props are the same as before. The console shows only B:App.</desc>
 
   <!-- shared: start (copy unchanged into every figure) -->
   <style>
@@ -26,7 +26,7 @@
   </defs>
   <!-- shared: end -->
 
-  <rect class="paper" width="540" height="508"/>
+  <rect class="paper" width="540" height="482"/>
   <path class="marker" d="M79 24 L461 20 L458 49 L82 52Z"/>
   <text x="270" y="42">you type, but the stories stay the same</text>
   <g transform="translate(0 44)">
@@ -66,7 +66,6 @@
   <text class="left strong" x="292" y="322">console:</text>
   <text class="left" x="382" y="322">B:App</text>
   <text x="270" y="392">only App and List have a log</text>
-  <text x="270" y="424">memoized: with memo and useCallback,</text>
-  <text x="270" y="450">or with React Compiler</text>
+  <text x="270" y="424">memoized: by hand, or with React Compiler</text>
   </g>
 </svg>
