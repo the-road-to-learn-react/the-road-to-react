@@ -1,6 +1,6 @@
 ## React Component Composition
 
-Essentially, a React application is a bunch of React components arranged in the shape of a tree. When you learned about using components as elements in JSX, you saw that they are used like any other HTML element. However, until now we have only used them as self-closing tags (e.g. `<InputWithLabel />`). What if a React element could have an opening and a closing tag, with something in between, just like an HTML element?
+In the last section, we passed the label as a prop to our InputWithLabel component, but React has another way to do this, which looks more like HTML. Essentially, a React application is a bunch of React components arranged in the shape of a tree. When you learned about using components as elements in JSX, you saw that they are used like any other HTML element. However, until now we have only used them as self-closing tags (e.g. `<InputWithLabel />`). What if a React element could have an opening and a closing tag, with something in between, just like an HTML element?
 
 Let's try it with our label. Instead of passing the text with the `label` prop, we want to put it between the tags of the InputWithLabel component. Remove the `label` prop and replace the self-closing tag with an opening and a closing tag:
 

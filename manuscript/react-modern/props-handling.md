@@ -2,7 +2,7 @@
 
 Props are passed from parent to child down the component tree. Since we use props to transport information from component to component frequently, and sometimes via other components which are in between, it is useful to know a few tricks to make passing props more convenient.
 
-The first one of them, props destructuring, is used in almost every React application, and we will use it for the rest of this book. The other ones are optional. They will teach you different JavaScript/React patterns, but you can still build complete React applications without them. So only the next part changes our application. Everything after it is there for reading, or for trying it out and undoing it afterward.
+The first one of them, props destructuring, is used in almost every React application, and we will use it for the rest of this book. The other ones are optional. They will teach you different JavaScript/React patterns, but you can still build complete React applications without them. So only the next part changes our application.
 
 ### Props Destructuring via Object Destructuring
 
@@ -114,11 +114,104 @@ function Item({ item }) {
 }
 ~~~~~~~
 
-This should be the basic lesson learned from this section, and it's the version that we will continue to use. Your application works the same as before, and there should be no `props.` left in it. If you want to learn more about JavaScript objects in React, the next two parts show you two optional variations of the List and Item components.
+This should be the basic lesson learned from this section, and it's the version that we will continue to use. Your application works the same as before, and there should be no `props.` left in it.
+
+### Checkpoint
+
+We have changed the same file in many small steps by now, so here is the complete *src/App.jsx* file at this point. If your application doesn't work as expected, compare your file with it before you continue:
+
+{title="src/App.jsx",lang="javascript"}
+~~~~~~~
+import { useState } from 'react';
+
+function App() {
+  const stories = [
+    {
+      title: 'React',
+      url: 'https://react.dev/',
+      author: 'Jordan Walke',
+      num_comments: 3,
+      points: 4,
+      objectID: 0,
+    },
+    {
+      title: 'Redux',
+      url: 'https://redux.js.org/',
+      author: 'Dan Abramov, Andrew Clark',
+      num_comments: 2,
+      points: 5,
+      objectID: 1,
+    },
+  ];
+
+  const [searchTerm, setSearchTerm] = useState('React');
+
+  const handleSearch = (event) => {
+    setSearchTerm(event.target.value);
+  };
+
+  const searchedStories = stories.filter((story) =>
+    story.title.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+    <div>
+      <h1>My Hacker Stories</h1>
+
+      <Search search={searchTerm} onSearch={handleSearch} />
+
+      <hr />
+
+      <List list={searchedStories} />
+    </div>
+  );
+}
+
+function Search({ search, onSearch }) {
+  return (
+    <div>
+      <label htmlFor="search">Search: </label>
+      <input
+        id="search"
+        type="text"
+        value={search}
+        onChange={onSearch}
+      />
+    </div>
+  );
+}
+
+function List({ list }) {
+  return (
+    <ul>
+      {list.map((item) => (
+        <Item key={item.objectID} item={item} />
+      ))}
+    </ul>
+  );
+}
+
+function Item({ item }) {
+  return (
+    <li>
+      <span>
+        <a href={item.url}>{item.title}</a>
+      </span>
+      <span>{item.author}</span>
+      <span>{item.num_comments}</span>
+      <span>{item.points}</span>
+    </li>
+  );
+}
+
+export default App;
+~~~~~~~
+
+The rest of this section is optional, and the application stays as printed here. If you want to learn more about JavaScript objects in React, the next two parts show you two variations of the List and Item components. Just read them, or try them out and undo them afterward.
 
 ### Nested Destructuring (Advanced)
 
-The `item` in the Item component has something in common with the `props` from before: They are both JavaScript objects. Also, even though the `item` object has already been destructured from the `props` in the Item component's function signature, it isn't directly used in the Item component. The `item` object only passes its information (object properties) to the elements. So we could destructure it as well. Let's get started with *nested destructuring* and how it works. First, an object in an object without destructuring:
+The `item` in the Item component is a JavaScript object, just like the `props` from before. The Item component doesn't use the object itself either, but only its properties. So we could destructure it as well, right where we destructure the `props`. This is called *nested destructuring*. First, an object in an object without destructuring:
 
 {title="Code Playground",lang="javascript"}
 ~~~~~~~
@@ -151,41 +244,7 @@ console.log(firstName + ' has a pet called ' + name);
 // "Robin has a pet called Trixi"
 ~~~~~~~
 
-In the Item component, nested destructuring helps us to gather all the needed information of the `item` object in the function signature, so that we can use it immediately in the component's elements:
-
-{title="Code Playground",lang="javascript"}
-~~~~~~~
-// Variation 1: Nested Destructuring
-
-function Item({
-# leanpub-start-insert
-  item: {
-    title,
-    url,
-    author,
-    num_comments,
-    points,
-  },
-# leanpub-end-insert
-}) {
-  return (
-    <li>
-      <span>
-# leanpub-start-insert
-        <a href={url}>{title}</a>
-# leanpub-end-insert
-      </span>
-# leanpub-start-insert
-      <span>{author}</span>
-      <span>{num_comments}</span>
-      <span>{points}</span>
-# leanpub-end-insert
-    </li>
-  );
-}
-~~~~~~~
-
-However, nested destructuring introduces lots of clutter through indentations in the function signature. While it's not the most readable option here, it can be useful in other scenarios.
+In the Item component (variation 1), the function signature would become `function Item({ item: { title, url, author, num_comments, points } })`, and the elements could use `{title}` instead of `{item.title}`. However, this introduces lots of clutter in the function signature. While it's not the most readable option here, it can be useful in other scenarios.
 
 ### Spread and Rest Operators (Advanced)
 
@@ -337,97 +396,6 @@ Rules of thumb:
 * Use the rest operator when you only want to split out certain properties from your props object.
 * Use nested destructuring only when it improves readability.
 
-### Checkpoint
-
-We have changed the same file in many small steps by now, so here is the complete *src/App.jsx* file at this point. If your application doesn't work as expected, or if you have tried the optional variations, compare your file with it before you continue:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-import { useState } from 'react';
-
-function App() {
-  const stories = [
-    {
-      title: 'React',
-      url: 'https://react.dev/',
-      author: 'Jordan Walke',
-      num_comments: 3,
-      points: 4,
-      objectID: 0,
-    },
-    {
-      title: 'Redux',
-      url: 'https://redux.js.org/',
-      author: 'Dan Abramov, Andrew Clark',
-      num_comments: 2,
-      points: 5,
-      objectID: 1,
-    },
-  ];
-
-  const [searchTerm, setSearchTerm] = useState('React');
-
-  const handleSearch = (event) => {
-    setSearchTerm(event.target.value);
-  };
-
-  const searchedStories = stories.filter((story) =>
-    story.title.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  return (
-    <div>
-      <h1>My Hacker Stories</h1>
-
-      <Search search={searchTerm} onSearch={handleSearch} />
-
-      <hr />
-
-      <List list={searchedStories} />
-    </div>
-  );
-}
-
-function Search({ search, onSearch }) {
-  return (
-    <div>
-      <label htmlFor="search">Search: </label>
-      <input
-        id="search"
-        type="text"
-        value={search}
-        onChange={onSearch}
-      />
-    </div>
-  );
-}
-
-function List({ list }) {
-  return (
-    <ul>
-      {list.map((item) => (
-        <Item key={item.objectID} item={item} />
-      ))}
-    </ul>
-  );
-}
-
-function Item({ item }) {
-  return (
-    <li>
-      <span>
-        <a href={item.url}>{item.title}</a>
-      </span>
-      <span>{item.author}</span>
-      <span>{item.num_comments}</span>
-      <span>{item.points}</span>
-    </li>
-  );
-}
-
-export default App;
-~~~~~~~
-
 ### Exercises:
 
 * Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_props-handling).
@@ -442,7 +410,7 @@ export default App;
   * Answer: With curly braces around the names of the props, for example `function Search({ search, onSearch }) { ... }`.
 * Question: Why is array destructuring used for `useState` and object destructuring for props?
   * Answer: Because `useState` returns an array, whereas props are an object. With an array, you can give the entries any name, which is useful when a component uses `useState` more than once.
-* Question: What does `<Item {...item} />` do?
+* Question: What does `<Item {...item} />` do? (Advanced)
   * Answer: It passes every property of the `item` object as its own prop to the Item component.
-* Question: What is the difference between the spread operator and the rest operator?
+* Question: What is the difference between the spread operator and the rest operator? (Advanced)
   * Answer: The spread operator puts all properties of an object into another object or a JSX element. The rest operator collects the remaining properties of an object when it is destructured.

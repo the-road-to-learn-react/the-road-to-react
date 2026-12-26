@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 648" role="img" aria-labelledby="finished-app-title finished-app-desc">
-  <title id="finished-app-title">The app you build, and the chapters that build it</title>
+  <title id="finished-app-title">The app you build, and the sections that build it</title>
   <desc id="finished-app-desc">A drawing of the finished Hacker Stories app with seven numbered parts. 1: the headline My Hacker Stories, from Meet the React Component and React JSX. 2: the search field with its Submit button, from Controlled Components and Forms. 3: buttons with the last searches, from Remember Last Searches. 4: the header row with Title, Author, Comments, Points and Actions, from Sorting and Reverse Sort. 5: the rows with the stories, from Lists and Data Fetching. 6: the Dismiss button in every row, from Inline Handler. 7: the More button, from Paginated Fetch.</desc>
 
   <!-- shared: start (copy unchanged into every figure) -->
@@ -86,9 +86,9 @@
   <path class="box small" d="M70 316 Q107 312 144 315 Q146 332 143 350 Q107 353 71 349 Q68 332 70 316Z"/>
   <text x="107" y="338">More</text>
 
-  <!-- the chapters -->
+  <!-- the sections -->
   <path class="marker" d="M143 388 L398 384 L395 413 L146 416Z"/>
-  <text x="270" y="406">the chapters that build it</text>
+  <text x="270" y="406">the sections that build it</text>
   <g class="num" transform="translate(110 438)"><circle r="13"/><text y="6">1</text></g>
   <text class="left" x="134" y="444">Meet the React Component, React JSX</text>
   <g class="num" transform="translate(110 468)"><circle r="13"/><text y="6">2</text></g>

@@ -1,6 +1,6 @@
 ## Imperative React
 
-React is inherently **declarative**. This means that you describe *what* you want to see, and React takes care of *how* to get there. When you implement JSX, you tell React what elements you want to see, not how to create these elements. When you implement a hook for state, you tell React what you want to manage as a stateful value and not how to manage it. And when you implement an event handler, you do not have to add a listener to an element yourself. The opposite is called **imperative**: You give instructions step by step, the way you would do it without React. Compare both ways for a button:
+So far, we have described all our components with JSX and left the rest to React. That's because React is inherently **declarative**. This means that you describe *what* you want to see, and React takes care of *how* to get there. When you implement JSX, you tell React what elements you want to see, not how to create these elements. When you implement a hook for state, you tell React what you want to manage as a stateful value and not how to manage it. And when you implement an event handler, you do not have to add a listener to an element yourself. The opposite is called **imperative**: You give instructions step by step, the way you would do it without React. Compare both ways for a button:
 
 {title="Code Playground",lang="javascript"}
 ~~~~~~~

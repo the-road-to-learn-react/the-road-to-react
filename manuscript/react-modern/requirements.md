@@ -34,35 +34,8 @@ If you're new to npm or need a refresher, this [npm crash course](https://www.ro
 
 Optionally, I recommend managing your project with **Git** while we go through this book. Git is a version control system, which means that you can save the state of your project (read: commit it) whenever you want. So you can see what changes were made if you make a mistake, or go back to a version that worked. **GitHub** is a website where you can store your projects online. It's a great way to share your code later with other people, but you don't need it for using Git on your own machine.
 
-You can verify whether Git is already installed with `git --version`. If it's not, you can [install it from the Git website](https://git-scm.com/install/). Afterward, tell Git your name and your email. You only have to do this once on your machine, but without it your first commit will most likely fail:
-
-{title="Command Line",lang="text"}
-~~~~~~~
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
-~~~~~~~
-
-Git saves your name and email with every commit. So if you share your project on GitHub one day, other people will be able to see them.
-
-We don't have a project yet, but we will create it in the next section. Once you have it, come back here and run the following commands in the project's folder:
-
-{title="Command Line",lang="text"}
-~~~~~~~
-git init
-git add .
-git commit -m "Setup"
-~~~~~~~
-
-The first command creates a Git repository for your project. You need it only once, and you can ignore the hints that it may show you about the name of a branch. The other two commands add all your changes and commit them with a message. Run these two again after every section of this book, each time with a new message (e.g. the name of the section). From the second commit on, Git can show you everything that you have changed between the last two commits:
-
-{title="Command Line",lang="text"}
-~~~~~~~
-git diff HEAD~1 HEAD
-~~~~~~~
-
-If the output fills the whole command line, you can leave it by pressing `q`. If you want to learn more about Git and how to use it with GitHub, I've written a [short guide](https://www.robinwieruch.de/git-essential-commands/) about it.
+You can verify whether Git is already installed with `git --version`. If it's not, you can [install it from the Git website](https://git-scm.com/install/). We will use Git at the end of the next section, once there is a project to save.
 
 ### Exercises:
 
 * Optional: Read more about [the terminal in VSCode](https://code.visualstudio.com/docs/terminal/getting-started).
-* Optional: Read more about [the first-time setup of Git](https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup).

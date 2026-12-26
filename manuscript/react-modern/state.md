@@ -78,7 +78,11 @@ const setSearchTerm = searchTermState[1];
 
 When the user types into the input field, the input field's change event runs the event handler. The handler takes the value from the event's target and passes it to the state updater function to set the new state. Afterward, the component re-renders. The new state becomes the current state (here: `searchTerm`) and is displayed in the component's JSX.
 
-So every component in a React application has one initial rendering followed by potential re-renderings. Usually the initial rendering happens when a React component gets displayed in the browser. Then whenever a user interacts with the application (e.g. by typing into an input field), the change is captured in React's state, which leads to a re-rendering of all the components affected by this change, meaning the component which manages the state and all its descendant components.
+The `useState` function is called a **React hook**. A hook is a function whose name starts with `use` and which gives a function component access to a feature of React, in this case to state. It's only one of many hooks provided by React, and this section only scratched the surface of hooks in React. You will learn more about them throughout the next sections. As for now, you should know that you can have as many `useState` hooks as you want in one or multiple components, and that state can be anything from a JavaScript string (like in this case) to a more complex data structure such as an array or object.
+
+### When Does a Component Render?
+
+Every component in a React application has one initial rendering followed by potential re-renderings. Usually the initial rendering happens when a React component gets displayed in the browser. Then whenever a user interacts with the application (e.g. by typing into an input field), the change is captured in React's state, which leads to a re-rendering of all the components affected by this change, meaning the component which manages the state and all its descendant components.
 
 ![](images/react-lifecycle.png)
 
@@ -87,8 +91,6 @@ Good to know: The current state doesn't change until the next rendering. See for
 As an exercise, put a `console.log()` into each of your components, right before the return statement. For example, the App component gets a `console.log('App renders')`, the List component gets a `console.log('List renders')` and so on. When you reload the page in the browser, all the logs should appear, each of them more than once. However, once you type into the HTML input field, only the Search component's log should appear. React only re-renders this component (and all of its potential descendant components) after its state has changed.
 
 So why does every log appear twice, and the one of the Item component even four times? There are four, because there are two items in the list. And the doubling is no mistake in your code. It comes from Strict Mode, which we have seen around the App component in the *src/main.jsx* file. While you are developing, it lets React run every component function twice, because this makes it easier to find certain bugs. In production, there will be only one log for every rendering. Remove the logs once you are done with the exercise.
-
-The `useState` function is called a **React hook**. A hook is a function whose name starts with `use` and which gives a function component access to a feature of React, in this case to state. It's only one of many hooks provided by React, and this section only scratched the surface of hooks in React. You will learn more about them throughout the next sections. As for now, you should know that you can have as many `useState` hooks as you want in one or multiple components, and that state can be anything from a JavaScript string (like in this case) to a more complex data structure such as an array or object.
 
 There is one last thing that might seem odd: The Search component's function runs from the top for every rendering, so you may think that `useState('')` starts with an empty string every time. However, React only uses the initial state for the initial rendering. It keeps the state in its own memory next to each component instance, and whenever the component re-renders, the `useState` hook returns the most recent state from there. Once a component isn't displayed anymore, its state is gone too.
 

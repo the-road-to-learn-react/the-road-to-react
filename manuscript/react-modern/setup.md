@@ -1,6 +1,6 @@
 ## Setting up a React Project
 
-In The Road to React, we'll use [Vite](https://bit.ly/3BsG1TH) to set up our React application. Vite, a French word which translates to "quick", is a modern build tool for web frameworks and libraries (e.g. React). It comes with sensible defaults (read: built-in configuration) and can be extended for specific use cases (e.g. SVGs, linting, TypeScript) later on. The core of Vite consists of two parts. The development server runs your React application on your local machine while you are working on it (read: development environment). The bundler outputs highly optimized files for the application that your users will see in the end (read: production environment). What matters for a React beginner here: You can start learning React without getting distracted by the tooling around it. That's why Vite is the perfect partner for learning React.
+As mentioned before, we'll use [Vite](https://bit.ly/3BsG1TH) to set up our React application. Vite, a French word which translates to "quick", is a modern build tool for web frameworks and libraries (e.g. React). It comes with sensible defaults (read: built-in configuration) and can be extended for specific use cases (e.g. SVGs, linting, TypeScript) later on. The core of Vite consists of two parts. The development server runs your React application on your local machine while you are working on it (read: development environment). The bundler outputs highly optimized files for the application that your users will see in the end (read: production environment).
 
 There are two ways to create a React project with Vite. The way I would recommend is creating the project on your local machine, because then you can work on it in your own editor. If you cannot or don't want to install anything, you can use an [online editor](https://vite.new/react) instead. The link opens a new React project with Vite on StackBlitz. It installs and starts the project for you, so you can jump to the project structure below.
 
@@ -49,9 +49,7 @@ Note that the command line doesn't accept a new command now, because the develop
 
 Optionally, you can use TypeScript (read: JavaScript extended with types) from the start if you already feel confident with it. In this case, use `--template react-ts` instead of `--template react` for the first command. The book itself uses JavaScript until we get to the TypeScript section, but you will find the same code in TypeScript at the end of each section with code changes.
 
-If you decided to use Git, this is the moment to go back to the previous section and to run the commands for your new project, starting with `git init`.
-
-We will continue developing this project in the next sections. For the rest of this section, we will go through the project structure and the scripts (e.g. `npm run dev`).
+We will continue developing this project in the next sections. For the rest of this section, we will go through the project structure and the scripts (e.g. `npm run dev`). At the end, you can save the project with Git.
 
 ## Project Structure
 
@@ -139,6 +137,36 @@ The lines which start with a `#` are only comments, so you don't need to type th
 
 The last two commands belong together. While `npm run build` creates the production-ready files, `npm run preview` allows you to test them on your local machine. In order to make it work, you have to execute `npm run build` before running `npm run preview`, otherwise the browser will tell you that it cannot find the page. Both `npm run dev` and `npm run preview` should show you the same application in the browser. However, what you see with `npm run dev` is not optimized for production, so it should only be used while you are developing the application. We will need the production-ready files when we deploy the application at the end of this book.
 
+## Git Repository
+
+If you decided to use Git, this is the moment to save the state of your project for the first time. The development server keeps its command line busy, so use a second one in your project's folder. First, tell Git your name and your email. You only have to do this once on your machine, but without it your first commit will most likely fail:
+
+{title="Command Line",lang="text"}
+~~~~~~~
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+~~~~~~~
+
+Git saves your name and email with every commit. So if you share your project on GitHub one day, other people will be able to see them.
+
+Next, run the following commands:
+
+{title="Command Line",lang="text"}
+~~~~~~~
+git init
+git add .
+git commit -m "Setup"
+~~~~~~~
+
+The first command creates a Git repository for your project. You need it only once, and you can ignore the hints that it may show you about the name of a branch. The other two commands add all your changes and commit them with a message. Run these two again after every section of this book, each time with a new message (e.g. the name of the section). From the second commit on, Git can show you everything that you have changed between the last two commits:
+
+{title="Command Line",lang="text"}
+~~~~~~~
+git diff HEAD~1 HEAD
+~~~~~~~
+
+If the output fills the whole command line, you can leave it by pressing `q`. If you want to learn more about Git and how to use it with GitHub, I've written a [short guide](https://www.robinwieruch.de/git-essential-commands/) about it.
+
 ### Exercises:
 
 * Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_setup).
@@ -146,6 +174,7 @@ The last two commands belong together. While `npm run build` creates the product
 * Try the npm scripts yourself:
   * Start your React application with `npm run dev` on the command line and check it out in the browser. Stop it by pressing `Control + C` and see what the browser shows when you reload the page.
   * Run the `npm run build` script and verify that a *dist/* folder was added to your project. Afterward, run `npm run preview` and open the URL from the command line to see the production-ready application in the browser.
+* Optional: Read more about [the first-time setup of Git](https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup).
 * Optional: Read more about [getting started with Vite](https://bit.ly/3RPAZWz).
 * Optional: Read more about [how to start a React project](https://www.robinwieruch.de/react-starter/).
 
