@@ -13,7 +13,7 @@ We will get there in three steps: push the project to GitHub, prepare it for its
 
 ### Push the Project to GitHub
 
-If you haven't used Git so far, go back to the end of the setup section now. It explains how to install Git, tell it your name, and save your project with a first commit. If you have been using it all along, make sure that your latest changes are committed, and that you are not on the branch of a side path anymore. You can see it with `git branch`, where a star marks the current branch.
+If you haven't used Git so far, go back to the end of the setup section now. It explains how to install Git, tell it your name, and save your project with a first commit. If you have been using it all along, make sure that your latest changes are committed, and that you are not on the branch of a side path anymore. You can see it with `git branch`, where a star marks the current branch. If your latest code is still on such a branch, for example because you kept the styled application, bring it to your own branch first with `git switch main` (or `master`) and `git merge styling`.
 
 Next, you need an account on [GitHub](https://github.com/). Once you are signed in, click the plus icon in the upper-right corner and select *New repository*. Then fill out the form:
 
@@ -36,7 +36,7 @@ With the first push, GitHub wants to know who you are. If you are on Windows, a 
 
 Reload the page on GitHub. You should see the files of your project there, except for the *node_modules/* and *dist/* folders, because they are listed in the *.gitignore* file.
 
-### Prepare the Project for its Address
+### Prepare the Project for Its Address
 
 If we deployed the *dist/* folder as it is, we would see a blank page. Have a look at the *dist/index.html* file from the last section to find out why:
 

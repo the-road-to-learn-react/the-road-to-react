@@ -8,7 +8,7 @@ Our application does everything that we wanted, but on the way there we have lef
 
 You could solve all of this yourself, but then you would write more and more code which has nothing to do with your actual features. That's why many projects use a library for remote data. In this section, we will use a very popular one for React, which is called **TanStack Query**. You may also come across its old name, React Query.
 
-This section is a side path. The sections after it continue with the code from the performance section, so commit your changes and create a branch before you start, like you have learned in the roadmap:
+This section is a side path. The sections after it continue with the code from the performance section, so commit your changes if you haven't done it yet, and create a branch before you start, like you have learned in the roadmap:
 
 {title="Command Line",lang="text"}
 ~~~~~~~
@@ -55,7 +55,7 @@ TanStack Query stores such copies in a **cache** (read: a place in the memory of
 npm install @tanstack/react-query
 ~~~~~~~
 
-Second, create a `QueryClient`, which holds the cache, and wrap the App component into a `QueryClientProvider`. The provider makes the client available to all components below it without passing it down as a prop. It does this with React Context, which I mentioned in the roadmap:
+Second, create a `QueryClient`, which holds the cache, and wrap the App component in a `QueryClientProvider`. The provider makes the client available to all components below it without passing it down as a prop. It does this with React Context, which I mentioned in the roadmap:
 
 {title="src/main.tsx",lang="javascript"}
 ~~~~~~~
@@ -293,7 +293,7 @@ Reload the page, and you should see your stories again. If the page is blank, an
 
 Play around with the application, and you will notice what the cache does. If you search for something new, the list is empty until the first stories arrive, because there is nothing under this key yet. If you go back to one of your last searches, its stories are there at once, including all the pages that you have loaded before. Meanwhile, the library requests them again in the background, because they may be outdated.
 
-There is one thing which doesn't work anymore: Click "Submit" without changing the search term. Nothing happens. The key is still the same, so there is no reason for a new request. We need to tell the library that the user wants to have fresh data for this key:
+However, one thing doesn't work anymore: Click "Submit" without changing the search term. Nothing happens. The key is still the same, so there is no reason for a new request. We need to tell the library that the user wants to have fresh data for this key:
 
 {title="src/App.tsx",lang="javascript"}
 ~~~~~~~
@@ -371,7 +371,7 @@ TanStack Query does a few things without being asked. That's convenient, but it 
 
 **It doesn't give up at once.** Add an `x` after `.com` in the `API_ENDPOINT`, so that the server doesn't exist, and reload the page. It takes about seven seconds until "Something went wrong ..." shows up. The library tries a failed request three more times, and waits one, two, and four seconds in between. Most of the time this is what you want, because many errors are gone after a moment. Remove the `x` again.
 
-**It doesn't log errors.** In our old code, we logged every error in the `catch` block. Now you see the failed requests in the console, because the browser logs them, but nothing about a mistake in our own code. A typo in the `getStories` function would only lead to "Something went wrong ..." after seven seconds, without any hint. So let's log the errors of all queries at one place, where we create the client:
+**It doesn't log errors.** In our old code, we logged every error in the `catch` block. Now you see the failed requests in the console, because the browser logs them, but nothing about a mistake in our own code. A typo in the `getStories` function would only lead to "Something went wrong ..." after seven seconds, without any hint. So let's log the errors of all queries in one place, where we create the client:
 
 {title="src/main.tsx",lang="javascript"}
 ~~~~~~~
@@ -533,7 +533,7 @@ git switch -
 npm install
 ~~~~~~~
 
-Restart the development server afterward. If you prefer the version with TanStack Query, you can keep it, because the remaining sections work with it too. In this case, run `git merge tanstack-query` and `npm install` after the commands from above. The first one brings the changes from the side path to your own branch.
+Restart the development server afterward. If you don't use Git, continue with the copy of your project from before this section. If you prefer the version with TanStack Query, you can keep it, because the remaining sections work with it too. In this case, run `git merge tanstack-query` and `npm install` after the commands from above. The first one brings the changes from the side path to your own branch.
 
 ### Exercises:
 

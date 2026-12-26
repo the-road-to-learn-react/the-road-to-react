@@ -2,7 +2,7 @@
 
 With the previous approaches, you come up with a name for a class, write the style for it in a CSS file, and use the name in your component. **Utility-first CSS** skips the first two steps. There are lots of small ready-made classes, and each of them does only one thing: `flex` stands for `display: flex`, and `p-5` for a bit of padding. You put them together directly in your JSX. The most popular library for this approach is [Tailwind CSS](https://tailwindcss.com/).
 
-This section doesn't build on the previous ones. It starts with the unstyled application from the React Project Structure section. If you use Git, commit your changes, go back to the branch from before the styling, and create a new branch from there:
+This section doesn't build on the previous ones. It starts with the unstyled application from the React Project Structure section. If you use Git, commit your changes, go back to the branch from before the styling, and create a new branch from there. If you are already back on this branch, or if you haven't styled anything yet, you only need the last command:
 
 {title="Command Line",lang="text"}
 ~~~~~~~

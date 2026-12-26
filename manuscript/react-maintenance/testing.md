@@ -542,6 +542,8 @@ Here are the accessible roles:
   />
 ~~~~~~~
 
+The setup is done, and your first test for a component works, so this is a good moment for a break. Afterward, we will continue in the same file.
+
 ### Unit Testing: Clicks and Mock Functions
 
 The second test is about the "Dismiss" button. When a user clicks it, the List component should call the `onRemoveItem` callback handler with the right story. The List component doesn't remove the story itself, because this happens in the App component. So all that we can check here is the function call. The `userEvent` object is new, so don't miss the import at the top of the file:

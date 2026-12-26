@@ -47,18 +47,7 @@ console.log(sayHello === sayHelloAgain);
 // false
 ~~~~~~~
 
-This doesn't matter for an event handler. But it matters for a dependency array, because React compares every variable in there with the one from the last rendering. For a string like the `searchTerm` that's no problem, because it only counts as changed if its text has changed. A function that is defined in the component, however, counts as changed after *every* rendering. So the effect runs after every rendering, and because the effect itself updates the state, we'd be stuck in an endless loop:
-
-{title="Visualization",lang="text"}
-~~~~~~~
-1. define: handleFetchStories
-2. run: side-effect
-3. update: state
-4. re-render: component
-5. re-define: handleFetchStories
-6. run: side-effect
-...
-~~~~~~~
+This doesn't matter for an event handler. But it matters for a dependency array, because React compares every variable in there with the one from the last rendering. For a string like the `searchTerm` that's no problem, because it only counts as changed if its text has changed. A function that is defined in the component, however, counts as changed after *every* rendering. So the effect runs after every rendering, and because the effect itself updates the state, we'd be stuck in an endless loop.
 
 What we need is a way to tell React: Give me the same function as last time, unless there is a reason for a new one. That's what **React's useCallback Hook** does. It takes a function and a dependency array. As long as nothing in the dependency array changes, it returns the function that it remembers from an earlier rendering. "Memoized" is just another word for remembered, and no, there is no "r" missing. The following drawing shows the difference. Without `useCallback`, every rendering defines a new function, so the loop never ends (1 to 4). With `useCallback`, the function stays the same until the `searchTerm` changes:
 

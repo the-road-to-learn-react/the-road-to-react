@@ -1,6 +1,6 @@
 ## Performance in React
 
-Most React applications don't need any optimizations, because React is fast out of the box, and ours is no exception. However, you will hear a lot about unnecessary re-renderings when you talk to other React developers. So let's find out what they are, when they matter, and how a tool called React Compiler avoids them for us.
+Most React applications don't need any optimizations, because React is fast out of the box, and ours is no exception. However, you will hear a lot about unnecessary re-renderings when you talk to other React developers. So let's find out what they are, when they matter, and how React Compiler avoids them for us.
 
 ### Unnecessary Re-Renderings
 
@@ -47,7 +47,7 @@ As you know from the section about state, Strict Mode runs every component twice
 
 The App component has to render again, because its `searchTerm` has changed. But what about the List component? The user hasn't submitted the search yet, so the stories are the same as before, and there is nothing new to display. Still, the List component renders again with every key press. This is React's default behavior, which surprises many people: If a component re-renders, all its descendant components re-render as well.
 
-React does this because it's the safe way. A re-rendering too many is only a bit of extra work, but a missing one is a bug, because the user would see outdated data. It's also less work than it sounds. A re-rendering means that React runs the function of the component and compares the result with the last one. Only what's different gets changed in the browser, and in our list, that's nothing.
+React does this because it's the safe way. One re-rendering too many is only a bit of extra work, but a missing one is a bug, because the user would see outdated data. It's also less work than it sounds. A re-rendering means that React runs the function of the component and compares the result with the last one. Only what's different gets changed in the browser, and in our list, that's nothing.
 
 So how much time do we lose here? Here are the numbers for the production version of our application, measured on a laptop. With the 20 stories of one page, React needs less than one millisecond for a key press. With 5,000 stories in the list, it's about 14 milliseconds. A screen usually shows a new picture every 16 milliseconds, so this is the point where typing could start to feel slow. In other words, for our application it doesn't matter at all. It starts to matter for a list with thousands of items, for a component which has to do a lot of work, or for a much slower device.
 
@@ -138,7 +138,7 @@ Let's assume we had used the second version, and a user submits the same search 
 
 The React team recommends it for new projects, and we will keep it in our application. But it's good to know its limits:
 
-* It only skips work that isn't necessary. If you dismiss one story, all the other Item components still render again. And if the first rendering is slow, React Compiler doesn't make it any faster.
+* It only skips work that isn't necessary. If you dismiss one story, all the other Item components still render again. And if the initial rendering is slow, React Compiler doesn't make it any faster.
 * It relies on the rules that you have learned in this book, for example that you never change props or state directly. If it finds a component which breaks one of these rules, it usually leaves this component alone.
 * It's one more step for each of our files. That's why Vite's template comes without it: The development server and the build get slower.
 
@@ -167,7 +167,7 @@ Finally, remove both logs from the App and the List component. The only things t
 
 This section is a side path. React Compiler does this work for you, but in many existing projects you will still find components that were memoized by hand. There are three tools for it: `memo`, `useCallback`, and `useMemo`. The first one is for components, the second one is for functions, and the third one is for values.
 
-We start from the application at the end of the TypeScript section, without React Compiler. Commit your changes from the last section, and then create a branch like you have learned in the roadmap. This time, there is `HEAD~1` at the end of the command, so that the branch starts one commit earlier:
+We start from the application at the end of the TypeScript section, without React Compiler. Commit your changes from the last section if you haven't done it yet, and then create a branch like you have learned in the roadmap. This time, there is `HEAD~1` at the end of the command, so that the branch starts one commit earlier:
 
 {title="Command Line",lang="text"}
 ~~~~~~~
@@ -177,7 +177,7 @@ git switch -c performance-by-hand HEAD~1
 npm install
 ~~~~~~~
 
-The last command removes the packages of React Compiler again. If your last commit is not the one from the TypeScript section, or if you don't use Git, continue with my [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_typescript) of the TypeScript section in a new folder.
+The last command removes the packages of React Compiler again. All of this only works if the commit before "Performance" is the one from the TypeScript section. You can check it with `git log --oneline`. If it's a different one, or if you don't use Git, continue with my [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_typescript) of the TypeScript section in a new folder.
 
 ### Memoized Components
 
@@ -362,9 +362,9 @@ Restart the development server afterward. If you worked in a new folder, go back
 
 ### Interview Questions:
 
-* Question: What is the difference between `memo`, `useCallback`, and `useMemo`? (Advanced)
+* Question: What is the difference between `memo`, `useCallback`, and `useMemo`?
   * Answer: All of them remember something between renderings. `memo` is for a component, `useCallback` is for a function, and `useMemo` is for the result of a computation.
-* Question: Why does a memoized component still render again if you pass it an event handler from its parent component? (Advanced)
+* Question: Why does a memoized component still render again if you pass it an event handler from its parent component?
   * Answer: Because the parent component creates a new function with every rendering, so the prop has changed. Wrapping the function in `useCallback` solves this.
-* Question: Should you memoize every component by hand? (Advanced)
+* Question: Should you memoize every component by hand?
   * Answer: No, it makes the code more complicated, and most re-renderings are fast. Only do it if there is a performance problem.

@@ -53,7 +53,7 @@ It would work if the `<svg>` tag itself was a part of our JSX. You could copy it
 npm install vite-plugin-svgr --save-dev
 ~~~~~~~
 
-The `--save-dev` flag puts the plugin into the `devDependencies` of your *package.json* file, next to Vite. These are the packages which are only needed for developing and building the application. Next, use the plugin in Vite's configuration:
+The `--save-dev` flag says that we only need the plugin for developing and building the application. Next, use the plugin in Vite's configuration:
 
 {title="vite.config.js",lang="javascript"}
 ~~~~~~~

@@ -45,7 +45,7 @@ The dash in `git switch -` stands for the previous branch, so your files look th
 
 If you don't use Git, make a copy of your project's folder before you start with a side path. Or continue with my source code afterward. For example, the styling part starts after the section about the project structure, so you would open the source code link at the end of that section. On GitHub, click on *Code* and then on *Download ZIP*, unzip the file, and run `npm install` and `npm run dev` in the new folder.
 
-By the way, if you like the styled application better, you don't have to go back. You can continue with it, because the following sections work with it too. Your components will just have a few more attributes than the ones in the book.
+By the way, if you like the styled application better, you can keep it, because the following sections work with it too. Your components will just have a few more attributes than the ones in the book. If you use Git, bring the changes from the side path to your own branch: Go back with `git switch -`, run `git merge styling`, and then `npm install`.
 
 ## Beyond This Book
 

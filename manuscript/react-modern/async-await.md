@@ -36,7 +36,7 @@ The `await` keyword in front of a promise waits until the promise resolves, and 
 
 Only this one function waits. The rest of the application continues to work in the meantime, so you can still type into the input field while the stories are loading.
 
-The stories should show up again. However, there is nothing which handles an error at the moment. If a request fails now, the page says "Loading ..." forever, because the reducer never hears about the failure. To get the error handling back, wrap the code into a `try` block and add a `catch` block. If something goes wrong in the `try` block, the code jumps right into the `catch` block:
+The stories should show up again. However, there is nothing which handles an error at the moment. If a request fails now, the page says "Loading ..." forever, because the reducer never hears about the failure. To get the error handling back, wrap the code in a `try` block and add a `catch` block. If something goes wrong in the `try` block, the code jumps right into the `catch` block:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~

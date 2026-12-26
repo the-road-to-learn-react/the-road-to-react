@@ -8,7 +8,7 @@ So far, everything we've done has been the *development stage* of the applicatio
 
 The next step is to take the application to the *production stage* by putting it on a remote server. This is called **deployment**. Before we can do this, the source code needs to be packaged into a few files which every browser understands. This is the job of Vite's bundler, which you know from the setup of the project: It puts our files and all the libraries together and leaves out what isn't needed in production (e.g. the tests and the messages which help you during development). In addition, there is a process called **minification** at work, which removes all the spaces and shortens the names of variables, so that the code size gets smaller.
 
-You have already run the script for it in the beginning of the book. Let's do it again and see what comes out of it this time:
+You have already run the script for it at the beginning of the book. Let's do it again and see what comes out of it this time:
 
 {title="Command Line",lang="text"}
 ~~~~~~~
@@ -31,13 +31,13 @@ If there is also a message about `PLUGIN_TIMINGS`, you can ignore it. It only te
 The result is a *dist/* folder in your project (short for distribution) with everything that your users need:
 
 * **index.html:** The same small HTML file as in your project, but the script tag links to the bundled JavaScript file now.
-* **assets/index-DBDEeNiB.js:** All our components, React, and axios in one JavaScript file. Open it in your editor to see what minification means. It's about 288 kB large, but a server usually sends it compressed (read: gzip), so there are only about 94 kB to download.
+* **assets/index-DBDEeNiB.js:** All our components, React, and axios in one JavaScript file. Open it in your editor to see what minification means. It has about 288 kB, but a server usually sends it compressed (read: gzip), so there are only about 94 kB to download.
 * **assets/index-DOSkhulL.css:** The CSS from our *src/index.css* file. If you kept one of the styled versions, there is more in it.
 * **favicon.svg:** The icon from the *public/* folder. All files in this folder are copied as they are.
 
 The cryptic part in the names is called a **hash**. It's computed from the content of the file, so it will be different on your machine if your code is not exactly the same as mine. Browsers like to keep files, so that they don't have to download them for every visit. If you change your code, the file gets another name, and the browser of your user knows that it has to download the new version.
 
-There is one consequence of all this that you should keep in mind: Everything in the *dist/* folder is sent to the browser of your users, and everybody can read it there. So never put a password or a secret key for an API into the source code of a React application.
+Keep in mind that everything in the *dist/* folder is sent to the browser of your users, and everybody can read it there. So never put a password or a secret key for an API into the source code of a React application.
 
 What happens if you open the *dist/index.html* file with a double-click? You will see a blank page, because the browser doesn't load our JavaScript file this way. It needs a server which delivers the files. You could take the *dist/* folder to a hosting provider now, but let's use a local server first to see whether everything works:
 
