@@ -34,7 +34,7 @@ function Search() {
 }
 ~~~~~~~
 
-When you try this in the browser, you will see that the text does not appear below the HTML input field after typing into it. The variable changes, but React doesn't know about it, so it has no reason to render the Search component again. And even if it did, the function would run from the top and start with an empty string again. There is no error message in the browser either. Only if you run `npm run lint` on the command line will you see two warnings, `Cannot reassign variable after render completes` and `Cannot modify local variables after render completes`, with the advice to use state instead.
+When you try this in the browser, you will see that the text does not appear below the HTML input field after typing into it. The variable changes, but React doesn't know about it, so it has no reason to render the Search component again. And even if it did, the function would run from the top and start with an empty string again. There is no error message in the browser either. But if you run `npm run lint` on the command line, you will see two warnings, `Cannot reassign variable after render completes` and `Cannot modify local variables after render completes`, with the advice to use state instead. The notes about React Compiler below them don't matter for now.
 
 However, this approach is not too far away from the actual solution. What's missing is telling React that `searchTerm` is a stateful value. Fortunately, React offers us a function called `useState` for it. We have to import it at the top of the file, and then it replaces the variable from before:
 
@@ -82,7 +82,7 @@ The `useState` function is called a **React hook**. A hook is a function whose n
 
 ### When Does a Component Render?
 
-Every component in a React application has one initial rendering followed by potential re-renderings. Usually the initial rendering happens when a React component gets displayed in the browser. Then whenever a user interacts with the application (e.g. by typing into an input field), the change is captured in React's state, which leads to a re-rendering of all the components affected by this change, meaning the component which manages the state and all its descendant components.
+Every component in a React application has one initial rendering followed by potential re-renderings. Usually the initial rendering happens when a React component gets displayed in the browser. Then whenever a user interacts with the application (e.g. by typing into an input field), the change is captured in React's state. This leads to a re-rendering of the component which manages the state and all its descendant components.
 
 ![](images/react-lifecycle.png)
 

@@ -61,7 +61,7 @@ As a rule of thumb: Use function declarations or arrow functions for your compon
 
 ### Exercises:
 
-* Open a new React project in the [online editor](https://vite.new/react), so that our own application stays as it is. Rewrite its App component as an arrow function with a block body. Why does a concise body not work for this component?
+* Open a new React project in the [online editor](https://vite.new/react), so that our own application stays as it is. Replace everything in its *src/App.jsx* file with the first App component from the JSX section, where the `title` variable is defined within the function. Rewrite it as an arrow function with a block body. Why does a concise body not work for this component?
 
 ### Interview Questions:
 

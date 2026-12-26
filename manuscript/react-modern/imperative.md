@@ -27,9 +27,9 @@ function App() {
 
 However, there are cases when not everything can be declarative. Sometimes you need the rendered HTML element itself, because you want to read something from it or tell it to do something. Most often this happens as a side-effect, in cases such as these:
 
-* read/write access to elements via the DOM API (read: the browser's functions for working with rendered HTML elements):
-  * measuring (read) an element's width or height
-  * setting (write) an input field's focus
+* access to elements via the DOM API (read: the browser's functions for working with rendered HTML elements):
+  * measuring an element's width or height
+  * setting an input field's focus
 * implementation of more complex animations
 * integration of third-party libraries which want to work with an element:
   * [D3](https://d3js.org) is a popular imperative chart library
@@ -119,7 +119,7 @@ function InputWithLabel({
 
 To be honest, we could stop here. The feature works, there is nothing wrong with the code, and the declarative way is the recommended one, so in a real project you would leave it like this. However, `autoFocus` can only set the focus when the input field shows up for the first time. For everything beyond that, you need the element itself. So we will take this small feature as an exercise and implement it a second time in an imperative way. Then you will know the tool when you need it.
 
-What we need is a way to get hold of the input element. In React, this is called a **ref** (read: reference). Import `useRef` from React, create a ref, and pass it to the input field. The `autoFocus` attribute gets removed, which means that the input field has no focus until we are done:
+What we need is a way to get hold of the input element. In React, this is called a **ref** (read: reference). Import `useRef` from React, create a ref, and pass it to the input field. The `autoFocus` attribute gets removed, which means that the input field has no focus until we are done. The comments with the letters from A to D are only there for the explanation, so you don't need to type them:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -186,7 +186,7 @@ function InputWithLabel({ ... }) {
 }
 ~~~~~~~
 
-The comments are only there for the explanation, so you don't need them in your code. Let's go through the steps one by one:
+Let's go through the steps one by one:
 
 * (A) First, create a ref with **React's useRef Hook**. It returns an object with one property called `current`. At the beginning, `current` is `null`, because this is the initial value that we pass to the hook, and there is no input element yet.
 * (B) Second, pass the ref to the `ref` attribute of the input field. When React renders the input field, it puts the element into the `current` property for us.

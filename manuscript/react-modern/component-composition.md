@@ -61,7 +61,7 @@ function InputWithLabel({
 
 The label is back, this time with its colon. Now the InputWithLabel element behaves like a native HTML element: The component can access everything that's passed between its tags as `children` and render it.
 
-For a text, a `label` prop does the job too. But sometimes you want to have more freedom from the outside regarding what is rendered on the inside of a component. For example, the App component can decide now that the label should be displayed in bold, without any change to the InputWithLabel component:
+For a text, a `label` prop does the job too. But sometimes you want to decide from the outside what is rendered on the inside of a component. For example, the App component can decide now that the label should be displayed in bold, without any change to the InputWithLabel component:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~

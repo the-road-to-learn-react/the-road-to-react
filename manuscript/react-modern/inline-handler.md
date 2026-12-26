@@ -12,7 +12,7 @@ In this section, you will learn about inline handlers as a new fundamental build
 
 Let's implement this feature step by step. At the moment, the `stories` in our App component are just a variable. We can filter the rendered list with the search feature, but the `stories` themselves never change. To be able to change them, we have to make them stateful.
 
-First, move the array out of the App component to the top of the file and rename it to `initialStories`. It's only the starting point from now on and never changes, so our rule of thumb from the JSX section applies again. The old `const stories = [ ... ]` in the App component is gone then. Instead, use the array as the initial state for React's useState Hook, which gives us the current state (`stories`) and the state updater function (`setStories`):
+First, move the array out of the App component to the top of the file and rename it to `initialStories`. We moved it into the App component in the props section, because the stories will change later. But from now on, what changes is the state. The array is only its first value and never changes, so our rule of thumb from the JSX section applies again. The old `const stories = [ ... ]` in the App component is gone then. Instead, use the array as the initial state for React's useState Hook, which gives us the current state (`stories`) and the state updater function (`setStories`). This line has to stay above the `searchedStories`, because they are computed from the `stories`:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~

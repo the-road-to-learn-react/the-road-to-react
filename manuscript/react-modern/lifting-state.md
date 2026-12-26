@@ -1,6 +1,6 @@
 ## Lifting State in React
 
-In this section, we are confronted with the following task: Use the stateful `searchTerm` from the Search component to filter the `stories` by their `title` property in the App component before they are passed as props to the List component. So far, we have learned how to pass information down with props and how to pass information up with callback handlers. However, if you look at the callback handler in the App component, it's not obvious how to get from the `handleSearch` handler to a filtered list of `stories`.
+This is our task for this section: Use the stateful `searchTerm` from the Search component to filter the `stories` by their `title` property in the App component before they are passed as props to the List component. So far, we have learned how to pass information down with props and how to pass information up with callback handlers. However, if you look at the callback handler in the App component, it's not obvious how to get from the `handleSearch` handler to a filtered list of `stories`.
 
 One solution could be to establish another state in the App component which captures the arriving `searchTerm` and then uses it for filtering the `stories` before they are passed to the List component as props. However, this is a bad practice, because it adds duplication: The `searchTerm` would have a state in the Search component and in the App component then. So think about it another way: If the App component is interested in the `searchTerm` state to filter the `stories`, why not create the state in the App component instead of in the Search component in the first place?
 
@@ -48,15 +48,34 @@ function Search(props) {
 }
 ~~~~~~~
 
-If you type into the input field now, you will not see any change on the page. That's fine for the moment, because we don't use the new state yet. The linter tells you the same if you run it: `'searchTerm' is declared but never used`. However, if you see a blank page, and the console says `searchTerm is not defined`, the paragraph with "Searching for ..." is still there in your Search component.
+If you type into the input field now, you will not see any change on the page. That's fine for the moment, because we don't use the new state yet. The linter tells you the same if you run it: `Variable 'searchTerm' is declared but never used. Unused variables should start with a '_'.` Don't rename the variable though, because we will need it in a moment. However, if you see a blank page, and the console says `searchTerm is not defined`, the paragraph with "Searching for ..." is still there in your Search component.
 
 We learned about the callback handler previously, because it helps us to keep an open communication channel from child component (here: Search component) to parent component (here: App component). Now, the Search component doesn't manage the state anymore, but only passes up the event to the App component via a callback handler whenever a user types into the HTML input field. From there, the App component updates its state. The process of moving state from one component to another, like we did in the last code snippet, is called **lifting state**.
 
 ![](images/component-communication.png)
 
-Rule of thumb: Manage state in the component where every component that's interested in it is either this component itself (e.g. App component, which uses the information directly from state) or a component below it (e.g. Search and List components, which get the information from props). If a component below needs to use the state (e.g. to display it), pass it down as props. If a component below needs to update the state (e.g. Search), pass a callback handler down to it. By calling it, this component can update the state above in the parent component.
+Rule of thumb: Manage state in a place where all components which depend on it can read it and update it (here: the App component). If a component below needs to use the state (e.g. to display it), pass it down as props. If a component below needs to update the state (e.g. Search), pass a callback handler down to it. By calling it, this component can update the state above in the parent component.
 
-Finally, by managing the search state in the App component, we can filter the `stories` with the stateful `searchTerm` before passing them as the `list` prop to the List component. Try it yourself by using the array's built-in `filter()` method in combination with the `stories` and the `searchTerm` before consulting the following implementation:
+Finally, by managing the search state in the App component, we can filter the `stories` with the stateful `searchTerm` before passing them as the `list` prop to the List component. The [JavaScript array's built-in filter method](https://mzl.la/3BYFAOR) is used to create a new filtered array. It takes a function as an argument, which receives each item in the array and returns `true` or `false`. If the function returns `true`, meaning the condition is met, the item stays in the newly created array. If the function returns `false`, it's left out:
+
+{title="Code Playground",lang="javascript"}
+~~~~~~~
+const words = [
+  'spray',
+  'limit',
+  'elite',
+  'exuberant',
+  'destruction',
+  'present'
+];
+
+const filteredWords = words.filter((word) => word.length > 6);
+
+console.log(filteredWords);
+// ["exuberant", "destruction", "present"]
+~~~~~~~
+
+Try it yourself with the `stories` and the `searchTerm` before consulting the following implementation. A variable can only be used below the line where it is declared, so filter the `stories` somewhere below the `useState` line. Otherwise you will see a blank page, and the console says `Cannot access 'searchTerm' before initialization`:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -91,26 +110,9 @@ function App() {
 }
 ~~~~~~~
 
-Here, the [JavaScript array's built-in filter method](https://mzl.la/3BYFAOR) is used to create a new filtered array. The `filter()` method takes a function as an argument, which receives each item in the array and returns `true` or `false`. In our case, the string's built-in `includes()` method checks whether the `searchTerm` is part of the story's `title`. An empty string is part of every string, so you see both stories before you type anything. If the function returns `true`, meaning the condition is met, the item stays in the newly created array. If the function returns `false`, it's left out:
+Here, the string's built-in `includes()` method checks whether the `searchTerm` is part of the story's `title`. An empty string is part of every string, so you see both stories before you type anything.
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
-const words = [
-  'spray',
-  'limit',
-  'elite',
-  'exuberant',
-  'destruction',
-  'present'
-];
-
-const filteredWords = words.filter((word) => word.length > 6);
-
-console.log(filteredWords);
-// ["exuberant", "destruction", "present"]
-~~~~~~~
-
-There are many ways to write the function for the `filter()` method, and it's not always simple to keep a good balance between readability and conciseness. However, I feel like keeping it concise whenever possible keeps it readable most of the time as well. If you prefer the version with curly braces, don't forget the return statement. Without it, the function doesn't return `true` for any story, so your list will be empty, and there will be no error message.
+There are many ways to write the function for the `filter()` method, and it's not always simple to keep a good balance between readability and conciseness. However, I feel like the concise version is also the more readable one most of the time. If you prefer the version with curly braces, don't forget the return statement. Without it, the function doesn't return `true` for any story, so your list will be empty, and there will be no error message.
 
 Notice that `searchedStories` is a normal variable and not state. The App component computes it again with every rendering, and because a new `searchTerm` leads to a new rendering, the filtered list is always up to date. So whenever you can compute something from the props and state that you already have, you don't need another state for it.
 
@@ -135,7 +137,7 @@ Now you should be able to search for "eact", "React", or "react" and see one of 
 
 ![](images/state-where.png)
 
-Knowing where to put state turns out to be an important skill in every React developer's career. State should always be managed in a place where all components which depend on it can read it (via props) and update it (via a callback handler). These are the component which manages the state and all its descendant components.
+Knowing where to put state turns out to be an important skill in every React developer's career, so come back to the rule of thumb from above whenever you are not sure.
 
 ### Exercises:
 
@@ -151,7 +153,7 @@ Knowing where to put state turns out to be an important skill in every React dev
 * Question: What does lifting state mean?
   * Answer: Moving state from a component up to a parent component, so that other components can use it too.
 * Question: In which component should you manage state?
-  * Answer: In the component where all other components that are interested in the state are below it. They receive the state as props.
+  * Answer: In a place where all components which depend on it can read it (via props) and update it (via a callback handler).
 * Question: How can a child component update the state of its parent component?
   * Answer: The parent component passes a callback handler as a prop to it. The child component calls it, and the callback handler uses the state updater function in the parent component.
 * Question: Why is `searchedStories` not managed as state?

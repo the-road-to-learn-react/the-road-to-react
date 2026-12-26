@@ -114,7 +114,7 @@ function Item({ item }) {
 }
 ~~~~~~~
 
-This should be the basic lesson learned from this section, and it's the version that we will continue to use. Your application works the same as before, and there should be no `props.` left in it.
+This is the most important part of this section, and it's the version that we will continue to use. As a rule of thumb: Almost always use object destructuring for props in a function component's function signature, because props are rarely used themselves. Your application works the same as before, and there should be no `props.` left in it.
 
 ### Checkpoint
 
@@ -207,7 +207,7 @@ function Item({ item }) {
 export default App;
 ~~~~~~~
 
-The rest of this section is optional, and the application stays as printed here. If you want to learn more about JavaScript objects in React, the next two parts show you two variations of the List and Item components. Just read them, or try them out and undo them afterward.
+The rest of this section is optional, and the application stays as printed here. You can skip it, do the exercises, and go on with React Side-Effects, because no later section depends on it. If you want to learn more about JavaScript objects in React, the next two parts show you two variations of the List and Item components. Just read them, or try them out and undo them afterward.
 
 ### Nested Destructuring (Advanced)
 
@@ -253,7 +253,7 @@ Let's take another approach with JavaScript's spread and rest operators. In orde
 {title="Code Playground",lang="javascript"}
 ~~~~~~~
 // Variation 2: Spread and Rest Operators
-// 1. Step
+// Step 1
 
 function List({ list }) {
   return (
@@ -325,7 +325,7 @@ JavaScript's spread operator allows us to literally spread all key/value pairs o
 {title="Code Playground",lang="javascript"}
 ~~~~~~~
 // Variation 2: Spread and Rest Operators
-// 2. Step
+// Step 2
 
 function List({ list }) {
   return (
@@ -389,9 +389,8 @@ function List({ list }) {
 
 While this final variation is very concise, it comes with advanced JavaScript features that may be unknown to some. That's why we will not use it in the next sections. Our version with `item={item}` may not be the most concise, but it is the easiest to understand. Variation 1 with its nested destructuring didn't add much benefit, and variation 2 added too many advanced JavaScript features (spread operator, rest operator) which are not familiar to everyone. All these variations have their pros and cons. When refactoring a component, always aim for readability, especially when working in a team of people, and make sure everyone is using a common React code style.
 
-Rules of thumb:
+Rules of thumb for these patterns:
 
-* Almost always use object destructuring for props in a function component's function signature, because props are rarely used themselves. Exception: When props are only passed through the component to the next child component (see when to use spread operator).
 * Use the spread operator when you want to pass all key/value pairs of an object to a child component in JSX. For example, often props themselves are not used in a component but only passed along to the next component. Then it makes sense to just spread the props object `{...props}` to the next component.
 * Use the rest operator when you only want to split out certain properties from your props object.
 * Use nested destructuring only when it improves readability.

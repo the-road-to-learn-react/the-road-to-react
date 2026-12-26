@@ -1,6 +1,6 @@
 ## Meet Another React Component
 
-Components are the foundation of every React application. With a growing React project, you will get more and more components to manage. Each component encapsulates a piece of functionality (e.g. rendering a list of items). So far we've only been using the App component. In the long run, this would end up in one component which is very large and difficult to understand. So instead of making one component larger and more complex over time, we'll split it into multiple components. Therefore, we'll start with a new List component which extracts the list from the App component. Copy the whole `<ul>` element with everything in it from the App component to a new function between the App component and the last line of the file:
+Components are the foundation of every React application. With a growing React project, you will get more and more components to manage. Each component encapsulates a piece of functionality (e.g. rendering a list of items). So far we've only been using the App component. In the long run, this one component would become very large and difficult to understand. So instead of making one component larger and more complex over time, we'll split it into multiple components. Therefore, we'll start with a new List component which extracts the list from the App component. Copy the whole `<ul>` element with everything in it from the App component to a new function between the App component and the last line of the file:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~

@@ -1,6 +1,6 @@
 ## React Props
 
-Currently, we are using the `list` as a global variable in our project. At the beginning, we used it directly in the App component, and later in the List component. This could work if you only had one global variable, but it isn't maintainable with multiple variables across multiple components (within multiple folders/files). By using so-called props in React, we can pass variables as information from one component to another component. Let's explore how this works.
+Currently, we are using the `list` as a global variable in our project. At the beginning, we used it directly in the App component, and later in the List component. This works with one global variable, but it isn't maintainable anymore with many variables and many components in different files. By using so-called props in React, we can pass variables as information from one component to another component. Let's explore how this works.
 
 Before using props for the first time, we'll move the `list` from the global scope into the App component and give it a more self-descriptive name: `stories`. In the JSX section, we said that a variable which doesn't need anything from within the component should be defined outside of it. We make an exception for the `stories`, because they will change later (e.g. when a user removes one of them), and everything that changes has to be managed in a component. So delete the `list` above the App component and declare the `stories` between the App component's function signature (read: the first line of the function) and its return statement. Next, we'll use **React props** to pass the `stories` to the List component:
 
@@ -67,7 +67,7 @@ function List(props) {
 }
 ~~~~~~~
 
-Everything that we pass from a parent component to a child component via the attributes in JSX can be accessed in the child component. The child component receives one parameter (`props`) in its function signature. It's an object which includes all the passed attributes as properties (short: props). That's why we have to write `props.list` here. If you name the parameter `list` instead, you get the whole object under this name, and the console says `list.map is not a function`.
+Everything that we pass from a parent component to a child component via the attributes in JSX can be accessed in the child component. The child component receives one parameter (`props`) in its function signature. It's an object which includes all the passed attributes as properties (short: props). That's why we have to write `props.list` here. If you name the parameter `list` instead, you get the whole object under this name, and the console says `list.map is not a function`. And if it says `Cannot read properties of undefined (reading 'map')`, the names on both sides don't match, for example `stories={stories}` in the App component and `props.list` in the List component.
 
 Note that at this point, we could also define the `stories` directly in the List component and wouldn't need to pass them as props from the App component. However, in the future we will make use of the `stories` in the App component, so we will keep them there.
 

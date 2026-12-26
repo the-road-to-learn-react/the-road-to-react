@@ -2,7 +2,7 @@
 
 As mentioned before, we'll use [Vite](https://bit.ly/3BsG1TH) to set up our React application. Vite, a French word which translates to "quick", is a modern build tool for web frameworks and libraries (e.g. React). It comes with sensible defaults (read: built-in configuration) and can be extended for specific use cases (e.g. SVGs, linting, TypeScript) later on. The core of Vite consists of two parts. The development server runs your React application on your local machine while you are working on it (read: development environment). The bundler outputs highly optimized files for the application that your users will see in the end (read: production environment).
 
-There are two ways to create a React project with Vite. The way I would recommend is creating the project on your local machine, because then you can work on it in your own editor. If you cannot or don't want to install anything, you can use an [online editor](https://vite.new/react) instead. The link opens a new React project with Vite on StackBlitz. It installs and starts the project for you, so you can jump to the project structure below.
+There are two ways to create a React project with Vite. The way I would recommend is creating the project on your local machine, because then you can work on it in your own editor. If you cannot or don't want to install anything, you can use an [online editor](https://vite.new/react) instead. The link opens a new React project with Vite on StackBlitz. It installs and starts the project for you, so you can jump to the project structure below. If you are only reading at the moment, without a computer by your side, continue with the section Meet the React Component and come back here later.
 
 Since the online editor works out of the box, we will focus on the setup for your local machine in this section. In the previous section, you installed Node and npm. The latter enables you to install third-party dependencies (read: libraries, frameworks, etc.) from the command line. So open your command line tool and move to a folder where you want to create your React project. As a crash course for navigating on the command line:
 
@@ -19,13 +19,17 @@ After navigating to the folder where you want to create your React project, type
 npm create vite@latest hacker-stories -- --template react
 ~~~~~~~
 
+Don't leave out the two dashes `--` in the middle. They tell npm that everything after them is meant for Vite. That's how Vite finds out that we want to have a project with React (here: `--template react`).
+
 If npm asks whether it's okay to install `create-vite`, confirm it by pressing enter. Afterward, Vite asks you a few questions. You can select an answer with the arrow keys and confirm it with enter. These are the answers for this book:
 
 * **Which linter to use?** Oxlint, which is already selected. A linter checks your code for common mistakes. The alternative ESLint does the same job, but it comes with another configuration file and other messages.
 * **Add Vite DevTools?** No, which is already selected. These are additional tools for looking into Vite itself. We won't need them.
 * **Install with npm and start now?** No, which means that you have to switch from *Yes* to *No* here. With *Yes*, Vite would install and start the project for you, so you could skip the three commands below. However, it's good to know them, so let's run them ourselves.
 
-If a newer version of Vite asks you something else, go with the answer that's already selected. In the end, the command line shows you what to do next: navigate into the project's folder, install all the third-party dependencies of the project, and run it on your machine:
+If Vite asks you to select a framework, don't confirm the selected answer, because you would get a project without React. Most likely the two dashes in the middle of the command are missing. Press `Control + C` to cancel, and type the command again. If the question still shows up, select *React* and then *JavaScript* yourself. For any other question from a newer version of Vite, you can go with the answer that's already selected.
+
+In the end, the command line shows you what to do next: navigate into the project's folder, install all the third-party dependencies of the project, and run it on your machine:
 
 {title="Command Line",lang="text"}
 ~~~~~~~
@@ -34,7 +38,7 @@ npm install
 npm run dev
 ~~~~~~~
 
-The installation may take a moment. Don't worry if npm prints a few lines which start with `npm warn`. Only a line which starts with `npm error` tells you that something went wrong. After the last command, the command line should output a URL where you can find your project running in the browser:
+The installation may take a moment. Don't worry if npm prints a few lines which start with `npm warn` during the installation. Only a line which starts with `npm error` tells you that something went wrong. If it says `Could not read package.json`, you are not in your project's folder yet, so run `cd hacker-stories` first. And if you see `vite: command not found`, you have skipped the `npm install` command. After the last command, the command line should output a URL where you can find your project running in the browser:
 
 {title="Command Line",lang="text"}
 ~~~~~~~
@@ -158,7 +162,7 @@ git add .
 git commit -m "Setup"
 ~~~~~~~
 
-The first command creates a Git repository for your project. You need it only once, and you can ignore the hints that it may show you about the name of a branch. The other two commands add all your changes and commit them with a message. Run these two again after every section of this book, each time with a new message (e.g. the name of the section). From the second commit on, Git can show you everything that you have changed between the last two commits:
+The first command creates a Git repository for your project. You need it only once, and you can ignore the hints that it may show you about the name of a branch. The other two commands add all your changes and commit them with a message. Run these two again after every section of this book, each time with a new message (e.g. the name of the section). You cannot run the next command yet, because it needs two commits. But from the second commit on, it shows you everything that you have changed between the last two commits:
 
 {title="Command Line",lang="text"}
 ~~~~~~~

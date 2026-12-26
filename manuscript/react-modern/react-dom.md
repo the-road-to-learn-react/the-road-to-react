@@ -67,7 +67,7 @@ Anyway, do you recall the introduction about the rise of single-page application
 
 ### Exercises:
 
-* Right-click on the page in your browser and select *View Page Source*. That's the HTML file from the server. Compare it with the *Elements* tab in the browser's developer tools, where you can see the HTML after React has rendered your components.
+* Right-click on the page in your browser and select *View Page Source*. That's the HTML file from the server. Vite adds a few scripts to it while you are developing. Compare it with the *Elements* tab in the browser's developer tools, where you can see the HTML after React has rendered your components.
 * Create two instances of the List component in your App component. Afterward, undo this change.
   * Both instances display the same stories, because they use the same `list` variable. Think about how it could be possible to give each List component its own list.
 * Read more about [component, element, and instance in React](https://www.robinwieruch.de/react-element-component/). You can stop when you reach the section "React Elements in Depth".

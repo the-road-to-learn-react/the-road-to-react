@@ -1,6 +1,6 @@
 ## React Side-Effects
 
-A React component's returned output is defined by its props and state. However, a component often has to do more than just returning JSX. For example, it has to store something in the browser, request data from a remote API, measure the width and height of an HTML element, or start a timer. All of this happens outside of React and is called a **side-effect**. A side-effect can affect a component's output too, for example when the requested data arrives. These are only a few examples of side-effects in React components, and we will use one of them next.
+A React component's returned output is defined by its props and state. However, a component often has to do more than just returning JSX. For example, it has to store something in the browser, request data from a remote API (read: an API on a server), measure the width and height of an HTML element, or start a timer. All of this happens outside of React and is called a **side-effect**. A side-effect can affect a component's output too, for example when the requested data arrives. These are only a few examples of side-effects in React components, and we will use one of them next.
 
 At the moment, whenever you search for a term in our application, you will get the result. However, once you close the browser and open it again, the search term isn't there anymore. Wouldn't it be a great user experience if our application could remember the most recent search, so that the browser displays it whenever the application restarts?
 

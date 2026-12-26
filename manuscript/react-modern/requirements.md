@@ -1,6 +1,6 @@
 ## Requirements
 
-To follow this book, you'll need to be familiar with the basics of web development, i.e. how to use HTML, CSS, and JavaScript. For JavaScript this means that you have worked with variables, functions, arrays, objects, and if/else statements before. You don't need to know all the newer JavaScript features, because we will get to know them along the way. It also helps to understand [APIs](https://www.robinwieruch.de/what-is-an-api-javascript/), as they will be covered in this learning experience. Along with these skills, you'll need the following tools to code with me while reading this book.
+To follow this book, you'll need to be familiar with the basics of web development, i.e. how to use HTML, CSS, and JavaScript. For JavaScript this means that you have worked with variables, functions, arrays, objects, and if/else statements before. You don't need to know all the newer JavaScript features, because we will get to know them along the way. It also helps to understand [APIs](https://www.robinwieruch.de/what-is-an-api-javascript/) (read: ways for one program to talk to another one), as they will be covered in this learning experience. Along with these skills, you'll need the following tools to code with me while reading this book.
 
 ### Editor and Terminal
 

@@ -50,7 +50,7 @@ function Search({ search, onSearch }) {
 
 A fragment wraps sibling elements into a single top-level element, but the fragment itself doesn't show up in the HTML. See for yourself by inspecting the input field in the *Elements* tab of your browser's developer tools (in Firefox: *Inspector* tab). The label and the input field are still there, but the `<div>` around the two of them is gone.
 
-A more popular alternative these days is using fragments in their shorthand version. You may remember the empty tags from the App component that Vite generated for us at the beginning. Since the shorthand version doesn't need an import, remove `Fragment` from the import again:
+A more popular alternative these days is using fragments in their shorthand version. Since the shorthand version doesn't need an import, remove `Fragment` from the import again:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~

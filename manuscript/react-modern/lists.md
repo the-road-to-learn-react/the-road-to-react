@@ -216,7 +216,7 @@ This section only scratches the surface of how powerful it is to mix JavaScript 
   * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_jsx...2026_lists) from this section.
   * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_lists-ts).
 * Read more about [the body of an arrow function](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions#function_body).
-* Extend the list with some more items to make the example more realistic. What happens if two items have the same `objectID`?
+* Extend the list with some more items to make the example more realistic. What happens if two items have the same `objectID`? At first, you only see a message in the console. But once the list changes, React may display an item twice.
 * See for yourself why the index is not a good key:
   * Use the `index` as `key` and add an `<input type="text" />` to each list item. Type something into the input field next to "React".
   * Add a new item at the start of the `list` in your source code and save the file. Where is your text now?

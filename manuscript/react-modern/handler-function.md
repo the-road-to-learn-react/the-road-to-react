@@ -33,12 +33,10 @@ Open your application in the browser, open the *Console* tab in the browser's de
 
 React's synthetic event is essentially a wrapper around the [browser's native event](https://mzl.la/30Dk8kt) which makes sure that the event works the same way in every browser. You can use it like a native event, for example to [prevent the native browser behavior](https://www.robinwieruch.de/react-preventdefault/). In native HTML, submitting a form triggers a page refresh. However, in React this page refresh should be prevented, because the developer should take care of what happens next. We will get to it once we have a form in our application. Anyway, if you happen to need access to the native HTML event, you can do so by using `event.nativeEvent`, but after several years of React development, I have never run into this case myself.
 
-So this is how we pass handler functions to HTML elements in JSX to react to user interactions. Always pass the function itself, not the return value of the function. The only exception is a function whose return value is a function again. Knowing this is important, because it's a well-known source of bugs in a React beginner's application:
+So this is how we pass handler functions to HTML elements in JSX to react to user interactions. Always pass the function itself, not the return value of the function. Knowing this is important, because it's a well-known source of bugs in a React beginner's application:
 
 {title="Code Playground",lang="javascript"}
 ~~~~~~~
-// if handleChange is a function
-// which does not return a function
 // don't do this
 <input onChange={handleChange()} />
 
@@ -48,7 +46,7 @@ So this is how we pass handler functions to HTML elements in JSX to react to use
 
 Try the wrong version yourself. The parentheses call the function while the component renders, and not when a user types into the input field. At this point there is no event yet, so you will see a blank page, and the console says `Cannot read properties of undefined (reading 'target')`. Remove the parentheses again, and the application works as before.
 
-As you can see, HTML and JavaScript work well together in JSX. JavaScript in HTML can display JavaScript variables (e.g. `title` string in `<span>{title}</span>`), can pass JavaScript primitives to HTML attributes (e.g. `url` string to `<a href={url}>` HTML element), and can pass functions to an HTML element's attributes for handling user interactions (e.g. `handleChange` function to `<input onChange={handleChange} />`). When developing React applications, mixing HTML and JavaScript in JSX will become your bread and butter.
+As you can see, HTML and JavaScript work well together in JSX. JavaScript in HTML can display JavaScript variables (e.g. `title` string in `<span>{title}</span>`), can pass simple values to HTML attributes (e.g. `url` string to `<a href={url}>` HTML element), and can pass functions to an HTML element's attributes for handling user interactions (e.g. `handleChange` function to `<input onChange={handleChange} />`). When developing React applications, mixing HTML and JavaScript in JSX will become your bread and butter.
 
 ### Exercises:
 

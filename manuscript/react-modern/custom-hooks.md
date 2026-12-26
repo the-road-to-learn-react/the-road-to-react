@@ -138,7 +138,7 @@ You've just created your first custom hook. Knowing about custom hooks gives you
   * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_side-effects...2026_custom-hooks) from this section.
   * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_custom-hooks-ts).
 * Change the key in the App component from `'search'` to `'other-search'` and search for something. Then check the local storage in the browser's developer tools. You should find both entries there. Undo your change afterward.
-* Read more about [how to create a custom hook](https://www.robinwieruch.de/react-custom-hook/) and build the `useBoolean` hook from this article yourself.
+* Build a custom hook called `useBoolean` yourself. It takes a boolean as its initial state, and returns the current state and a function which toggles it. Afterward, compare it to the one from [this article](https://www.robinwieruch.de/react-custom-hook/), which returns a few more functions.
 * Read more about [the rules of hooks](https://react.dev/reference/rules/rules-of-hooks).
 * Optional: Read more about [using local storage with React](https://www.robinwieruch.de/local-storage-react/). Its custom hook stores more than just texts.
 

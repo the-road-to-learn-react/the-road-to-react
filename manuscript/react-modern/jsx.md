@@ -77,7 +77,7 @@ The `/` at the end of the `<input />` tag fixes it. If you haven't made this mis
 
 Second, for our input field and label combination, we specified three attributes: `htmlFor`, `id`, and `type`. While `id` and `type` should be familiar from native HTML, `htmlFor` might be new to you. It's the `for` attribute from HTML, which connects the label with the `id` of the input field.
 
-You may be wondering why this attribute has another name. JSX is closer to JavaScript than to HTML, because all the attributes become the properties of a JavaScript object. In JavaScript, there are a few reserved words, for example `for` (known from the for-loop) and `class`, so no variable can have one of these names. That's why React uses `htmlFor` and `className` for them. Once the actual HTML is rendered for the browser, you will see the native attributes again:
+You may be wondering why this attribute has another name. JSX is closer to JavaScript than to HTML, because all the attributes become the properties of a JavaScript object. Later you will see that such a property often ends up in a variable of the same name. However, no variable can be called `for` (known from the for-loop) or `class`, because these are reserved words in JavaScript. That's why React uses `htmlFor` and `className` for them. Once the actual HTML is rendered for the browser, you will see the native attributes again:
 
 ![](images/rendering-jsx.png)
 
@@ -166,7 +166,7 @@ Whereas the previous way of thinking was to decouple markup (read: HTML) from lo
   * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_meet-the-react-component...2026_jsx) from this section.
   * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_jsx-ts).
 * Read more about [JavaScript variables](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Variables) if you are not sure about the difference between `const` and `let`.
-* Render more JavaScript values in JSX: a number, a boolean, `null`, and an array of strings. Which of them show up in the browser?
+* Render more JavaScript values in JSX: a number, a boolean, `null`, and an array of strings. Which of them show up in the browser? You should see the number and all the strings of the array, but without a space between them. A boolean and `null` display nothing.
   * Optional: Try to render a JavaScript array in JSX by using the array's built-in `map()` method to return JSX for each item in the list. If it's too complicated, don't worry, because you will learn more about this soon.
 
 ### Interview Questions:
@@ -233,6 +233,7 @@ Invalid DOM property `for`. Did you mean `htmlFor`?
 * Did you save the file?
 * Is the development server still running? Check the command line where you started it. If it stopped, start it again with `npm run dev`.
 * Did you reload the page? Sometimes the browser holds on to an old mistake which you have already fixed.
+* Does the page still ignore your changes? Then stop the development server with `Control + C` and start it again, even if it seems to run.
 * Does the linter find something? Run `npm run lint` in a second command line.
 * What's different from the author's version? You will find the link to the source code changes in the exercises at the end of every section with code changes.
 
@@ -241,5 +242,5 @@ If none of this helps, copy the message into a search engine or ask an AI what i
 ### Exercises:
 
 * Make a few mistakes on purpose and find the message for each of them. Undo every mistake before you continue with the next one:
-  * Remove the closing `</div>` tag. Does the message point to the right line?
+  * Remove the closing `</div>` tag. Does the message point to the right line? No, this time there is only the message about the unexpected token, and it points to the end of the function. It often means that a closing tag is missing somewhere above.
   * Remove the last line with `export default App;`. Does the application show up again when you bring the line back, or do you have to reload the page?
