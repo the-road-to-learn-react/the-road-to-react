@@ -1,91 +1,94 @@
 ## TypeScript in React
 
-TypeScript for JavaScript and React has many benefits for developing robust applications. Instead of getting type errors on runtime on the command line or browser, TypeScript integration presents them during compile time inside the IDE. It shortens the feedback loop for a developer, while it improves the developer experience. In addition, the code becomes more self-documenting and readable, because every variable is defined with a type. Also moving code blocks or performing a larger refactoring of a codebase becomes much more efficient. Statically typed languages like TypeScript are trending because of their benefits over dynamically typed languages like JavaScript. It's useful to learn more [about TypeScript](https://bit.ly/3G0l3vL) whenever possible.
+Every value in JavaScript has a type: `'React'` is a string, `3` is a number, and each of our stories is an object with a `title`, an `author`, and a few more properties. However, JavaScript itself doesn't care whether you use them correctly. If you write `item.titel` instead of `item.title` in the Item component, all titles disappear from the list, and the console stays empty. You only find the mistake if you look at the page.
+
+**TypeScript** is JavaScript extended with types. We write down once what a story looks like, and TypeScript checks every place where we use one, before the code even runs. For the typo from above, it says `Property 'titel' does not exist on type 'Story'. Did you mean 'title'?` right in your editor. This shortens the feedback loop for you as a developer. In addition, the code becomes more self-documenting, because every component says which props it needs. And larger refactorings become less scary, because TypeScript shows you every place which doesn't fit anymore. You will come across it in many React projects, so it's useful to learn more [about TypeScript](https://www.typescriptlang.org/) whenever possible.
+
+It's just as important to know what TypeScript doesn't do. The browser doesn't understand types, so Vite removes them before the code gets there. This means that nothing is checked anymore once a user opens the application. Also, Vite *only* removes the types and doesn't check them. So with `npm run dev`, the application works even if there are type errors. They show up in two other places: in your editor, and on the command line when you run `npm run build`.
+
+In this section, we will convert the whole application to TypeScript, including its tests. From here on, the book continues in TypeScript, so there will be no extra link to a TypeScript version at the end of a section anymore. If you have used TypeScript from the beginning, your application is already where we will be at the end of this section. Read it for the explanations, or continue with the next section.
 
 ### TypeScript Setup
 
-To use TypeScript in React (with Vite), install TypeScript and its dependencies into your application using the command line:
+Stop your development server and install TypeScript together with the types for Node:
 
 {title="Command Line",lang="text"}
 ~~~~~~~
-npm install typescript @types/react @types/react-dom --save-dev
-npm install @typescript-eslint/eslint-plugin --save-dev
-npm install @typescript-eslint/parser --save-dev
+npm install typescript@~7.1.2 @types/node --save-dev
 ~~~~~~~
 
-Add three TypeScript configuration files; one for the browser environment, one for the Node environment, and one to merge both configurations:
+The `~` tells npm to stay with version 7.1, because the next version of TypeScript may find more mistakes in the same code. That's how Vite's own TypeScript template does it as well. The types for Node are for our Vite configuration, which runs in Node and not in the browser. There are also types for React, but you don't need to install them. If you look into your *package.json* file, you will find `@types/react` and `@types/react-dom` there, because Vite has added them from the start.
 
-{title="Command Line",lang="text"}
-~~~~~~~
-touch tsconfig.json tsconfig.app.json tsconfig.node.json
-~~~~~~~
-
-In the TypeScript file for the browser environment include the following configuration:
+Next, TypeScript needs to be configured. The following three files are the ones from Vite's TypeScript template, so you don't need to understand every line. Create them in your project's folder, next to the *package.json* file. The first one is for the code which runs in the browser:
 
 {title="tsconfig.app.json",lang="javascript"}
 ~~~~~~~
+# leanpub-start-insert
 {
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
-    "target": "ES2020",
-    "useDefineForClassFields": true,
-    "lib": ["ES2020", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
+    "target": "es2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "esnext",
+    "types": ["vite/client"],
+    "allowArbitraryExtensions": true,
     "skipLibCheck": true,
 
     /* Bundler mode */
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
-    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
     "jsx": "react-jsx",
 
     /* Linting */
-    "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
   },
   "include": ["src"]
 }
+# leanpub-end-insert
 ~~~~~~~
 
-Then In the TypeScript file for the Node environment include some more configuration:
+The last line says which files should be checked, here everything in the *src/* folder. And `noEmit` means that TypeScript only checks our code and doesn't create any files, because translating the code is still the job of Vite. The second file is for the Vite configuration, which runs in Node:
 
 {title="tsconfig.node.json",lang="javascript"}
 ~~~~~~~
+# leanpub-start-insert
 {
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
-    "target": "ES2022",
+    "target": "es2023",
     "lib": ["ES2023"],
-    "module": "ESNext",
+    "types": ["node"],
     "skipLibCheck": true,
 
     /* Bundler mode */
-    "moduleResolution": "bundler",
+    "module": "nodenext",
     "allowImportingTsExtensions": true,
-    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
 
     /* Linting */
-    "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
   },
   "include": ["vite.config.ts"]
 }
+# leanpub-end-insert
 ~~~~~~~
 
-Finally merge both configurations into the main TypeScript configuration file:
+The third file is where TypeScript starts to look. It has no settings of its own and only points to the other two:
 
 {title="tsconfig.json",lang="javascript"}
 ~~~~~~~
+# leanpub-start-insert
 {
   "files": [],
   "references": [
@@ -93,430 +96,289 @@ Finally merge both configurations into the main TypeScript configuration file:
     { "path": "./tsconfig.node.json" }
   ]
 }
+# leanpub-end-insert
 ~~~~~~~
 
-If you have a ESLint configuration, you need to adapt it to TypeScript too:
+The linter gets additional rules for TypeScript:
 
-{title="eslint.config.js",lang="javascript"}
+{title=".oxlintrc.json",lang="javascript"}
 ~~~~~~~
-import js from "@eslint/js";
-import globals from "globals";
-import reactHooks from "eslint-plugin-react-hooks";
-import reactRefresh from "eslint-plugin-react-refresh";
-import tseslint from "typescript-eslint";
-
-export default tseslint.config(
-  { ignores: ["dist"] },
-  {
-    extends: [js.configs.recommended, ...tseslint.configs.recommended],
-    files: ["**/*.{ts,tsx}"],
-    languageOptions: {
-      ecmaVersion: 2020,
-      globals: globals.browser,
-    },
-    plugins: {
-      "react-hooks": reactHooks,
-      "react-refresh": reactRefresh,
-    },
-    rules: {
-      ...reactHooks.configs.recommended.rules,
-      "react/prop-types": "off",
-      "react-refresh/only-export-components": [
-        "warn",
-        { allowConstantExport: true },
-      ],
-    },
-  }
-);
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+# leanpub-start-insert
+  "plugins": ["react", "typescript", "oxc"],
+# leanpub-end-insert
+  ...
+}
 ~~~~~~~
 
-Next, rename all JavaScript files (*.jsx*) to TypeScript files (*.tsx*).
+And since Vite doesn't check any types, we do it ourselves whenever we build the application for production. The command for it is `tsc`, the TypeScript compiler. If it finds an error, the build stops:
 
-{title="Command Line",lang="text"}
+{title="package.json",lang="javascript"}
 ~~~~~~~
-mv src/main.jsx src/main.tsx
-mv src/App.jsx src/App.tsx
+{
+  ...
+  "scripts": {
+    "dev": "vite",
+# leanpub-start-insert
+    "build": "tsc -b && vite build",
+# leanpub-end-insert
+    ...
+  },
+  ...
+}
 ~~~~~~~
 
-And in your *index.html* file, reference the new TypeScript file instead of a JavaScript file:
+Now TypeScript is there, but it has no files to check, because it only looks at files with the *.ts* and *.tsx* extensions. It's the same difference as between *.js* and *.jsx*: Use *.tsx* if there is JSX in the file. So rename all our JavaScript files, including the tests, the snapshot, and the Vite configuration. Afterward, your project should look like this, where I left out all the files that keep their name:
+
+{title="Project Structure",lang="text"}
+~~~~~~~
+hacker-stories/
+--src/
+----__snapshots__/
+------list.test.tsx.snap
+----App.test.tsx
+----App.tsx
+----input-with-label.tsx
+----last-searches.test.tsx
+----last-searches.tsx
+----list.test.tsx
+----list.tsx
+----main.tsx
+----search-form.test.tsx
+----search-form.tsx
+----stories-reducer.test.ts
+----stories-reducer.ts
+----test-setup.ts
+----use-storage-state.ts
+--vite.config.ts
+~~~~~~~
+
+There are three places where one of the old names is written with its extension. Correct all of them, even though Vite is clever enough to find the renamed files without it. The first one is the script tag in the HTML file:
 
 {title="index.html",lang="html"}
 ~~~~~~~
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vite + React</title>
-  </head>
   <body>
     <div id="root"></div>
 # leanpub-start-insert
     <script type="module" src="/src/main.tsx"></script>
 # leanpub-end-insert
   </body>
-</html>
 ~~~~~~~
 
-You may also need a new vite-env.d.ts file in your project's root with the following content:
+The second one is the import of the App component:
 
-{title="index.html",lang="javascript"}
+{title="src/main.tsx",lang="javascript"}
 ~~~~~~~
-/// <reference types="vite/client" />
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+# leanpub-start-insert
+import App from './App.tsx'
+# leanpub-end-insert
+
+...
 ~~~~~~~
 
-Restart your development server on the command line. You may encounter compile errors in the browser and editor/IDE. If you don't see any errors in your editor/IDE when opening the renamed TypeScript files (e.g. *src/App.tsx*), try installing a TypeScript plugin for your editor or a TypeScript extension for your IDE. Usually you should see red lines under all the values where TypeScript definitions are missing.
+And the third one is the setup file for our tests:
 
-### Type Safety for Functions and Components
+{title="vite.config.ts",lang="javascript"}
+~~~~~~~
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    environment: 'jsdom',
+# leanpub-start-insert
+    setupFiles: './src/test-setup.ts',
+# leanpub-end-insert
+  },
+})
+~~~~~~~
 
-The application should still start, however, we are missing type definitions in the *src/main.tsx* and *src/App.tsx* files. Let's start with the former one, because this is only a little change:
+If you continue with the styled application, there are two more things to know. With the SVG from the styling part, change the `types` in the *tsconfig.app.json* file to `["vite/client", "vite-plugin-svgr/client"]`, because TypeScript doesn't know what an SVG component is otherwise. And with CSS Modules, a typo in the name of a class is still not reported.
+
+### 51 Errors
+
+Start the development server again and open the application in the browser. Everything works, because Vite doesn't mind the missing types. Now let's ask TypeScript what it thinks about our code:
+
+{title="Command Line",lang="text"}
+~~~~~~~
+npx tsc -b
+~~~~~~~
+
+With `npx`, you can run a command from one of your installed node packages. Don't forget the `-b`, because plain `npx tsc` ignores our two configurations, checks nothing, and tells you nothing about it. With the `-b`, there is a long list which ends with the following lines:
+
+{title="Command Line",lang="text"}
+~~~~~~~
+Found 51 errors in 9 files.
+
+Errors  Files
+     6  src/App.test.tsx:28
+     7  src/App.tsx:13
+     6  src/input-with-label.tsx:4
+     3  src/last-searches.tsx:1
+    20  src/list.tsx:4
+     1  src/main.tsx:6
+     3  src/search-form.tsx:3
+     3  src/stories-reducer.ts:1
+     2  src/use-storage-state.ts:3
+~~~~~~~
+
+That looks worse than it is. These are not 51 mistakes in our application, but 51 places where TypeScript doesn't know enough yet. We will go through them file by file and watch the number fall. In the meantime, the application and the tests keep working, so you can take a break whenever you want. Only `npm run build` fails until we are done.
+
+You can see the same errors as red lines in your editor when you open one of the renamed files. If there are none, check whether your editor or IDE needs a plugin for TypeScript.
+
+### Types for Functions and Hooks
+
+Let's start with the *src/main.tsx* file, because there is only one error. TypeScript tells us: `Argument of type 'HTMLElement | null' is not assignable to parameter of type 'Container'.` The `|` means "or". So it can be translated as: The `getElementById()` method returns an HTML element or `null` if there is no such element, but `createRoot()` needs one in any case. TypeScript doesn't look into our *index.html* file, but we know for sure that there is an element with this identifier. With an exclamation mark, we tell TypeScript "I know better, this is not `null`":
 
 {title="src/main.tsx",lang="javascript"}
 ~~~~~~~
 # leanpub-start-insert
-createRoot(document.getElementById("root")!).render(
+createRoot(document.getElementById('root')!).render(
 # leanpub-end-insert
   <StrictMode>
     <App />
-  </StrictMode>
-);
+  </StrictMode>,
+)
 ~~~~~~~
 
-Without this change, TypeScript should output us the following error: *Argument of type 'HTMLElement | null' is not assignable to parameter of type 'Element | DocumentFragment'.*. It can be translated as: "The returned HTML element from `getElementById()` could be null if there is no such HTML element, but `createRoot()` expects it to be an Element." Because we know for sure that there is a HTML element with this specific identifier in the *index.html* file, we are replying TypeScript with "I know better" by using a so called type assertion (here: `as` keyword) in TypeScript.
+Run `npx tsc -b` again, and there are 50 errors left. Next is our custom hook. When you look at it from the perspective of a programming language, it's just another function, and the parameters of a function need types. Without them, TypeScript says `Parameter 'key' implicitly has an 'any' type.` The type `any` stands for everything, so TypeScript couldn't check anything there. In our case, both parameters are strings. The type follows after a colon:
 
-Next, we'll add [type safety](https://bit.ly/3jhm6xi) for the entire *src/App.tsx* file. When looking at a custom React hook plainly from a programming language perspective, it is just another function. In TypeScript a function's input (and optionally output) has to be type safe though. Let's start by making our `useStorageState()` hook type safe where we are telling the function to expect two arguments as string primitives:
-
-{title="src/App.tsx",lang="javascript"}
+{title="src/use-storage-state.ts",lang="javascript"}
 ~~~~~~~
 # leanpub-start-insert
-const useStorageState = (key: string, initialState: string) => {
+function useStorageState(key: string, initialState: string) {
 # leanpub-end-insert
-  ...
-};
-~~~~~~~
-
-Also, we can tell the function to return an array (`[]`) with a first value (current state) of type `string` and a second value (state updater function) that takes a new value (new state) of type `string` to return nothing (`void`):
-
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
-const useStorageState = (
-  key: string,
-  initialState: string
-# leanpub-start-insert
-): [string, (newValue: string) => void] => {
-# leanpub-end-insert
-  ...
-
-  return [value, setValue];
-};
-~~~~~~~
-
-Since TypeScript could already infer this type from React's useState Hook, we could simply remove the return type again. However, we need to declare the returned array as TypeScript `const`, because otherwise the order of the entries in the array would not be known to other parts of the application:
-
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
-const useStorageState = (key: string, initialState: string) => {
-# leanpub-end-insert
-  const [value, setValue] = React.useState(
-    localStorage.getItem(key) || initialState
+  const [value, setValue] = useState(
+    localStorage.getItem(key) ?? initialState
   );
 
-  React.useEffect(() => {
-    localStorage.setItem(key, value);
-  }, [value, key]);
-
-# leanpub-start-insert
-  return [value, setValue] as const;
-# leanpub-end-insert
-};
+  ...
+}
 ~~~~~~~
 
-Related to React though, considering the previous type safety improvements for the custom hook, we hadn't to add types to the internal React hooks in the function's body. That's because **type inference** works most of the time for React hooks out of the box. If the *initial state* of a React useState Hook is a JavaScript string primitive, then the returned *current state* will be inferred as a string and the returned *state updater function* will only take a string as an argument and return nothing:
+We didn't have to add types to the hooks in the function's body. That's because TypeScript can often work out a type on its own, which is called **type inference**. If the initial state of the `useState` hook is a string, then the current state is a string too, and the state updater function only takes a string:
 
 {title="Code Playground",lang="javascript"}
 ~~~~~~~
-const [value, setValue] = React.useState('React');
+const [value, setValue] = useState('React');
 // value is inferred to be a string
 // setValue only takes a string as argument
 ~~~~~~~
 
-However, if the *initial state* would be `null` initially, we would have to tell TypeScript all of React's useState Hook potential types (here with a so called union type in TypeScript where `|` makes a union of two or more types). A [TypeScript generic](https://www.robinwieruch.de/typescript-generics/) is used to tell the function (here: a React hook) about it:
+If the initial state doesn't say enough, for example because it's `null` in the beginning, you can tell a function which type to use between angle brackets. This is called a [generic](https://www.robinwieruch.de/typescript-generics/), and we will need it a few times:
 
 {title="Code Playground",lang="javascript"}
 ~~~~~~~
-const [value, setValue] = React.useState<string | null>(null);
-// value has to be either a string or null
+const [value, setValue] = useState<string | null>(null);
+// value is either a string or null
 // setValue only takes a string or null as argument
 ~~~~~~~
 
-If adding type safety becomes an aftermath for a React application and its components, like in our case, there are multiple ways on how to approach it. We will start with the props and state for the leaf components of our application. For example, the Item component receives a story (here: `item`) and a callback handler function (here: `onRemoveItem`). Starting out very verbose, we could add the inlined types for both function arguments as we did before:
+Both errors in our hook are gone, but there are still 50, because two new ones showed up in the *src/App.tsx* file: `This expression is not callable.` They are about `setSearchTerm`. The hook returns an array with a string and a function, and TypeScript reads this as "an array where each entry is a string *or* a function". So it's not sure whether the second entry can be called. With `as const`, the array gets a fixed order, first the string and then the function:
 
-{title="src/App.tsx",lang="javascript"}
+{title="src/use-storage-state.ts",lang="javascript"}
 ~~~~~~~
-const Item = ({
-  item,
-  onRemoveItem,
+function useStorageState(key: string, initialState: string) {
+  ...
+
 # leanpub-start-insert
-}: {
-  item: {
-    objectID: string;
-    url: string;
-    title: string;
-    author: string;
-    num_comments: number;
-    points: number;
-  };
-  onRemoveItem: (item: {
-    objectID: string;
-    url: string;
-    title: string;
-    author: string;
-    num_comments: number;
-    points: number;
-  }) => void;
-}) => (
+  return [value, setValue] as const;
 # leanpub-end-insert
-  <li>
-    ...
-  </li>
-);
+}
 ~~~~~~~
 
-There are two problems: the code is verbose, and it has duplicates (see: `item`). Let's get rid of both problems by defining a custom `Story` type outside the component, at the top of *src/App.jsx*:
+Now there are 48 errors left.
 
-{title="src/App.tsx",lang="javascript"}
+### Types for Components
+
+A function component is a function with one parameter: the props. So the props need a type, which describes an object with all its properties. We start with the smallest component. LastSearches receives a list of searches and a callback handler, and we could write their types directly into the function signature:
+
+{title="src/last-searches.tsx",lang="javascript"}
 ~~~~~~~
 # leanpub-start-insert
-type Story = {
+function LastSearches({
+  lastSearches,
+  onLastSearch,
+}: {
+  lastSearches: { term: string; page: number }[];
+  onLastSearch: (term: string) => void;
+}) {
+# leanpub-end-insert
+  ...
+}
+~~~~~~~
+
+Each search is an object with a `term` and a `page`, and the `[]` after the object turns it into a list of such objects. The type of a function looks like an arrow function: There are the parameters on the left side, and the type of the returned value on the right side. Here it's `void`, which means that we aren't interested in what the function returns.
+
+It works, 45 errors are left, but there are two problems: The code is verbose, and the App component will need the type of a search as well. Let's get rid of both by giving our types a name. The ones that we need in more than one file get their own file, and since we will need a type for the stories soon, we can add it right away:
+
+{title="src/types.ts",lang="javascript"}
+~~~~~~~
+# leanpub-start-insert
+export type Story = {
   objectID: string;
-  url: string;
   title: string;
+  url?: string;
   author: string;
   num_comments: number;
   points: number;
 };
-# leanpub-end-insert
 
-...
-
-const Item = ({
-  item,
-  onRemoveItem,
-# leanpub-start-insert
-}: {
-  item: Story;
-  onRemoveItem: (item: Story) => void;
-}) => (
+export type Search = {
+  term: string;
+  page: number;
+};
 # leanpub-end-insert
-  <li>
-    ...
-  </li>
-);
 ~~~~~~~
 
-The `item` is of type `Story` and the `onRemoveItem` function takes an `item` of type `Story` as an argument and returns nothing. Next, clean up the code by defining the props of the Item component as type outside of it:
+The question mark behind `url` says that this property is optional. Some stories on Hacker News are only questions without a link, and then the API leaves it out.
 
-{title="src/App.tsx",lang="javascript"}
+In the component's file, import the type and use it for the props. The props get a named type too, which stands directly above the component:
+
+{title="src/last-searches.tsx",lang="javascript"}
 ~~~~~~~
 # leanpub-start-insert
-type ItemProps = {
-  item: Story;
-  onRemoveItem: (item: Story) => void;
+import type { Search } from './types';
+
+type LastSearchesProps = {
+  lastSearches: Search[];
+  onLastSearch: (term: string) => void;
 };
 # leanpub-end-insert
 
+function LastSearches({
+  lastSearches,
+  onLastSearch,
 # leanpub-start-insert
-const Item = ({ item, onRemoveItem }: ItemProps) => (
-# leanpub-end-insert
-  <li>
-    ...
-  </li>
-);
-~~~~~~~
-
-From here, we can navigate up the component tree into the List component and apply the same type definitions for the props. First try it yourself and then check out the following implementation:
-
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
-type ListProps = {
-  list: Story[];
-  onRemoveItem: (item: Story) => void;
-};
-# leanpub-end-insert
-
-# leanpub-start-insert
-const List = ({ list, onRemoveItem }: ListProps) => (
-# leanpub-end-insert
-  <ul>
-    ...
-  </ul>
-);
-~~~~~~~
-
-The `onRemoveItem` function is typed twice for the `ItemProps` and `ListProps` now. To be more accurate, you *could* extract this to a standalone defined `OnRemoveItem` TypeScript type and reuse it for both `onRemoveItem` prop type definitions. Note, however, that development becomes increasingly difficult as components are split up into different files. That's why we will keep the duplication here.
-
-Next we can repurpose the `Story` type for other components. For instance, add the `Story` type to the callback handler in the `App` component:
-
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
-const App = () => {
-  ...
-
-# leanpub-start-insert
-  const handleRemoveStory = (item: Story) => {
-# leanpub-end-insert
-    dispatchStories({
-      type: 'REMOVE_STORY',
-      payload: item,
-    });
-  };
-
-  ...
-};
-~~~~~~~
-
-The reducer function manages the `Story` type as well, without really touching it due to `state` and `action` types. As the application's developer, we know both objects and their shapes that are passed to this reducer function:
-
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
-type StoriesState = {
-  data: Story[];
-  isLoading: boolean;
-  isError: boolean;
-};
-
-type StoriesAction = {
-  type: string;
-  payload: any;
-};
-
-const storiesReducer = (
-  state: StoriesState,
-  action: StoriesAction
-) => {
+}: LastSearchesProps) {
 # leanpub-end-insert
   ...
-};
-~~~~~~~
-
-The `Action` type with its `string` and `any` (TypeScript **wildcard**) type definitions are still too broad; and we gain no real type safety through it, because actions are not distinguishable. We can do better by specifying each action as a TypeScript type and using a union type (here: `StoriesAction`) for the final type safety:
-
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
-type StoriesFetchInitAction = {
-  type: 'STORIES_FETCH_INIT';
 }
-
-type StoriesFetchSuccessAction = {
-  type: 'STORIES_FETCH_SUCCESS';
-  payload: Story[];
-}
-
-type StoriesFetchFailureAction = {
-  type: 'STORIES_FETCH_FAILURE';
-}
-
-type StoriesRemoveAction = {
-  type: 'REMOVE_STORY';
-  payload: Story;
-}
-
-type StoriesAction =
-  StoriesFetchInitAction
-  | StoriesFetchSuccessAction
-  | StoriesFetchFailureAction
-  | StoriesRemoveAction;
-# leanpub-end-insert
-
-const storiesReducer = (
-  state: StoriesState,
-  action: StoriesAction
-) => {
-  ...
-};
 ~~~~~~~
 
-The reducer's current state, action, and returned state (inferred) are type safe now. For example, if you would dispatch an action to the reducer with an action type that's not defined, you would get an error from TypeScript. Or if you would pass something else than a story to the action which removes a story, you would get a type error as well. Now let's shift our focus to the SearchForm component, which has callback handlers with events:
+Because types get removed before the code runs, we import them with `import type` instead of `import`. The number of errors is still 45, but the code is easier to read. All the other components will follow the same pattern.
 
-{title="src/App.tsx",lang="javascript"}
+Next is the InputWithLabel component. There are three new things in its props. First, `type` and `isFocused` are optional, because not every parent component passes them. Second, everything that React can display has the type `ReactNode`, which is the best fit for the `children` prop. And third, there is a type for the event of the `onChange` handler. `ChangeEvent` is generic as well, and `HTMLInputElement` says which kind of element has changed:
+
+{title="src/input-with-label.tsx",lang="javascript"}
 ~~~~~~~
+import { useEffect, useRef } from 'react';
 # leanpub-start-insert
-type SearchFormProps = {
-  searchTerm: string;
-  onSearchInput: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  searchAction: (formData: FormData) => void;
-};
-# leanpub-end-insert
+import type { ChangeEvent, ReactNode } from 'react';
 
-const SearchForm = ({
-  searchTerm,
-  onSearchInput,
-  searchAction,
-# leanpub-start-insert
-}: SearchFormProps) => (
-# leanpub-end-insert
-  ...
-);
-~~~~~~~
-
-Often using `React.SyntheticEvent` instead of `React.ChangeEvent` or `React.FormEvent` is usually sufficient. However, most often your applications requires a more specific type. Next, going up to the App component again, we apply the same type for the callback handler there:
-
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
-const App = () => {
-  ...
-
-  const handleSearchInput = (
-# leanpub-start-insert
-    event: React.ChangeEvent<HTMLInputElement>
-# leanpub-end-insert
-  ) => {
-    setSearchTerm(event.target.value);
-  };
-
-  ...
-};
-~~~~~~~
-
-All that's left is the InputWithLabel component. Before handling this component's props, let's take a look at the `ref` from React's useRef Hook. Unfortunately, the return value isn't inferred:
-
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
-const InputWithLabel = ({ ... }) => {
-# leanpub-start-insert
-  const inputRef = React.useRef<HTMLInputElement>(null);
-# leanpub-end-insert
-
-  React.useEffect(() => {
-    if (isFocused && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [isFocused]);
-~~~~~~~
-
-We made the returned `ref` type safe and typed it as read-only, because we only execute the `focus` method on it (read). React takes over for us there, setting the DOM element to the `current` property.
-
-Lastly, we will apply type safety checks for the InputWithLabel component's props. Note the `children` prop with its React specific type and the **optional types** are signaled with a question mark:
-
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
 type InputWithLabelProps = {
   id: string;
   value: string;
   type?: string;
-  onInputChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  onInputChange: (event: ChangeEvent<HTMLInputElement>) => void;
   isFocused?: boolean;
-  children: React.ReactNode;
+  children: ReactNode;
 };
 # leanpub-end-insert
 
-const InputWithLabel = ({
+function InputWithLabel({
   id,
   value,
   type = 'text',
@@ -524,18 +386,428 @@ const InputWithLabel = ({
   isFocused,
   children,
 # leanpub-start-insert
-}: InputWithLabelProps) => {
+}: InputWithLabelProps) {
 # leanpub-end-insert
   ...
-};
+}
 ~~~~~~~
 
-Both the `type` and `isFocused` properties are optional. Using TypeScript, you can tell the compiler that these don't need to be passed to the component as props. The `children` prop has a lot of TypeScript type definitions that could be applicable to this concept, the most universal of which is `React.ReactNode` from the React library.
+There is one error left in this file: `Property 'focus' does not exist on type 'never'.` The ref starts with `null`, so TypeScript has no idea that there will be an input element later. This is one of the cases where we have to help with a generic:
 
-Our entire React application is finally typed by TypeScript, making it easy to spot type errors on compile time. When adding TypeScript to your React application, start by adding type definitions to your function's arguments. These functions can be vanilla JavaScript functions, custom React hooks, or React function components. Only when using React is it important to know specific types for form elements, events, and JSX.
+{title="src/input-with-label.tsx",lang="javascript"}
+~~~~~~~
+function InputWithLabel({ ... }: InputWithLabelProps) {
+# leanpub-start-insert
+  const inputRef = useRef<HTMLInputElement>(null);
+# leanpub-end-insert
+
+  ...
+}
+~~~~~~~
+
+Now we are at 39 errors. The SearchForm component has three props without a type. You have seen everything that you need for them, so try it yourself first. As a hint: The data of a form has the type `FormData`, which comes from the browser, so there is nothing to import for it. This is the book's version:
+
+{title="src/search-form.tsx",lang="javascript"}
+~~~~~~~
+# leanpub-start-insert
+import type { ChangeEvent } from 'react';
+
+# leanpub-end-insert
+import { InputWithLabel } from './input-with-label';
+
+# leanpub-start-insert
+type SearchFormProps = {
+  searchTerm: string;
+  onSearchInput: (event: ChangeEvent<HTMLInputElement>) => void;
+  searchAction: (formData: FormData) => void;
+};
+
+function SearchForm({
+  searchTerm,
+  onSearchInput,
+  searchAction,
+}: SearchFormProps) {
+# leanpub-end-insert
+  ...
+}
+~~~~~~~
+
+With 36 errors left, it's time for the *src/list.tsx* file, which has more than half of them. The props of the List and Item components are the easier part, because we have the `Story` type already:
+
+{title="src/list.tsx",lang="javascript"}
+~~~~~~~
+import { useState } from 'react';
+
+# leanpub-start-insert
+import type { Story } from './types';
+# leanpub-end-insert
+
+...
+
+# leanpub-start-insert
+type ListProps = {
+  list: Story[];
+  onRemoveItem: (item: Story) => void;
+};
+
+function List({ list, onRemoveItem }: ListProps) {
+# leanpub-end-insert
+  ...
+}
+
+# leanpub-start-insert
+type ItemProps = {
+  item: Story;
+  onRemoveItem: (item: Story) => void;
+};
+
+function Item({ item, onRemoveItem }: ItemProps) {
+# leanpub-end-insert
+  ...
+}
+~~~~~~~
+
+The `onRemoveItem` function is typed twice now. You *could* extract it to a type of its own, but it's only one line, and this way you can see at one glance what each component needs.
+
+The remaining errors in this file are about sorting. We could say that a `sortKey` is a string, but then `'POINTS'` would be fine too, although our dictionary only knows `POINT`. It's better to list exactly the keys that exist. In TypeScript, this is called a **union type**:
+
+{title="src/list.tsx",lang="javascript"}
+~~~~~~~
+import type { Story } from './types';
+
+# leanpub-start-insert
+type SortKey = 'NONE' | 'TITLE' | 'AUTHOR' | 'COMMENT' | 'POINT';
+
+type Sort = {
+  sortKey: SortKey;
+  isReverse: boolean;
+};
+
+const SORTS: Record<SortKey, (list: Story[]) => Story[]> = {
+# leanpub-end-insert
+  NONE: (list) => list,
+  ...
+};
+
+...
+
+function List({ list, onRemoveItem }: ListProps) {
+# leanpub-start-insert
+  const [sort, setSort] = useState<Sort>({
+# leanpub-end-insert
+    sortKey: 'NONE',
+    isReverse: false,
+  });
+
+# leanpub-start-insert
+  const handleSort = (sortKey: SortKey) => {
+# leanpub-end-insert
+    ...
+  };
+
+  ...
+}
+~~~~~~~
+
+The type of the dictionary is the most difficult one in our application, so let's read it slowly. A `Record` is an object where all keys have one type and all values have another type. Here the keys are our sort keys, and each value is a function which takes a list of stories and returns a list of stories. If you forget one of the keys, or if a button sorts by a key that doesn't exist, TypeScript reports it. And because it knows from the `Record` what goes into the sort functions, we don't need to touch any of them. That's type inference again.
+
+This was the largest step: Only 16 errors are left.
+
+### Types for the App Component
+
+In the App component, most of the errors are about our handlers. The types for all of them are already there, so this is another good moment to try it yourself. Only the line for `handleSearchInput` gets too long, so the book splits it:
+
+{title="src/App.tsx",lang="javascript"}
+~~~~~~~
+import { useCallback, useEffect, useReducer, useState } from 'react';
+# leanpub-start-insert
+import type { ChangeEvent } from 'react';
+# leanpub-end-insert
+import axios from 'axios';
+
+import { LastSearches } from './last-searches';
+import { List } from './list';
+import { SearchForm } from './search-form';
+import { storiesReducer } from './stories-reducer';
+# leanpub-start-insert
+import type { Search, Story } from './types';
+# leanpub-end-insert
+import { useStorageState } from './use-storage-state';
+
+...
+
+# leanpub-start-insert
+function getUrl(search: Search) {
+# leanpub-end-insert
+  ...
+}
+
+function App() {
+  ...
+
+# leanpub-start-insert
+  const handleRemoveStory = (item: Story) => {
+# leanpub-end-insert
+    ...
+  };
+
+# leanpub-start-insert
+  const handleSearchInput = (
+    event: ChangeEvent<HTMLInputElement>
+  ) => {
+# leanpub-end-insert
+    setSearchTerm(event.target.value);
+  };
+
+# leanpub-start-insert
+  const handleSearch = (term: string, page: number) => {
+# leanpub-end-insert
+    ...
+  };
+
+  ...
+
+# leanpub-start-insert
+  const handleLastSearch = (term: string) => {
+# leanpub-end-insert
+    ...
+  };
+
+  ...
+}
+~~~~~~~
+
+There are 10 errors left, and only one of them is in this file. The `searchAction` needs a type for its `formData`. But if you add it, there is another error: The `get()` method may return a string, a file, or `null`, because a form can have all kinds of input fields, while our `handleSearch` function wants a string. We know that there is a text field with this name in our form, so we tell TypeScript with `as string`:
+
+{title="src/App.tsx",lang="javascript"}
+~~~~~~~
+function App() {
+  ...
+
+# leanpub-start-insert
+  const searchAction = (formData: FormData) => {
+    handleSearch(formData.get('search') as string, 0);
+# leanpub-end-insert
+  };
+
+  ...
+}
+~~~~~~~
+
+This is called a **type assertion**. It doesn't convert anything. It only tells TypeScript to believe us, so from here on it's our responsibility. For example, if there is a typo in `'search'`, there is no error, and submitting the form does nothing. That's why it is the only `as string` in our application. Use it when you know more than TypeScript, but not to silence an error which you don't understand.
+
+There are 9 errors left, and none of them is in the *src/App.tsx* file. But this doesn't mean that everything in there has a type. We never told TypeScript what the API returns, so the data in the `result` of our request has the type `any`, and `result.data.hist` instead of `result.data.hits` would be fine. The `get()` method of axios is generic, which allows us to describe the response:
+
+{title="src/App.tsx",lang="javascript"}
+~~~~~~~
+...
+import { useStorageState } from './use-storage-state';
+
+# leanpub-start-insert
+type StoriesResponse = {
+  hits: Story[];
+  page: number;
+  nbPages: number;
+};
+# leanpub-end-insert
+
+...
+
+function App() {
+  ...
+
+    try {
+# leanpub-start-insert
+      const result = await axios.get<StoriesResponse>(getUrl(search));
+# leanpub-end-insert
+
+      ...
+    } catch (error) {
+      ...
+    }
+
+  ...
+}
+~~~~~~~
+
+The API returns more properties than these three, but we only describe the ones that we use. Now the typo would be an error. Keep in mind though that this type is a promise and not a check. TypeScript cannot look into the API. If the API returns something else one day, TypeScript doesn't notice it, and our application fails in the browser like it did before.
+
+### Types for the Reducer
+
+For the reducer, we need a type for the state and a type for the actions. We could describe an action as an object with a `type` which is a string, and a `payload` which is `any`. But then we wouldn't gain anything from it. We know all four actions, and we know the payload of each of them, so we use a union type again:
+
+{title="src/stories-reducer.ts",lang="javascript"}
+~~~~~~~
+# leanpub-start-insert
+import type { Story } from './types';
+
+type StoriesState = {
+  data: Story[];
+  hasMore: boolean;
+  isLoading: boolean;
+  isError: boolean;
+};
+
+export type StoriesAction =
+  | { type: 'STORIES_FETCH_INIT' }
+  | {
+      type: 'STORIES_FETCH_SUCCESS';
+      payload: { list: Story[]; page: number; hasMore: boolean };
+    }
+  | { type: 'STORIES_FETCH_FAILURE' }
+  | { type: 'REMOVE_STORY'; payload: Story };
+
+function storiesReducer(
+  state: StoriesState,
+  action: StoriesAction
+): StoriesState {
+# leanpub-end-insert
+  switch (action.type) {
+    ...
+  }
+}
+~~~~~~~
+
+This is the place where TypeScript helps us the most. After `case 'REMOVE_STORY':` it knows that the payload is a story, and after `case 'STORIES_FETCH_SUCCESS':` it knows that there is a `list` in it. If you dispatch an action with a typo in the App component, or with the wrong payload, you get an error. This time, we also added a type for the returned value, which stands after the parentheses. TypeScript could infer it, but then it wouldn't notice if one of our cases returned something that isn't our state.
+
+There is a new error in the reducer though: `Property 'type' does not exist on type 'never'.` It's in the `default` case. All four actions are handled above it, so there is no action left which could get there, and `never` is TypeScript's word for it. We added the `default` case to find typos in our actions. This is the job of TypeScript now, so delete the last two lines of the `switch` statement, `default:` and the line with the thrown error. This is how it ends afterward:
+
+{title="src/stories-reducer.ts",lang="javascript"}
+~~~~~~~
+function storiesReducer(
+  state: StoriesState,
+  action: StoriesAction
+): StoriesState {
+  switch (action.type) {
+    ...
+    case 'REMOVE_STORY':
+      return {
+        ...state,
+        data: state.data.filter(
+          (story) => action.payload.objectID !== story.objectID
+        ),
+      };
+  }
+}
+~~~~~~~
+
+There is another reason for removing it. Let's say you add a fifth action later, but you forget its case in the reducer. Without a `default` case, TypeScript tells you that there is a way through the function which doesn't return a state: `Function lacks ending return statement and return type does not include 'undefined'.` With a `default` case which throws an error, this way would be covered, and you would only find out in the browser.
+
+Run `npx tsc -b` once more. The number went up from 9 to 11! The reducer is fine, but now that it has types, TypeScript has started to check the test of the reducer as well.
+
+### Types for the Tests
+
+In the *src/stories-reducer.test.ts* file, there are five errors, one for each test. The first one ends with `Type 'string' is not assignable to type '"REMOVE_STORY"'.` When an object is assigned to a variable, TypeScript only remembers that its `type` is some string, because it could be changed later. We have to say that it's one of our actions, which is why we exported the type:
+
+{title="src/stories-reducer.test.ts",lang="javascript"}
+~~~~~~~
+import { describe, expect, it } from 'vitest';
+
+import { storiesReducer } from './stories-reducer';
+# leanpub-start-insert
+import type { StoriesAction } from './stories-reducer';
+# leanpub-end-insert
+
+...
+
+describe('storiesReducer', () => {
+  it('removes a story', () => {
+# leanpub-start-insert
+    const action: StoriesAction = {
+      type: 'REMOVE_STORY',
+      payload: storyOne,
+    };
+# leanpub-end-insert
+
+    ...
+  });
+
+  it('starts to load and forgets the last error', () => {
+# leanpub-start-insert
+    const action: StoriesAction = { type: 'STORIES_FETCH_INIT' };
+# leanpub-end-insert
+
+    ...
+  });
+
+  ...
+});
+~~~~~~~
+
+Do the same for the `action` in the other three tests, by adding `: StoriesAction` after the name of the variable. Then there are 6 errors left, all of them in the *src/App.test.tsx* file. Three are about the parameters of the `mockPage` function. The other three are about axios: `Property 'mockResolvedValueOnce' does not exist on type ...`. We have replaced axios with a mock, but TypeScript still sees the real `axios.get()`. Vitest has a function for this case. `vi.mocked()` returns what you pass to it, and only tells TypeScript that it's a mock:
+
+{title="src/App.test.tsx",lang="javascript"}
+~~~~~~~
+import App from './App';
+# leanpub-start-insert
+import type { Story } from './types';
+# leanpub-end-insert
+
+...
+
+# leanpub-start-insert
+const mockPage = (hits: Story[], page: number, nbPages: number) => {
+  vi.mocked(axios.get).mockResolvedValueOnce({
+    data: { hits, page, nbPages },
+  });
+# leanpub-end-insert
+};
+
+...
+
+describe('App', () => {
+  ...
+
+  it('shows an error message when the request fails', async () => {
+    ...
+# leanpub-start-insert
+    vi.mocked(axios.get).mockRejectedValueOnce(error);
+# leanpub-end-insert
+
+    ...
+  });
+
+  ...
+
+  it('remembers only the last five searches', async () => {
+    const user = userEvent.setup();
+# leanpub-start-insert
+    vi.mocked(axios.get).mockResolvedValue({
+# leanpub-end-insert
+      data: { hits: [], page: 0, nbPages: 0 },
+    });
+
+    ...
+  });
+
+  ...
+});
+~~~~~~~
+
+Run `npx tsc -b` for the last time. If there is no output at all, you have made it from 51 errors to zero. Now `npm run build` works again, and so do `npm test` and `npm run lint`.
+
+If you look back, you will see that we only added types in a few places: to the parameters of our functions, to the props of our components, and to the data that comes from the outside. TypeScript works out the rest. Remember this when you use it in your own project: Start with the parameters of your functions, and add another type only if TypeScript asks for it.
 
 ### Exercises:
 
-* Compare your source code against the author's [source code](https://tinyurl.com/4v7ecp5w).
-  * Recap all the [source code changes](https://tinyurl.com/8umbbynt) from this section.
-* While you continue with the learning experience in the following sections, remove or keep your types with TypeScript. If you do the latter, add new types whenever you get a compile error.
+* Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_typescript).
+  * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_testing-snapshot...2026_typescript) from this section.
+* Make the following mistakes, one after the other. What do you see in your editor, what does `npx tsc -b` say, and what happens in the browser? Undo each of them afterward:
+  * Write `item.titel` in the Item component.
+  * Remove the `onRemoveItem` prop from the `<List />` element in the App component.
+  * Dispatch `'REMOVE_STORIES'` instead of `'REMOVE_STORY'`.
+* Remove the case for `'STORIES_FETCH_FAILURE'` from the reducer and read the error. Then add a `default` case which throws an error. Is the forgotten case still reported? Undo your changes afterward.
+* Change `formData.get('search')` to `formData.get('serach')` and submit the form. Who tells you about this mistake: TypeScript, the console, or your tests? Undo your change afterward.
+* Read more about [TypeScript for JavaScript programmers](https://www.typescriptlang.org/docs/handbook/typescript-in-5-minutes.html).
+* Read more about [using TypeScript with React](https://react.dev/learn/typescript). You can stop when you reach `useContext`, and continue with the section "Useful Types".
+
+### Interview Questions:
+
+* Question: Does the browser check the types of your application?
+  * Answer: No, Vite removes the types before the code gets to the browser. They are only checked in the editor and with `tsc`, for example as a part of `npm run build`.
+* Question: How do you define the props of a component with TypeScript?
+  * Answer: With a type for the object that the function component receives as its parameter (e.g. `ItemProps`). It lists all props with their types, and a question mark makes a prop optional.
+* Question: Why does `useState('React')` work without a type, while `useRef(null)` needs one?
+  * Answer: TypeScript infers from `'React'` that the state is a string. From `null` it cannot know which HTML element will be there later.
+* Question: You have described the response of an API with a type. Can you be sure that the API returns this data?
+  * Answer: No, TypeScript believes the description. It cannot check what a server returns when the application is running.

@@ -1,253 +1,228 @@
-# React Maintenance
+## Performance in React
 
-Once a React application grows, maintenance becomes a priority. To prepare for this eventuality, we'll cover performance optimization, type safety, testing, and project structure. Each of these topics will strengthen your app to take on more functionality without losing quality.
+Most React applications don't need any optimizations, because React is fast out of the box, and ours is no exception. However, you will hear a lot about unnecessary re-renderings when you talk to other React developers. So let's find out what they are, when they matter, and how a tool called React Compiler avoids them for us.
 
-Performance optimization prevents applications from slowing down by assuring efficient use of available resource. Typed programming languages like TypeScript detect bugs earlier in the feedback loop. Testing gives us more explicit feedback than typed programming, and provides a way to understand which actions can break the application. Lastly, a project structure supports the organized management of assets into folders and files, which is especially useful in scenarios where team members work in different domains.
+### Unnecessary Re-Renderings
 
-## Performance in React (Advanced)
+While more sophisticated tools exist for measuring performance, a simple `console.log()` is enough to see when a component renders. Add one to the first line of the App component and one to the first line of the List component. The `B:` makes it easier to recognize our logs:
 
-This section is just here for the sake of learning about performance improvements in React. We wouldn't need optimizations in most React applications, as React is fast out of the box. While more sophisticated tools exist for performance measurements in JavaScript and React, we will stick to a simple `console.log()` and our browser's developer tools for the logging output.
-
-### Strict Mode
-
-Before we can learn about performance in React, we will briefly look at React's Strict Mode which gets enabled in the *src/main.jsx* file:
-
-{title="src/main.jsx",lang="javascript"}
+{title="src/App.tsx",lang="javascript"}
 ~~~~~~~
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
-);
-~~~~~~~
-
-[React's Strict Mode](https://bit.ly/48TUA0k) is a helper component which notifies developers in the case of something being wrong in our implementation. For example, using a [deprecated](https://bit.ly/3R8ycam) React API (e.g. using a legacy React hook) would give us a warning in the browser's developer tools. However, it also ensures that state and side-effects are implemented well by a developer. Let's experience what this means in our code.
-
-The App component fetches initially data from a remote API which gets displayed as a list. We are using React's useEffect hook for initializing the data fetching. Now I encourage you to add a `console.log()` which logs whenever this hook runs:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-const App = () => {
-  ...
-
-  React.useEffect(() => {
-# leanpub-start-insert
-    console.log('How many times do I log?');
-# leanpub-end-insert
-    handleFetchStories();
-  }, [handleFetchStories]);
-
-  ...
-};
-~~~~~~~
-
-Many would expect seeing the logging only once in the browser's developer tools, because this side-effect should only run once (or if the `handleFetchStories` function changes). However, you will see the logging twice for the App component's initial render. To be honest, this is a highly unexpected behavior (even for seasoned React developers), which makes it difficult to understand for React beginners. However, the React core team decided that this behavior is needed for surfacing bugs related to misused side-effects in the application.
-
-So React's Strict Mode runs React's useEffect Hooks twice for the initial render. Because this results in fetching the *same* data twice, this is not a problem for us. The operation is called idempotent, which means that the result of a successfully performed request is independent of the number of times it is executed. After all, it's *only* a performance problem, because there are two network requests, but it doesn't result in a buggy behavior of the application. In addition to all of this uncertainty, the Strict Mode is only applied for the development environment, so whenever this application gets build for production, the Strict Mode gets removed automatically.
-
-Both of these behaviors, running React's useEffect Hook twice for the initial render and having different outcomes between development and production, surface many warranted discussions around React's Strict Mode.
-
-For the following performance sections, I encourage you to disable the Strict Mode by simply removing it. This way, we can follow the logging that would happen for this application once it is build for a production environment:
-
-{title="src/main.jsx",lang="javascript"}
-~~~~~~~
-createRoot(document.getElementById('root')).render(<App />);
-~~~~~~~
-
-However, at the end of the performance sections, I encourage you to add the Strict Mode back again, because it is there to help you after all.
-
-### Don't run on first render
-
-Previously, we have covered React's useEffect Hook, which is used for side-effects. It runs the first time a component renders (mounting), and then every re-render (updating). By passing an empty dependency array to it as a second argument, we can tell the hook to run on the first render only. Out of the box, there is no way to tell the hook to run only on every re-render (update) and not on the first render (mount). For example, examine our custom hook for state management with React's useState Hook and its semi-persistent state with local storage using React's useEffect Hook:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-const useStorageState = (key, initialState) => {
-  const [value, setValue] = React.useState(
-    localStorage.getItem(key) || initialState
-  );
-
-  React.useEffect(() => {
-# leanpub-start-insert
-    console.log('A');
-# leanpub-end-insert
-    localStorage.setItem(key, value);
-  }, [value, key]);
-
-  return [value, setValue];
-};
-~~~~~~~
-
-With a closer look at the developer's tools, we can see the log for the first time when the component renders using this custom hook. It doesn't make sense to run the side-effect for the initial rendering of the component though, because there is nothing to store in the local storage except the initial value. It's a redundant function invocation, and should only run for every update (re-rendering) of the component.
-
-As mentioned, there is no React Hook that runs on every re-render, and there is no way to tell the `useEffect` hook in a React idiomatic way to call its function only on every re-render. However, by using React's useRef Hook which keeps its `ref.current` property intact over re-renders, we can keep a *made up state* (without re-rendering the component on state updates) with an instance variable of our component's lifecycle:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-const useStorageState = (key, initialState) => {
-# leanpub-start-insert
-  const isMounted = React.useRef(false);
-# leanpub-end-insert
-
-  const [value, setValue] = React.useState(
-    localStorage.getItem(key) || initialState
-  );
-
-  React.useEffect(() => {
-# leanpub-start-insert
-    if (!isMounted.current) {
-      isMounted.current = true;
-    } else {
-# leanpub-end-insert
-      console.log('A');
-      localStorage.setItem(key, value);
-# leanpub-start-insert
-    }
-# leanpub-end-insert
-  }, [value, key]);
-
-  return [value, setValue];
-};
-~~~~~~~
-
-We are exploiting the `ref` and its mutable `current` property for imperative state management that doesn't trigger a re-render. Once the hook is called from its component for the first time (component render), the ref's `current` property is initialized with a `false` boolean called `isMounted`. As a result, the side-effect function in `useEffect` isn't called; only the boolean flag for `isMounted` is toggled to `true` in the side-effect. Whenever the hook runs again (component re-render), the boolean flag is evaluated in the side-effect. Since it's `true`, the side-effect function runs. Over the lifetime of the component, the `isMounted` boolean will remain `true`. It was there to avoid calling the side-effect function for the first time render that uses our custom hook.
-
-The above was only about preventing the invocation of one simple function for a component rendering for the first time. But imagine you have an expensive computation in your side-effect, or the custom hook is used frequently in the application. It's more practical to deploy this technique to avoid unnecessary function invocations.
-
-### Exercises:
-
-* Read more about [running useEffect only on update](https://www.robinwieruch.de/react-useeffect-only-on-update/).
-* Read more about [running useEffect only once](https://www.robinwieruch.de/react-useeffect-only-once/).
-
-### Don't re-render if not needed
-
-Earlier, we have explored React's re-rendering mechanism. We'll repeat this exercise for the App and List components. For both components, add a logging statement:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-const App = () => {
-  ...
-
+function App() {
 # leanpub-start-insert
   console.log('B:App');
-# leanpub-end-insert
 
-  return ( ... );
-};
-
-const List = ({ list, onRemoveItem }) =>
-# leanpub-start-insert
-  console.log('B:List') || (
 # leanpub-end-insert
-    <ul>
-      {list.map((item) => (
-        <Item
-          key={item.objectID}
-          item={item}
-          onRemoveItem={onRemoveItem}
-        />
-      ))}
-    </ul>
+  const [searchTerm, setSearchTerm] = useStorageState(
+    'search',
+    'React'
   );
+
+  ...
+}
 ~~~~~~~
 
-Because the List component has no function body, and developers are lazy folks who don't want to refactor the component for a simple logging statement, the List component uses the `||` operator instead. This is a neat trick for adding a logging statement to a function component without a function body. Since the `console.log()` on the left-hand side of the operator always evaluates to false, the right-hand side of the operator gets always executed.
+{title="src/list.tsx",lang="javascript"}
+~~~~~~~
+function List({ list, onRemoveItem }: ListProps) {
+# leanpub-start-insert
+  console.log('B:List');
+
+# leanpub-end-insert
+  ...
+}
+~~~~~~~
+
+Reload the page and open the *Console* tab of the browser's developer tools. There are a lot of logs already, because the components render again when the request starts and when the stories arrive. Clear the console and type a single letter into the input field:
+
+{title="Browser Console",lang="text"}
+~~~~~~~
+B:App
+B:App
+B:List
+B:List
+~~~~~~~
+
+As you know from the section about state, Strict Mode runs every component twice during development. So in production, there would be one log for each component. Some browsers also combine the same logs into one line with a number next to it.
+
+The App component has to render again, because its `searchTerm` has changed. But what about the List component? The user hasn't submitted the search yet, so the stories are the same as before, and there is nothing new to display. Still, the List component renders again with every key press. This is React's default behavior, which surprises many people: If a component re-renders, all its descendant components re-render as well.
+
+React does this because it's the safe way. A re-rendering too many is only a bit of extra work, but a missing one is a bug, because the user would see outdated data. It's also less work than it sounds. A re-rendering means that React runs the function of the component and compares the result with the last one. Only what's different gets changed in the browser, and in our list, that's nothing.
+
+So how much time do we lose here? Here are the numbers for the production version of our application, measured on a laptop. With the 20 stories of one page, React needs less than one millisecond for a key press. With 5,000 stories in the list, it's about 14 milliseconds. A screen usually shows a new picture every 16 milliseconds, so this is the point where typing could start to feel slow. In other words, for our application it doesn't matter at all. It starts to matter for a list with thousands of items, for a component which has to do a lot of work, or for a much slower device.
+
+If you want to avoid such a re-rendering, you have to **memoize** the component, which means that React remembers its last result and uses it again as long as nothing has changed. The word may sound familiar from the memoized function in our App component. The following drawing shows the difference, with one log for each component like in production:
+
+![](images/memo.png)
+
+For many years, React developers had to do this by hand. Nowadays there is a tool for it.
+
+### React Compiler
+
+React Compiler runs when Vite translates our code. It reads our components and hooks, and changes them in a way that they remember what they have computed before. We don't have to change our own code for it. Stop your development server and install React Compiler. It's a plugin for Babel (read: another tool for translating JavaScript), so we need Babel itself and a plugin which connects it to Vite as well:
+
+{title="Command Line",lang="text"}
+~~~~~~~
+npm install @rolldown/plugin-babel @babel/core babel-plugin-react-compiler --save-dev
+~~~~~~~
+
+Afterward, add it to the list of plugins in your Vite configuration:
+
+{title="vite.config.ts",lang="javascript"}
+~~~~~~~
+# leanpub-start-insert
+import babel from '@rolldown/plugin-babel'
+import react, { reactCompilerPreset } from '@vitejs/plugin-react'
+# leanpub-end-insert
+import { defineConfig } from 'vitest/config'
+
+// https://vite.dev/config/
+export default defineConfig({
+# leanpub-start-insert
+  plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
+# leanpub-end-insert
+  ...
+})
+~~~~~~~
+
+Start the development server again, reload the page, clear the console, and type a letter:
+
+{title="Browser Console",lang="text"}
+~~~~~~~
+B:App
+B:App
+~~~~~~~
+
+The logs from the List component are gone, and we haven't touched a single component for it! Now click the "Points" button in the header of the list. This time, there are only logs from the List component, because its sort state has changed. And if you dismiss a story, both components render again. So React Compiler only skips the re-renderings which are not necessary. With 5,000 stories in the list, a key press takes less than one millisecond now.
+
+How does it work? With every rendering, our App component creates a new `<List />` element and a new `handleRemoveStory` function. React Compiler adds code which keeps both and only creates them again if something in there has changed. In a very simplified version, the App component looks like this afterward:
 
 {title="Code Playground",lang="javascript"}
 ~~~~~~~
-function getTheTruth() {
-  if (console.log('B:List')) {
-    return true;
-  } else {
-    return false;
-  }
+// what we write
+<List list={stories.data} onRemoveItem={handleRemoveStory} />
+
+// what React Compiler makes of it
+if (
+  stories.data !== last.data ||
+  handleRemoveStory !== last.handleRemoveStory
+) {
+  last.element = (
+    <List list={stories.data} onRemoveItem={handleRemoveStory} />
+  );
 }
-
-console.log(getTheTruth());
-// B:List
-// false
 ~~~~~~~
 
-Let's focus on the actual logging in the browser's developer tools when refreshing the page. You should see a similar output. First, the App component renders, followed by its child components (e.g. List component).
+If React gets exactly the same element as last time, it knows that nothing has changed, and skips the component with everything below it.
 
-{title="Visualization",lang="text"}
+### What about useCallback?
+
+There is already one place in our application where we have memoized something by hand: The `handleFetchStories` function is wrapped in a `useCallback` hook, because otherwise our effect would send requests endlessly. Do we still need it, now that React Compiler remembers functions for us?
+
+Strictly speaking, we don't. If you remove it, Vite creates exactly the same JavaScript file for production. But then our application would only work as long as React Compiler is turned on. And the linter would complain, because it doesn't know that there is a compiler. So we keep the `useCallback` for a function in a dependency array, which is what the React team recommends as well. For everything else, you can leave the work to React Compiler.
+
+There is one more question from an earlier section. When we introduced the `getUrl` function, I asked you to pass the whole `search` object to it and not only the term. The reason is that React Compiler doesn't trust our dependency array. It looks at the code to find out what a function depends on:
+
+{title="Code Playground",lang="javascript"}
 ~~~~~~~
-B:App
-B:List
-B:App
-B:App
-B:List
-~~~~~~~
+// depends on the search object
+await axios.get<StoriesResponse>(getUrl(search));
 
-*Again: If you are seeing more than these loggings, check whether your *src/main.jsx* file uses `<React.StrictMode>` as a wrapper for your App component. If it's the case, remove the Strict Mode and check your logging again. Explanation: In development mode, React's Strict Mode renders a component twice to detect problems with your implementation in order to warn you about these. This Strict Mode is automatically excluded for applications in production. However, if you don't want to be confused by the multiple renders, remove Strict Mode from the *src/main.jsx* file.*
-
-Since a side-effect triggers data fetching after the first render, only the App component renders, because the List component is replaced by a loading indicator in a conditional rendering. Once the data arrives, both components render again.
-
-{title="Visualization",lang="text"}
-~~~~~~~
-// initial render
-B:App
-B:List
-
-// data fetching with loading instead of List component
-B:App
-
-// re-rendering with data
-B:App
-B:List
+// depends on a string and a number
+await axios.get<StoriesResponse>(getUrl(search.term, search.page));
 ~~~~~~~
 
-So far, this behavior is acceptable, since everything renders on time. Now we'll take this experiment a step further, by typing into the SearchForm component's input field. You should see the changes with every character entered into the element:
+Let's assume we had used the second version, and a user submits the same search term again, for example after an error. There is a new `search` object, but the term and the page in it are the same. So React Compiler returns the old `handleFetchStories` function, even though our dependency array says `[search]`. The effect doesn't run, and there is no request. With the first version, a new object is a new search, and everything works as it should.
 
-{title="Visualization",lang="text"}
+### Should You Use React Compiler?
+
+The React team recommends it for new projects, and we will keep it in our application. But it's good to know its limits:
+
+* It only skips work that isn't necessary. If you dismiss one story, all the other Item components still render again. And if the first rendering is slow, React Compiler doesn't make it any faster.
+* It relies on the rules that you have learned in this book, for example that you never change props or state directly. If it finds a component which breaks one of these rules, it usually leaves this component alone.
+* It's one more step for each of our files. That's why Vite's template comes without it: The development server and the build get slower.
+
+Finally, remove both logs from the App and the List component. The only things that stay are the new packages and the changed Vite configuration. Run `npm test` and `npm run build` to verify that everything still works.
+
+### Exercises:
+
+* Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_performance).
+  * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_typescript...2026_performance) from this section.
+* Add a `console.log()` to the first line of the SearchForm and the Item component too. Which components render when you type, when you sort the list, and when you dismiss a story? Remove the logs afterward.
+* Open the *Components* tab of the [React Developer Tools](https://react.dev/learn/react-developer-tools). The components which were optimized by React Compiler have a "Memo" badge next to their name.
+* Read more about [React Compiler](https://react.dev/learn/react-compiler/introduction).
+
+### Interview Questions:
+
+* Question: Which components render again if the state of the App component changes?
+  * Answer: The App component and by default all its descendant components, even if their props are the same.
+* Question: Is every unnecessary re-rendering a problem?
+  * Answer: No, React only changes what's different in the browser, and running a component is fast most of the time. It becomes a problem with very large lists or with components that do a lot of work.
+* Question: What does React Compiler do?
+  * Answer: It changes components and hooks when the application is built, so that they remember elements, functions, and values, and only create them again if something has changed.
+* Question: Why do we keep `useCallback` for a function in a dependency array, even with React Compiler?
+  * Answer: Because the effect has to work correctly without the compiler too. Otherwise, it would run after every rendering.
+
+## Performance by Hand (Advanced)
+
+This section is a side path. React Compiler does this work for you, but in many existing projects you will still find components that were memoized by hand. There are three tools for it: `memo`, `useCallback`, and `useMemo`. The first one is for components, the second one is for functions, and the third one is for values.
+
+We start from the application at the end of the TypeScript section, without React Compiler. Commit your changes from the last section, and then create a branch like you have learned in the roadmap. This time, there is `HEAD~1` at the end of the command, so that the branch starts one commit earlier:
+
+{title="Command Line",lang="text"}
 ~~~~~~~
-B:App
-B:List
+git add .
+git commit -m "Performance"
+git switch -c performance-by-hand HEAD~1
+npm install
 ~~~~~~~
 
-What's striking is that the List component shouldn't re-render, but it does. The search feature isn't executed via its button, so the `list` passed to the List component via the App component remains the same for every keystroke. This is React's default behavior, re-rendering everything below a component (here: the `App` component) with a state change, which surprises many people. In other words, if a parent component re-renders, its descendent components re-render as well. React does this by default, because preventing a re-render of child components could lead to bugs. Because the re-rendering mechanism of React is often fast enough by default, the automatic re-rendering of descendent components is encouraged by React.
+The last command removes the packages of React Compiler again. If your last commit is not the one from the TypeScript section, or if you don't use Git, continue with my [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_typescript) of the TypeScript section in a new folder.
 
-Sometimes we want to prevent re-rendering, however. For example, huge data sets displayed in a table (e.g. List component) shouldn't re-render if they are not affected by an update (e.g. Search component). It's more efficient to perform an equality check if something changed for the component. Therefore, we can use React's memo API to make this equality check for the props:
+### Memoized Components
 
-{title="src/App.jsx",lang="javascript"}
+Add the two logs from the last section again, `console.log('B:App')` to the App component and `console.log('B:List')` to the List component. When you type into the input field, both of them show up, as we have seen before.
+
+The List component should only render again if its props have changed. **React's memo API** does this check for us. We pass our component to it and get back a memoized version of the component:
+
+{title="src/list.tsx",lang="javascript"}
 ~~~~~~~
 # leanpub-start-insert
-const List = React.memo(
+import { memo, useState } from 'react';
 # leanpub-end-insert
-  ({ list, onRemoveItem }) =>
-    console.log('B:List') || (
-      <ul>
-        {list.map((item) => (
-          <Item
-            key={item.objectID}
-            item={item}
-            onRemoveItem={onRemoveItem}
-          />
-        ))}
-      </ul>
-    )
+
+...
+
 # leanpub-start-insert
-);
+const List = memo(function List({ list, onRemoveItem }: ListProps) {
+# leanpub-end-insert
+  console.log('B:List');
+
+  ...
+# leanpub-start-insert
+});
 # leanpub-end-insert
 ~~~~~~~
 
-React's memo API checks whether the props of a component have changed. If not, it does not re-render even though its parent component re-rendered. However, the output stays the same when typing into the SearchForm's input field:
+Don't miss the last line, where the closing brace of the component needs a closing parenthesis now. Reload the page, clear the console, and type a letter. Surprisingly, there is no difference:
 
-{title="Visualization",lang="text"}
+{title="Browser Console",lang="text"}
 ~~~~~~~
 B:App
+B:App
+B:List
 B:List
 ~~~~~~~
 
-The `list` passed to the List component is the same, but the `onRemoveItem` callback handler isn't. If the App component re-renders, it always creates a new version of this callback handler as a new function. Earlier, we used React's useCallback Hook to prevent this behavior, by creating a function only on the initial render (or if one of its dependencies has changed):
+Can you spot the problem? The `list` is the same, but the `onRemoveItem` callback handler isn't. Whenever the App component renders, it creates a new `handleRemoveStory` function, and as we know, two functions are never equal. So for `memo`, there is always a changed prop. We have solved this problem before with `useCallback`:
 
-{title="src/App.jsx",lang="javascript"}
+{title="src/App.tsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
+function App() {
   ...
 
 # leanpub-start-insert
-  const handleRemoveStory = React.useCallback((item) => {
+  const handleRemoveStory = useCallback((item: Story) => {
 # leanpub-end-insert
     dispatchStories({
       type: 'REMOVE_STORY',
@@ -258,94 +233,138 @@ const App = () => {
 # leanpub-end-insert
 
   ...
-
-  console.log('B:App');
-
-  return (... );
-};
+}
 ~~~~~~~
 
-Since the callback handler gets the `item` passed as an argument in its function signature, it doesn't have any dependencies and is declared only once when the App component initially renders. None of the props passed to the List component should change now. Try it with the combination of React `memo` and `useCallback`, to search via the SearchForm's input field. The "B:List" logging disappears, and only the App component re-renders with its "B:App" logging.
+The dependency array is empty, because the function gets the `item` as an argument and doesn't use anything else that could change. The dispatch function from `useReducer` is always the same, so the linter doesn't ask for it.
 
-![](images/memo.png)
+Try it again, and only the App component renders when you type. That's the reason why `memo` alone often doesn't help: As soon as one of the props is a function, an object, or an array that is created in the parent component, you have to memoize this prop as well.
 
-While all props passed to a component stay the same, the component renders again if its parent component is forced to re-render. That's React's default behavior, which works most of the time because the re-rendering mechanism is pretty fast. However, if re-rendering decreases the performance of a React application, React's `memo` API helps prevent re-rendering. As we have seen, sometimes `memo` alone doesn't help, though. Callback handlers are re-defined each time in the parent component and passed as *changed* props to the component, which causes another re-render. In that case, `useCallback` is used for making the callback handler only change when its dependencies change.
+### Memoized Values
 
-### Exercises:
+Some components have to compute something before they can return their JSX. This computation runs with every rendering. We don't have a good example for it in our application yet, so let's create one by displaying the sum of all comments in the headline:
 
-* Read more about [React's memo API](https://www.robinwieruch.de/react-memo/).
-* Read more about [React's useCallback Hook](https://www.robinwieruch.de/react-usecallback-hook/).
-
-### Don't rerun expensive computations
-
-Sometimes we'll have performance-intensive computations in our React components -- between a component's function signature and return block -- which run on every render. For this scenario, we must create a use case in our current application first:
-
-{title="src/App.jsx",lang="javascript"}
+{title="src/App.tsx",lang="javascript"}
 ~~~~~~~
 # leanpub-start-insert
-const getSumComments = (stories) => {
+function getSumComments(stories: Story[]) {
   console.log('C');
 
-  return stories.data.reduce(
-    (result, value) => result + value.num_comments,
-    0
-  );
-};
+  return stories.reduce((sum, story) => sum + story.num_comments, 0);
+}
 # leanpub-end-insert
 
-const App = () => {
+function App() {
   ...
 
 # leanpub-start-insert
-  const sumComments = getSumComments(stories);
+  const sumComments = getSumComments(stories.data);
 # leanpub-end-insert
 
   return (
     <div>
 # leanpub-start-insert
-      <h1>My Hacker Stories with {sumComments} comments.</h1>
+      <h1>My Hacker Stories with {sumComments} comments</h1>
 # leanpub-end-insert
 
       ...
     </div>
   );
-};
+}
 ~~~~~~~
 
-If all arguments are passed to a function, it's acceptable to have it outside the component, because it does not have any further dependency needed from within the component. This prevents creating the function on every render, so the `useCallback` hook becomes unnecessary. However, the function still computes the value of summed comments on every render, which becomes a problem for more expensive computations.
+The array's built-in [reduce() method](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce) goes through all stories and adds the comments of each story to the `sum`, which starts with 0. The function doesn't need anything from within the App component besides its argument, so we define it outside.
 
-![](images/usememo-1.png)
+When you type into the input field, you will see a `C` for every key press, even though the sum stays the same. For 20 stories this is no problem at all. But imagine a computation which takes half a second. The user would have to wait for it after every key press. **React's useMemo Hook** remembers the result of a computation, and only runs it again if something in its dependency array has changed. The import gets too long for one line again:
 
-Each time text is typed in the input field of the SearchForm component, this computation runs again with an output of "C". This may be fine for a non-heavy computation like this one, but imagine this computation would take more than 500ms. It would give the re-rendering a delay, because everything in the component has to wait for this computation. We can tell React to only run a function if one of its dependencies has changed. If no dependency changed, the result of the function stays the same. React's useMemo Hook helps us here:
-
-{title="src/App.jsx",lang="javascript"}
+{title="src/App.tsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
+# leanpub-start-insert
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useState,
+} from 'react';
+# leanpub-end-insert
+
+...
+
+function App() {
   ...
 
 # leanpub-start-insert
-  const sumComments = React.useMemo(
-    () => getSumComments(stories),
-    [stories]
+  const sumComments = useMemo(
+    () => getSumComments(stories.data),
+    [stories.data]
   );
 # leanpub-end-insert
 
-  return ( ... );
-};
+  ...
+}
 ~~~~~~~
 
-For every time someone types in the SearchForm, the computation shouldn't run again. It only runs if the dependency array, here `stories`, has changed. After all, this should only be used for cost expensive computations which could lead to a delay of a (re-)rendering of a component.
+Now there is no `C` anymore when you type, but there is one when you dismiss a story:
 
-![](images/usememo-2.png)
+![](images/usememo.png)
 
-Now, after we went through these scenarios for `useMemo`, `useCallback`, and `memo`, remember that these shouldn't necessarily be used by default. Apply these performance optimizations only if you run into performance bottlenecks. Most of the time this shouldn't happen, because React's rendering mechanism is pretty efficient by default. Sometimes the check for utilities like `memo` can be more expensive than the re-rendering itself.
+It's important that the dependency is `stories.data` and not `stories`. The reducer returns a new `stories` object for every action, for example when a request starts, but the list in it is often still the same.
+
+We have changed the headline, so run `npm test`. One of the tests fails, because it's looking for the old headline. In the *src/App.test.tsx* file, remove the assertion for the headline before "Loading ...", and add a new one below the assertion for "Redux". It has to wait for the stories, because the sum is 0 until they arrive:
+
+{title="src/App.test.tsx",lang="javascript"}
+~~~~~~~
+  it('fetches stories and renders them', async () => {
+    mockPage([storyOne, storyTwo], 0, 1);
+
+    render(<App />);
+
+    expect(screen.getByText('Loading ...')).toBeInTheDocument();
+
+    expect(await screen.findByText('React')).toBeInTheDocument();
+    expect(screen.getByText('Redux')).toBeInTheDocument();
+# leanpub-start-insert
+    expect(
+      screen.getByRole('heading', {
+        name: 'My Hacker Stories with 5 comments',
+      })
+    ).toBeInTheDocument();
+# leanpub-end-insert
+    ...
+  });
+~~~~~~~
+
+Finally, remove all three logs. That's memoization by hand: `memo` for a component, `useCallback` for a function, and `useMemo` for a value. Don't use them by default though. They make the code harder to read, and it's easy to forget one of the pieces, as we have seen with `memo`. Apply them only if there is no React Compiler in the project *and* if you have a performance problem.
+
+### Back to React Compiler
+
+The next sections continue with React Compiler and without the sum in the headline. So commit your changes, go back to the branch that you came from, and let npm install React Compiler again:
+
+{title="Command Line",lang="text"}
+~~~~~~~
+git add .
+git commit -m "Performance by Hand"
+git switch -
+npm install
+~~~~~~~
+
+Restart the development server afterward. If you worked in a new folder, go back to your own one.
 
 ### Exercises:
 
-* Compare your source code against the author's [source code](https://tinyurl.com/yz2jhjka).
-  * Recap all the [source code changes](https://tinyurl.com/3423xu4v) from this section.
-* Read more about [React's useMemo Hook](https://www.robinwieruch.de/react-usememo-hook/).
-* Download *React Developer Tools* as an extension for your browser. Open it for your application in the browser via the browser's developer tools and try its various features. For example, you can use it to visualize React's component tree and its updating components.
-* Does the SearchForm re-render when removing an item from the List with the "Dismiss"-button? If it's the case, apply performance optimization techniques (using `useCallback` and `memo`) to prevent re-rendering.
-* Does each Item re-render when removing an item from the List with the "Dismiss"-button? If it's the case, apply performance optimization techniques to prevent re-rendering.
-* Remove all performance optimizations to keep the application simple. Our current application doesn't suffer from any performance bottlenecks. Try to avoid [premature optimzations](https://bit.ly/3AYktL8). Use this section and its further reading material as a reference, in case you run into performance problems.
+* Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_performance-memo).
+  * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_typescript...2026_performance-memo) from this section.
+* When you dismiss a story, all the other Item components render again. Use `memo` to prevent it.
+* The SearchForm component renders again when you dismiss a story too. Memoize it, and don't forget its callback handlers. How many functions do you have to wrap in `useCallback`?
+* Read more about [React's memo API](https://www.robinwieruch.de/react-memo/), [React's useCallback Hook](https://www.robinwieruch.de/react-usecallback-hook/), and [React's useMemo Hook](https://www.robinwieruch.de/react-usememo-hook/).
+* Optional: Read more about [premature optimization](https://en.wikipedia.org/wiki/Program_optimization#When_to_optimize).
+
+### Interview Questions:
+
+* Question: What is the difference between `memo`, `useCallback`, and `useMemo`? (Advanced)
+  * Answer: All of them remember something between renderings. `memo` is for a component, `useCallback` is for a function, and `useMemo` is for the result of a computation.
+* Question: Why does a memoized component still render again if you pass it an event handler from its parent component? (Advanced)
+  * Answer: Because the parent component creates a new function with every rendering, so the prop has changed. Wrapping the function in `useCallback` solves this.
+* Question: Should you memoize every component by hand? (Advanced)
+  * Answer: No, it makes the code more complicated, and most re-renderings are fast. Only do it if there is a performance problem.
