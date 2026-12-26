@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 262" role="img" aria-labelledby="jsx-mapping-title jsx-mapping-desc">
+  <title id="jsx-mapping-title">From an array of objects to a list of elements</title>
+  <desc id="jsx-mapping-desc">On the left a JavaScript array with two objects, one with the title React and one with the title Redux. The method map() turns every object into one li element. On the right an array with the two li elements React and Redux.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="262"/>
+
+  <!-- headings -->
+  <text class="strong" x="125" y="40">array of objects</text>
+  <text class="strong" x="425" y="40">array of elements</text>
+
+  <!-- the array -->
+  <path class="line" d="M42 60 L30 61 Q28 124 30 187 L42 188"/>
+  <path class="box small" d="M46 72 Q134 68 222 71 Q224 92 221 114 Q134 117 47 113 Q44 92 46 72Z"/>
+  <text x="134" y="98">{ title: 'React' }</text>
+  <path class="box small" d="M46 136 Q134 132 222 135 Q224 156 221 178 Q134 181 47 177 Q44 156 46 136Z"/>
+  <text x="134" y="162">{ title: 'Redux' }</text>
+  <path class="line" d="M226 60 L238 61 Q240 124 238 187 L226 188"/>
+
+  <!-- map calls a function once per object -->
+  <path class="arrow" d="M250 92 Q283 89 321 92"/>
+  <path class="arrow" d="M250 156 Q283 159 321 156"/>
+  <path class="marker" d="M245 112 L323 108 L320 137 L248 140Z"/>
+  <text x="284" y="130">map()</text>
+
+  <!-- the result -->
+  <path class="line" d="M342 60 L330 61 Q328 124 330 187 L342 188"/>
+  <path class="line" d="M508 60 L520 61 Q522 124 520 187 L508 188"/>
+  <path class="box small" d="M345 72 Q425 68 505 71 Q507 92 504 114 Q425 117 346 113 Q343 92 345 72Z"/>
+  <text x="425" y="98">&lt;li&gt;React&lt;/li&gt;</text>
+  <path class="box small" d="M345 136 Q425 132 505 135 Q507 156 504 178 Q425 181 346 177 Q343 156 345 136Z"/>
+  <text x="425" y="162">&lt;li&gt;Redux&lt;/li&gt;</text>
+  <text x="270" y="232">one object in, one element out</text>
+</svg>

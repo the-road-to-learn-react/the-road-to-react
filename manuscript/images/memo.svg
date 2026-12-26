@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 508" role="img" aria-labelledby="memo-title memo-desc">
+  <title id="memo-title">You type, and List renders for nothing</title>
+  <desc id="memo-desc">You type into the input field of SearchForm, but the stories stay the same. On the left, the default: App, SearchForm and List all render again, the console shows B:App and B:List. On the right, with memo and useCallback or with the React Compiler: App and SearchForm render again, but List is skipped, because all its props are the same as before. The console shows only B:App.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="508"/>
+  <path class="marker" d="M79 24 L461 20 L458 49 L82 52Z"/>
+  <text x="270" y="42">you type, but the stories stay the same</text>
+  <g transform="translate(0 44)">
+  <path class="line" d="M270 24 Q273 200 270 356"/>
+
+  <!-- Default -->
+  <text class="name" x="133" y="44">Default</text>
+  <path class="box" d="M68 66 Q133 62 198 65 Q200 100 197 136 Q133 139 69 135 Q66 100 68 66Z"/>
+  <text class="name" x="133" y="94">App</text>
+  <text x="133" y="122">renders</text>
+  <path class="line" d="M103 140 L79 206"/>
+  <path class="line" d="M163 140 L200 206"/>
+  <path class="box" d="M14 212 Q79 208 144 211 Q146 250 143 290 Q79 293 15 289 Q12 250 14 212Z"/>
+  <text class="strong" x="79" y="240">SearchForm</text>
+  <text x="79" y="268">renders</text>
+  <path class="box" d="M152 212 Q202 208 252 211 Q254 250 251 290 Q202 293 153 289 Q150 250 152 212Z"/>
+  <text class="name" x="202" y="240">List</text>
+  <text x="202" y="268">renders</text>
+  <text class="left strong" x="18" y="322">console:</text>
+  <text class="left" x="108" y="322">B:App</text>
+  <text class="left" x="108" y="348">B:List</text>
+
+  <!-- Memoized -->
+  <text class="name" x="407" y="44">Memoized</text>
+  <path class="box" d="M342 66 Q407 62 472 65 Q474 100 471 136 Q407 139 343 135 Q340 100 342 66Z"/>
+  <text class="name" x="407" y="94">App</text>
+  <text x="407" y="122">renders</text>
+  <path class="line" d="M377 140 L353 206"/>
+  <path class="line" d="M437 140 L474 206"/>
+  <path class="box" d="M288 212 Q353 208 418 211 Q420 250 417 290 Q353 293 289 289 Q286 250 288 212Z"/>
+  <text class="strong" x="353" y="240">SearchForm</text>
+  <text x="353" y="268">renders</text>
+  <path class="box" d="M426 212 Q476 208 526 211 Q528 250 525 290 Q476 293 427 289 Q424 250 426 212Z"/>
+  <text class="name" x="476" y="240">List</text>
+  <path class="marker" d="M430 253 L522 249 L519 278 L433 281Z"/>
+  <text x="476" y="271">skipped</text>
+  <text class="left strong" x="292" y="322">console:</text>
+  <text class="left" x="382" y="322">B:App</text>
+  <text x="270" y="392">only App and List have a log</text>
+  <text x="270" y="424">memoized: with memo and useCallback,</text>
+  <text x="270" y="450">or with the React Compiler</text>
+  </g>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 420" role="img" aria-labelledby="pagination-types-title pagination-types-desc">
+  <title id="pagination-types-title">Two ways to page through a list</title>
+  <desc id="pagination-types-desc">On the left, pagination: the app shows one page at a time, here page 3, with buttons for the pages 1 to 10. On the right, infinite pagination: the app shows page 0, page 1 and page 2 as one growing list, with one button More at the end. The book builds the second one.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="420"/>
+  <path class="line" d="M270 24 Q273 210 270 396"/>
+
+  <!-- pagination -->
+  <text class="name" x="135" y="44">Pagination</text>
+  <path class="box" d="M20 66 Q135 62 250 65 Q252 183 249 302 Q135 305 21 301 Q18 183 20 66Z"/>
+  <path class="box small" d="M50 84 Q135 80 220 83 Q222 102 219 122 Q135 125 51 121 Q48 102 50 84Z"/>
+  <text x="135" y="108">stories of page 3</text>
+  <path class="box small" d="M31 250 Q49 246 67 249 Q69 266 66 284 Q49 287 32 283 Q29 266 31 250Z"/>
+  <text x="49" y="272">1</text>
+  <text x="89" y="272">…</text>
+  <path class="box small" d="M111 250 Q129 246 147 249 Q149 266 146 284 Q129 287 112 283 Q109 266 111 250Z"/>
+  <path class="marker" d="M115 256 L143 252 L140 277 L118 280Z"/>
+  <text x="129" y="272">3</text>
+  <text x="169" y="272">…</text>
+  <path class="box small" d="M191 250 Q214 246 237 249 Q239 266 236 284 Q214 287 192 283 Q189 266 191 250Z"/>
+  <text x="214" y="272">10</text>
+  <text x="135" y="340">one page at a time</text>
+
+  <!-- infinite pagination -->
+  <text class="name" x="405" y="44">Infinite pagination</text>
+  <path class="box" d="M290 66 Q405 62 520 65 Q522 184 519 304 Q405 307 291 303 Q288 184 290 66Z"/>
+  <path class="box small" d="M320 84 Q405 80 490 83 Q492 102 489 122 Q405 125 321 121 Q318 102 320 84Z"/>
+  <text x="405" y="108">stories of page 0</text>
+  <path class="box small" d="M320 134 Q405 130 490 133 Q492 152 489 172 Q405 175 321 171 Q318 152 320 134Z"/>
+  <text x="405" y="158">stories of page 1</text>
+  <path class="box small" d="M320 184 Q405 180 490 183 Q492 202 489 222 Q405 225 321 221 Q318 202 320 184Z"/>
+  <text x="405" y="208">stories of page 2</text>
+  <path class="box small" d="M368 250 Q405 246 442 249 Q444 266 441 284 Q405 287 369 283 Q366 266 368 250Z"/>
+  <text x="405" y="272">More</text>
+  <text x="405" y="340">one growing list</text>
+  <path class="marker" d="M315 362 L495 358 L492 387 L318 390Z"/>
+  <text x="405" y="380">we build this one</text>
+</svg>

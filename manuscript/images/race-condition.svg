@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 560" role="img" aria-labelledby="race-condition-title race-condition-desc">
+  <title id="race-condition-title">A slow answer overtakes a newer one</title>
+  <desc id="race-condition-desc">Two columns, App and the API, time runs from top to bottom. 1: you type Re, App sends a request for Re. 2: you type Red, App sends a request for Red. 3: the answer for Red comes back first, and the list shows stories for Red. 4: the slow answer for Re comes back last and replaces the list. Now the input field says Red, but the list shows stories for Re.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="560"/>
+
+  <!-- the two sides, time runs down -->
+  <path class="line" d="M95 74 Q93 250 95 420"/>
+  <path class="line" d="M445 74 Q447 250 445 420"/>
+  <path class="box" d="M20 22 Q95 18 170 21 Q172 47 169 74 Q95 77 21 73 Q18 47 20 22Z"/>
+  <text class="name" x="95" y="55">App</text>
+  <path class="box" d="M370 22 Q445 18 520 21 Q522 47 519 74 Q445 77 371 73 Q368 47 370 22Z"/>
+  <text class="name" x="445" y="55">API</text>
+
+  <!-- request 1 for "Re" -->
+  <path class="box small" d="M20 98 Q95 94 170 97 Q172 116 169 136 Q95 139 21 135 Q18 116 20 98Z"/>
+  <text x="95" y="122">you type "Re"</text>
+  <path class="arrow" d="M176 116 Q300 113 439 126"/>
+  <g class="num" transform="translate(300 115)"><circle r="13"/><text y="6">1</text></g>
+
+  <!-- request 2 for "Red" -->
+  <path class="box small" d="M20 168 Q95 164 170 167 Q172 186 169 206 Q95 209 21 205 Q18 186 20 168Z"/>
+  <text x="95" y="192">you type "Red"</text>
+  <path class="arrow" d="M176 186 Q300 183 439 196"/>
+  <g class="num" transform="translate(300 185)"><circle r="13"/><text y="6">2</text></g>
+
+  <!-- answer 2 comes first -->
+  <path class="arrow" d="M440 250 Q300 266 176 272"/>
+  <g class="num" transform="translate(300 266)"><circle r="13"/><text y="6">3</text></g>
+  <path class="box small" d="M20 252 Q95 248 170 251 Q172 282 169 314 Q95 317 21 313 Q18 282 20 252Z"/>
+  <text x="95" y="276">stories for</text>
+  <text x="95" y="302">"Red"</text>
+  <text x="300" y="302">fast answer</text>
+
+  <!-- answer 1 comes last -->
+  <path class="arrow" d="M440 366 Q300 382 176 388"/>
+  <g class="num" transform="translate(300 382)"><circle r="13"/><text y="6">4</text></g>
+  <path class="box small" d="M20 360 Q95 356 170 359 Q172 390 169 422 Q95 425 21 421 Q18 390 20 360Z"/>
+  <text x="95" y="384">stories for</text>
+  <text x="95" y="410">"Re"</text>
+  <text x="300" y="418">slow answer</text>
+
+  <!-- the result on the screen -->
+  <path class="box" d="M20 448 Q270 444 520 447 Q522 493 519 540 Q270 543 21 539 Q18 493 20 448Z"/>
+  <text class="left" x="44" y="482">Search:</text>
+  <path class="box small" d="M122 460 Q165 456 208 459 Q210 476 207 494 Q165 497 123 493 Q120 476 122 460Z"/>
+  <text class="left" x="136" y="482">Red</text>
+  <text class="left" x="240" y="482">the input field says "Red"</text>
+  <text class="left" x="44" y="522">List:</text>
+  <path class="marker" d="M116 504 L269 500 L266 529 L119 532Z"/>
+  <text class="left" x="122" y="522">stories for "Re"</text>
+  <text class="left" x="290" y="522">the wrong stories</text>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 560" role="img" aria-labelledby="callback-handler-sequence-title callback-handler-sequence-desc">
+  <title id="callback-handler-sequence-title">A callback handler, step by step</title>
+  <desc id="callback-handler-sequence-desc">Two columns, App and Search, time runs from top to bottom. When App renders: App creates handleSearch (A) and passes it down to Search as the prop onSearch (B). On every key press: you type into the input field, Search calls props.onSearch(event) (C), and handleSearch runs in App (D).</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="560"/>
+
+  <!-- the two components, time runs down -->
+  <path class="line" d="M125 74 Q123 310 125 546"/>
+  <path class="line" d="M415 74 Q417 310 415 546"/>
+  <path class="box" d="M45 22 Q125 18 205 21 Q207 47 204 74 Q125 77 46 73 Q43 47 45 22Z"/>
+  <text class="name" x="125" y="55">App</text>
+  <path class="box" d="M335 22 Q415 18 495 21 Q497 47 494 74 Q415 77 336 73 Q333 47 335 22Z"/>
+  <text class="name" x="415" y="55">Search</text>
+
+  <!-- part 1: when App renders -->
+  <path class="marker" d="M176 96 L365 92 L362 121 L179 124Z"/>
+  <text x="270" y="114">when App renders</text>
+  <path class="box small" d="M20 144 Q126 140 232 143 Q234 164 231 186 Q126 189 21 185 Q18 164 20 144Z"/>
+  <text x="138" y="170">handleSearch = …</text>
+  <g class="num" transform="translate(20 164)"><circle r="13"/><text y="6">A</text></g>
+  <path class="arrow" d="M127 226 Q270 230 410 226"/>
+  <text x="266" y="213">onSearch={handleSearch}</text>
+  <g class="num" transform="translate(125 226)"><circle r="13"/><text y="6">B</text></g>
+
+  <!-- part 2: on every key press -->
+  <path class="marker" d="M173 270 L368 266 L365 295 L176 298Z"/>
+  <text x="270" y="288">on every key press</text>
+  <path class="box small" d="M322 320 Q415 316 508 319 Q510 340 507 362 Q415 365 323 361 Q320 340 322 320Z"/>
+  <text x="415" y="346">you type "R"</text>
+  <path class="call" d="M413 408 Q270 412 130 408"/>
+  <text x="268" y="397">props.onSearch(event)</text>
+  <g class="num" transform="translate(415 408)"><circle r="13"/><text y="6">C</text></g>
+  <path class="box small" d="M20 448 Q138 444 256 447 Q258 484 255 522 Q138 525 21 521 Q18 484 20 448Z"/>
+  <text x="146" y="475">handleSearch(event)</text>
+  <text x="146" y="503">runs in App</text>
+  <g class="num" transform="translate(20 484)"><circle r="13"/><text y="6">D</text></g>
+</svg>

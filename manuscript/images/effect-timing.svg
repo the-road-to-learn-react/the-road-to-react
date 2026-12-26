@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 384" role="img" aria-labelledby="effect-timing-title effect-timing-desc">
+  <title id="effect-timing-title">When an effect runs</title>
+  <desc id="effect-timing-desc">A table with three renders in a row: the first render, a render because searchTerm changed, and a render because another state changed. Without a dependency array the effect runs after every render. With an empty array it runs only after the first render. With searchTerm in the array it runs after the first render and whenever searchTerm changed.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="384"/>
+
+  <!-- time goes to the right -->
+  <text class="left" x="20" y="40">time</text>
+  <path class="arrow" d="M66 34 Q290 31 514 34"/>
+
+  <!-- the renders -->
+  <text x="221" y="76">first</text>
+  <text x="221" y="100">render</text>
+  <text x="342" y="76">searchTerm</text>
+  <text x="342" y="100">changed</text>
+  <text x="463" y="76">other state</text>
+  <text x="463" y="100">changed</text>
+
+  <!-- the three kinds of dependency array -->
+  <text class="left" x="20" y="88">dependency</text>
+  <text class="left" x="20" y="112">array</text>
+  <path class="line" d="M20 130 Q270 133 520 130"/>
+  <text class="left strong" x="20" y="172">no array</text>
+  <path class="marker" d="M189 154 L253 150 L250 179 L192 182Z"/>
+  <text x="221" y="172">runs</text>
+  <path class="marker" d="M310 154 L374 150 L371 179 L313 182Z"/>
+  <text x="342" y="172">runs</text>
+  <path class="marker" d="M431 154 L495 150 L492 179 L434 182Z"/>
+  <text x="463" y="172">runs</text>
+  <path class="line" d="M20 198 Q270 201 520 198"/>
+  <text class="left strong" x="20" y="240">[]</text>
+  <path class="marker" d="M189 222 L253 218 L250 247 L192 250Z"/>
+  <text x="221" y="240">runs</text>
+  <text x="342" y="240">–</text>
+  <text x="463" y="240">–</text>
+  <path class="line" d="M20 266 Q270 269 520 266"/>
+  <text class="left strong" x="20" y="308">[searchTerm]</text>
+  <path class="marker" d="M189 290 L253 286 L250 315 L192 318Z"/>
+  <text x="221" y="308">runs</text>
+  <path class="marker" d="M310 290 L374 286 L371 315 L313 318Z"/>
+  <text x="342" y="308">runs</text>
+  <text x="463" y="308">–</text>
+
+  <!-- note -->
+  <text x="270" y="362">React renders first, then the effect runs</text>
+</svg>

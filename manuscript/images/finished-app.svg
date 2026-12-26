@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 648" role="img" aria-labelledby="finished-app-title finished-app-desc">
+  <title id="finished-app-title">The app you build, and the chapters that build it</title>
+  <desc id="finished-app-desc">A drawing of the finished Hacker Stories app with seven numbered parts. 1: the headline My Hacker Stories, from Meet the React Component and React JSX. 2: the search field with its Submit button, from Controlled Components and Forms. 3: buttons with the last searches, from Remember Last Searches. 4: the header row with Title, Author, Comments, Points and Actions, from Sorting and Reverse Sort. 5: the rows with the stories, from Lists and Data Fetching. 6: the Dismiss button in every row, from Inline Handler. 7: the More button, from Paginated Fetch.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="648"/>
+
+  <!-- the browser window -->
+  <path class="box" d="M20 18 Q270 14 520 17 Q522 191 519 366 Q270 369 21 365 Q18 191 20 18Z"/>
+
+  <!-- headline -->
+  <g class="num" transform="translate(44 48)"><circle r="13"/><text y="6">1</text></g>
+  <text class="left name" x="70" y="56">My Hacker Stories</text>
+
+  <!-- search form -->
+  <g class="num" transform="translate(44 96)"><circle r="13"/><text y="6">2</text></g>
+  <text class="left" x="70" y="102">Search:</text>
+  <path class="box small" d="M148 80 Q243 76 338 79 Q340 96 337 114 Q243 117 149 113 Q146 96 148 80Z"/>
+  <text class="left" x="162" y="102">React</text>
+  <path class="box small" d="M352 80 Q396 76 439 79 Q441 96 438 114 Q396 117 353 113 Q350 96 352 80Z"/>
+  <text x="396" y="102">Submit</text>
+
+  <!-- last searches -->
+  <g class="num" transform="translate(44 146)"><circle r="13"/><text y="6">3</text></g>
+  <path class="box small" d="M70 130 Q111 126 151 129 Q153 146 150 164 Q111 167 71 163 Q68 146 70 130Z"/>
+  <text x="111" y="152">Redux</text>
+  <path class="box small" d="M163 130 Q224 126 285 129 Q287 146 284 164 Q224 167 164 163 Q161 146 163 130Z"/>
+  <text x="224" y="152">JavaScript</text>
+  <path class="box small" d="M297 130 Q328 126 359 129 Q361 146 358 164 Q328 167 298 163 Q295 146 297 130Z"/>
+  <text x="328" y="152">Vite</text>
+  <path class="line" d="M36 180 Q270 183 504 180"/>
+
+  <!-- header row of the list, four buttons -->
+  <g class="num" transform="translate(44 206)"><circle r="13"/><text y="6">4</text></g>
+  <path class="box small" d="M63 193 Q91 189 118 192 Q120 206 117 221 Q91 224 64 220 Q61 206 63 193Z"/>
+  <text class="left" x="70" y="212">Title</text>
+  <path class="box small" d="M129 193 Q168 189 206 192 Q208 206 205 221 Q168 224 130 220 Q127 206 129 193Z"/>
+  <text class="left" x="136" y="212">Author</text>
+  <path class="box small" d="M241 193 Q295 189 348 192 Q350 206 347 221 Q295 224 242 220 Q239 206 241 193Z"/>
+  <text class="left" x="248" y="212">Comments</text>
+  <path class="box small" d="M353 193 Q388 189 423 192 Q425 206 422 221 Q388 224 354 220 Q351 206 353 193Z"/>
+  <text class="left" x="360" y="212">Points</text>
+  <text class="left" x="432" y="212">Actions</text>
+
+  <!-- two stories -->
+  <g class="num" transform="translate(44 246)"><circle r="13"/><text y="6">5</text></g>
+  <text class="left" x="70" y="252">React</text>
+  <text class="left" x="136" y="252">J. Walke</text>
+  <text x="294" y="252">3</text>
+  <text x="388" y="252">4</text>
+  <path class="box small" d="M425 233 Q465 229 505 232 Q507 246 504 261 Q465 264 426 260 Q423 246 425 233Z"/>
+  <text class="left" x="432" y="252">Dismiss</text>
+  <text class="left" x="70" y="290">Redux</text>
+  <text class="left" x="136" y="290">D. Abramov</text>
+  <text x="294" y="290">2</text>
+  <text x="388" y="290">5</text>
+  <path class="box small" d="M425 271 Q465 267 505 270 Q507 284 504 299 Q465 302 426 298 Q423 284 425 271Z"/>
+  <text class="left" x="432" y="290">Dismiss</text>
+  <g class="num" transform="translate(523 246)"><circle r="13"/><text y="6">6</text></g>
+
+  <!-- button for the next page -->
+  <g class="num" transform="translate(44 332)"><circle r="13"/><text y="6">7</text></g>
+  <path class="box small" d="M70 316 Q107 312 144 315 Q146 332 143 350 Q107 353 71 349 Q68 332 70 316Z"/>
+  <text x="107" y="338">More</text>
+
+  <!-- the chapters -->
+  <path class="marker" d="M143 388 L398 384 L395 413 L146 416Z"/>
+  <text x="270" y="406">the chapters that build it</text>
+  <g class="num" transform="translate(110 438)"><circle r="13"/><text y="6">1</text></g>
+  <text class="left" x="134" y="444">Meet the React Component, React JSX</text>
+  <g class="num" transform="translate(110 468)"><circle r="13"/><text y="6">2</text></g>
+  <text class="left" x="134" y="474">Controlled Components, Forms</text>
+  <g class="num" transform="translate(110 498)"><circle r="13"/><text y="6">3</text></g>
+  <text class="left" x="134" y="504">Remember Last Searches</text>
+  <g class="num" transform="translate(110 528)"><circle r="13"/><text y="6">4</text></g>
+  <text class="left" x="134" y="534">Sorting, Reverse Sort</text>
+  <g class="num" transform="translate(110 558)"><circle r="13"/><text y="6">5</text></g>
+  <text class="left" x="134" y="564">Lists, Data Fetching</text>
+  <g class="num" transform="translate(110 588)"><circle r="13"/><text y="6">6</text></g>
+  <text class="left" x="134" y="594">Inline Handler</text>
+  <g class="num" transform="translate(110 618)"><circle r="13"/><text y="6">7</text></g>
+  <text class="left" x="134" y="624">Paginated Fetch</text>
+</svg>

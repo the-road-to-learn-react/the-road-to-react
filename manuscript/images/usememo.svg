@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 402" role="img" aria-labelledby="usememo-title usememo-desc">
+  <title id="usememo-title">Compute again only when the stories change</title>
+  <desc id="usememo-desc">Four renders in a row: the stories arrive, you type, you type again, you click Dismiss. Without useMemo, getSumComments(stories) runs in all four renders. With useMemo or the React Compiler it runs only when the stories arrive and when you dismiss one, because only then stories has changed. In the two renders between, React uses the remembered sum.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="402"/>
+
+  <!-- time goes to the right -->
+  <text class="left" x="20" y="40">time</text>
+  <path class="arrow" d="M66 34 Q290 31 514 34"/>
+  <text x="216" y="76">stories</text>
+  <text x="216" y="100">arrive</text>
+  <text x="304" y="76">you</text>
+  <text x="304" y="100">type</text>
+  <text x="392" y="76">you</text>
+  <text x="392" y="100">type</text>
+  <text x="480" y="76">you click</text>
+  <text x="480" y="100">Dismiss</text>
+  <text class="left" x="20" y="88">App renders,</text>
+  <text class="left" x="20" y="112">because</text>
+  <path class="line" d="M20 130 Q270 133 520 130"/>
+  <text class="left strong" x="20" y="170">without</text>
+  <text class="left strong" x="20" y="196">useMemo</text>
+  <path class="marker" d="M184 164 L248 160 L245 189 L187 192Z"/>
+  <text x="216" y="182">runs</text>
+  <path class="marker" d="M272 164 L336 160 L333 189 L275 192Z"/>
+  <text x="304" y="182">runs</text>
+  <path class="marker" d="M360 164 L424 160 L421 189 L363 192Z"/>
+  <text x="392" y="182">runs</text>
+  <path class="marker" d="M448 164 L512 160 L509 189 L451 192Z"/>
+  <text x="480" y="182">runs</text>
+  <path class="line" d="M20 222 Q270 225 520 222"/>
+  <text class="left strong" x="20" y="262">with useMemo</text>
+  <text class="left strong" x="20" y="288">or compiler</text>
+  <path class="marker" d="M184 256 L248 252 L245 281 L187 284Z"/>
+  <text x="216" y="274">runs</text>
+  <text x="304" y="262">reuses</text>
+  <text x="304" y="288">the sum</text>
+  <text x="392" y="262">reuses</text>
+  <text x="392" y="288">the sum</text>
+  <path class="marker" d="M448 256 L512 252 L509 281 L451 284Z"/>
+  <text x="480" y="274">runs</text>
+  <path class="line" d="M20 314 Q270 317 520 314"/>
+  <text class="strong" x="270" y="350">runs: getSumComments(stories)</text>
+  <text x="270" y="380">it only depends on stories</text>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 484" role="img" aria-labelledby="controlled-component-title controlled-component-desc">
+  <title id="controlled-component-title">A controlled input field</title>
+  <desc id="controlled-component-desc">A loop between App and the input field. 1: you type into the input field. 2: onChange calls onSearch(event) in App. 3: the state searchTerm in App changes. 4: App renders again and passes the state back down as the value of the input field.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="484"/>
+
+  <!-- App -->
+  <path class="box" d="M110 22 Q270 18 430 21 Q432 66 429 112 Q270 115 111 111 Q108 66 110 22Z"/>
+  <text class="name" x="270" y="54">App</text>
+  <path class="marker" d="M185 72 L375 68 L372 97 L188 100Z"/>
+  <text x="280" y="90">state: searchTerm</text>
+  <g class="num" transform="translate(150 84)"><circle r="13"/><text y="6">3</text></g>
+
+  <!-- down: the state becomes the value -->
+  <path class="arrow" d="M160 118 Q136 180 146 244"/>
+  <g class="num" transform="translate(143 180)"><circle r="13"/><text y="6">4</text></g>
+  <text class="right" x="124" y="176">search</text>
+  <text class="right" x="124" y="200">prop</text>
+
+  <!-- up: the change event calls the handler -->
+  <path class="call" d="M394 246 Q404 180 380 120"/>
+  <g class="num" transform="translate(394 180)"><circle r="13"/><text y="6">2</text></g>
+  <text class="left" x="416" y="176">onSearch</text>
+  <text class="left" x="416" y="200">(event)</text>
+
+  <!-- Search with the input field -->
+  <path class="box" d="M80 252 Q270 248 460 251 Q462 357 459 464 Q270 467 81 463 Q78 357 80 252Z"/>
+  <text class="name" x="270" y="284">Search</text>
+  <path class="box small" d="M110 302 Q270 298 430 301 Q432 373 429 446 Q270 449 111 445 Q108 373 110 302Z"/>
+  <text class="strong" x="270" y="332">input field</text>
+  <g class="num" transform="translate(222 357)"><circle r="13"/><text y="6">1</text></g>
+  <text class="left" x="243" y="363">you type</text>
+  <text x="270" y="394">value={props.search}</text>
+  <text x="270" y="424">onChange={props.onSearch}</text>
+</svg>

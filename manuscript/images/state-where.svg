@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 536" role="img" aria-labelledby="state-where-title state-where-desc">
+  <title id="state-where-title">State lives in the closest common parent</title>
+  <desc id="state-where-desc">App holds the state searchTerm, because it is the closest common parent of Search and List. App passes onSearch down to Search and list down to List, and List passes item to Item. 1: you type in Search. 2: Search calls onSearch(event). 3: the state in App changes and App renders again. 4: App passes a new list to List.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="536"/>
+
+  <!-- App: owns the state -->
+  <path class="box" d="M120 22 Q270 18 420 21 Q422 86 419 152 Q270 155 121 151 Q118 86 120 22Z"/>
+  <text class="name" x="270" y="54">App</text>
+  <g class="num" transform="translate(150 85)"><circle r="13"/><text y="6">3</text></g>
+  <path class="marker" d="M184 73 L374 69 L371 98 L187 101Z"/>
+  <text x="279" y="91">state: searchTerm</text>
+  <text x="270" y="130">changes, App renders again</text>
+
+  <!-- Search: reports what you type -->
+  <path class="box" d="M20 304 Q125 300 230 303 Q232 347 229 392 Q125 395 21 391 Q18 347 20 304Z"/>
+  <text class="name" x="125" y="338">Search</text>
+  <g class="num" transform="translate(74 366)"><circle r="13"/><text y="6">1</text></g>
+  <text class="left" x="95" y="372">you type</text>
+
+  <!-- List: shows what it receives -->
+  <path class="box" d="M310 304 Q415 300 520 303 Q522 347 519 392 Q415 395 311 391 Q308 347 310 304Z"/>
+  <text class="name" x="415" y="338">List</text>
+  <text x="415" y="372">shows the stories</text>
+
+  <!-- Item -->
+  <path class="box" d="M335 464 Q415 460 495 463 Q497 488 494 514 Q415 517 336 513 Q333 488 335 464Z"/>
+  <text class="name" x="415" y="496">Item</text>
+
+  <!-- App to Search: the handler goes down as a prop -->
+  <path class="arrow" d="M150 158 Q105 215 98 296"/>
+  <text class="right" x="102" y="222">onSearch</text>
+
+  <!-- Search to App: Search calls the handler -->
+  <path class="call" d="M172 298 Q180 225 212 160"/>
+  <g class="num" transform="translate(184 236)"><circle r="13"/><text y="6">2</text></g>
+  <text class="left" x="206" y="242">onSearch(event)</text>
+
+  <!-- App to List to Item: data goes down as props -->
+  <path class="arrow" d="M385 158 Q412 215 415 296"/>
+  <g class="num" transform="translate(408 222)"><circle r="13"/><text y="6">4</text></g>
+  <text class="left" x="430" y="228">list</text>
+  <path class="arrow" d="M415 398 L415 456"/>
+  <text class="left" x="430" y="433">item</text>
+
+  <!-- key -->
+  <path class="arrow" d="M24 460 L74 460"/>
+  <text class="left" x="90" y="466">props go down</text>
+  <path class="call" d="M24 500 L74 500"/>
+  <text class="left" x="90" y="506">calls go up</text>
+</svg>

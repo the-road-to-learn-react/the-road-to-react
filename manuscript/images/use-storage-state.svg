@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 470" role="img" aria-labelledby="use-storage-state-title use-storage-state-desc">
+  <title id="use-storage-state-title">One custom hook, two keys</title>
+  <desc id="use-storage-state-desc">Two uses of the custom hook useStorageState. The first one has the key search and the value React, the second one has the key other-search and the value Redux. Both read their value from the local storage of the browser on the first render and write it back when the value changes. Every key has its own entry. If both used the same key, they would overwrite each other.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="470"/>
+
+  <!-- two uses of the hook -->
+  <path class="box" d="M20 22 Q140 18 260 21 Q262 79 259 138 Q140 141 21 137 Q18 79 20 22Z"/>
+  <text class="strong" x="140" y="50">useStorageState</text>
+  <text x="140" y="82">key 'search'</text>
+  <text x="140" y="112">value 'React'</text>
+  <path class="box" d="M280 22 Q400 18 520 21 Q522 79 519 138 Q400 141 281 137 Q278 79 280 22Z"/>
+  <text class="strong" x="400" y="50">useStorageState</text>
+  <text x="400" y="82">key 'other-search'</text>
+  <text x="400" y="112">value 'Redux'</text>
+
+  <!-- write and read -->
+  <path class="arrow" d="M90 144 L90 252"/>
+  <text class="left" x="104" y="178">write</text>
+  <path class="arrow" d="M190 252 L190 144"/>
+  <text class="left" x="204" y="236">read</text>
+  <path class="arrow" d="M350 144 L350 252"/>
+  <text class="left" x="364" y="178">write</text>
+  <path class="arrow" d="M450 252 L450 144"/>
+  <text class="left" x="464" y="236">read</text>
+
+  <!-- the local storage -->
+  <path class="box" d="M20 260 Q270 256 520 259 Q522 319 519 380 Q270 383 21 379 Q18 319 20 260Z"/>
+  <text class="name" x="270" y="292">Local storage</text>
+  <path class="box small" d="M34 316 Q140 312 246 315 Q248 336 245 358 Q140 361 35 357 Q32 336 34 316Z"/>
+  <text x="140" y="342">search: React</text>
+  <path class="box small" d="M288 316 Q400 312 512 315 Q514 336 511 358 Q400 361 289 357 Q286 336 288 316Z"/>
+  <text x="400" y="342">other-search: Redux</text>
+
+  <!-- the rule -->
+  <path class="marker" d="M130 400 L411 396 L408 425 L133 428Z"/>
+  <text x="270" y="418">every use needs its own key</text>
+  <text x="270" y="452">the same key twice means one shared entry</text>
+</svg>

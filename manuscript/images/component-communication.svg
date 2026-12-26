@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 400" role="img" aria-labelledby="component-communication-title component-communication-desc">
+  <title id="component-communication-title">Lifting the state from Search to App</title>
+  <desc id="component-communication-desc">Two trees. Before: the state searchTerm is in Search, and App cannot use it. After: the state searchTerm is in App. Search calls onSearch, the handler of App, and App can use searchTerm for the list.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="400"/>
+  <path class="line" d="M270 24 Q273 200 270 376"/>
+
+  <!-- before -->
+  <text class="name" x="135" y="44">Before</text>
+  <path class="box" d="M40 72 Q135 68 230 71 Q232 114 229 158 Q135 161 41 157 Q38 114 40 72Z"/>
+  <text class="name" x="135" y="106">App</text>
+  <text x="135" y="138">needs searchTerm</text>
+  <path class="line" d="M95 162 L75 236"/>
+  <path class="line" d="M175 162 L200 236"/>
+  <path class="box" d="M12 242 Q91 238 170 241 Q172 286 169 332 Q91 335 13 331 Q10 286 12 242Z"/>
+  <text class="name" x="91" y="276">Search</text>
+  <path class="marker" d="M26 292 L157 288 L154 317 L29 320Z"/>
+  <text x="91" y="310">searchTerm</text>
+  <path class="box" d="M180 242 Q220 238 260 241 Q262 286 259 332 Q220 335 181 331 Q178 286 180 242Z"/>
+  <text class="name" x="220" y="294">List</text>
+  <text x="135" y="370">App cannot read it</text>
+
+  <!-- after -->
+  <text class="name" x="405" y="44">After</text>
+  <path class="box" d="M310 72 Q405 68 500 71 Q502 114 499 158 Q405 161 311 157 Q308 114 310 72Z"/>
+  <text class="name" x="405" y="106">App</text>
+  <path class="marker" d="M340 122 L471 118 L468 147 L343 150Z"/>
+  <text x="405" y="140">searchTerm</text>
+  <path class="line" d="M365 162 L345 236"/>
+  <path class="call" d="M384 236 Q388 200 396 166"/>
+  <path class="line" d="M445 162 L470 236"/>
+  <path class="box" d="M280 242 Q359 238 438 241 Q440 286 437 332 Q359 335 281 331 Q278 286 280 242Z"/>
+  <text class="name" x="359" y="276">Search</text>
+  <text x="359" y="312">calls onSearch</text>
+  <path class="box" d="M448 242 Q488 238 528 241 Q530 286 527 332 Q488 335 449 331 Q446 286 448 242Z"/>
+  <text class="name" x="488" y="294">List</text>
+  <text x="405" y="370">App reads and updates it</text>
+</svg>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 420" role="img" aria-labelledby="paginated-list-title paginated-list-desc">
+  <title id="paginated-list-title">The API answers page by page</title>
+  <desc id="paginated-list-desc">You ask the API for the search term React. The API has many stories and sends them in pages. The request with page=0 gets the first page, the request with page=1 gets the next one, page=2 the one after that. Every answer has the stories as hits and the number of the page.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="420"/>
+
+  <!-- headings -->
+  <text class="name" x="88" y="44">App</text>
+  <text class="name" x="400" y="44">API</text>
+
+  <!-- all stories, cut into pages -->
+  <path class="box" d="M290 62 Q405 58 520 61 Q522 210 519 360 Q405 363 291 359 Q288 210 290 62Z"/>
+  <path class="box small" d="M306 80 Q405 76 504 79 Q506 116 503 154 Q405 157 307 153 Q304 116 306 80Z"/>
+  <text class="strong" x="405" y="110">page: 0</text>
+  <text x="405" y="138">hits: […]</text>
+  <path class="box small" d="M306 170 Q405 166 504 169 Q506 206 503 244 Q405 247 307 243 Q304 206 306 170Z"/>
+  <text class="strong" x="405" y="200">page: 1</text>
+  <text x="405" y="228">hits: […]</text>
+  <path class="box small" d="M306 260 Q405 256 504 259 Q506 296 503 334 Q405 337 307 333 Q304 296 306 260Z"/>
+  <text class="strong" x="405" y="290">page: 2</text>
+  <text x="405" y="318">hits: […]</text>
+
+  <!-- requests and answers -->
+  <path class="box" d="M20 62 Q88 58 156 61 Q158 210 155 360 Q88 363 21 359 Q18 210 20 62Z"/>
+  <text x="88" y="112">query=React</text>
+  <text x="88" y="136">page=0</text>
+  <path class="arrow" d="M162 104 L284 104"/>
+  <path class="arrow" d="M284 132 L162 132"/>
+  <text x="88" y="202">query=React</text>
+  <text x="88" y="226">page=1</text>
+  <path class="arrow" d="M162 194 L284 194"/>
+  <path class="arrow" d="M284 222 L162 222"/>
+  <text x="88" y="292">query=React</text>
+  <text x="88" y="316">page=2</text>
+  <path class="arrow" d="M162 284 L284 284"/>
+  <path class="arrow" d="M284 312 L162 312"/>
+  <path class="marker" d="M152 384 L389 380 L386 409 L155 412Z"/>
+  <text x="270" y="402">the first page is page 0</text>
+</svg>

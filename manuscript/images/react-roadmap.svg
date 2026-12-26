@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 664" role="img" aria-labelledby="react-roadmap-title react-roadmap-desc">
+  <title id="react-roadmap-title">The way through the rest of the book</title>
+  <desc id="react-roadmap-desc">You are here, with your app after the fundamentals. The main path goes down: Real-world features in this order, Sorting, Reverse Sort, Remember Last Searches and Paginated Fetch, then Project Structure, Testing, TypeScript, Performance, and at the end Build and GitHub Pages. Two side paths leave it. After Project Structure you can go to Styling: CSS and SVGs, or you switch to CSS Modules or to Tailwind CSS. After Performance you can go to TanStack Query. The main path does not need the side paths.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="664"/>
+
+  <!-- start -->
+  <path class="box" d="M20 22 Q165 18 310 21 Q312 44 309 68 Q165 71 21 67 Q18 44 20 22Z"/>
+  <text class="name" x="165" y="52">Your app</text>
+  <path class="marker" d="M325 32 L466 28 L463 57 L328 60Z"/>
+  <text x="395" y="50">you are here</text>
+  <path class="arrow" d="M165 72 L165 96"/>
+
+  <!-- real-world features, each one needs the one before -->
+  <path class="box" d="M20 104 Q165 100 310 103 Q312 174 309 246 Q165 249 21 245 Q18 174 20 104Z"/>
+  <text class="name" x="165" y="134">Real-world features</text>
+  <text class="left" x="38" y="160">1. Sorting</text>
+  <text class="left" x="38" y="185">2. Reverse Sort</text>
+  <text class="left" x="38" y="210">3. Remember Last Searches</text>
+  <text class="left" x="38" y="235">4. Paginated Fetch</text>
+  <path class="arrow" d="M165 250 L165 270"/>
+
+  <!-- the main path -->
+  <path class="box" d="M20 278 Q165 274 310 277 Q312 300 309 324 Q165 327 21 323 Q18 300 20 278Z"/>
+  <text class="name" x="165" y="308">Project Structure</text>
+  <path class="arrow" d="M165 328 L165 350"/>
+  <path class="box" d="M20 358 Q165 354 310 357 Q312 380 309 404 Q165 407 21 403 Q18 380 20 358Z"/>
+  <text class="name" x="165" y="388">Testing</text>
+  <path class="arrow" d="M165 408 L165 430"/>
+  <path class="box" d="M20 438 Q165 434 310 437 Q312 460 309 484 Q165 487 21 483 Q18 460 20 438Z"/>
+  <text class="name" x="165" y="468">TypeScript</text>
+  <path class="arrow" d="M165 488 L165 510"/>
+  <path class="box" d="M20 518 Q165 514 310 517 Q312 540 309 564 Q165 567 21 563 Q18 540 20 518Z"/>
+  <text class="name" x="165" y="548">Performance</text>
+  <path class="arrow" d="M165 568 L165 590"/>
+  <path class="box" d="M20 598 Q165 594 310 597 Q312 620 309 644 Q165 647 21 643 Q18 620 20 598Z"/>
+  <text class="name" x="165" y="628">Build, GitHub Pages</text>
+
+  <!-- side path: styling -->
+  <path class="arrow" d="M314 300 L344 300"/>
+  <path class="box" d="M350 278 Q435 274 520 277 Q522 380 519 484 Q435 487 351 483 Q348 380 350 278Z"/>
+  <text class="name" x="435" y="308">Styling</text>
+  <text x="435" y="336">side path</text>
+  <text class="strong" x="435" y="372">CSS, SVGs</text>
+  <text x="435" y="402">or switch to</text>
+  <text class="strong" x="435" y="432">CSS Modules</text>
+  <text class="strong" x="435" y="462">Tailwind CSS</text>
+
+  <!-- side path: TanStack Query -->
+  <path class="arrow" d="M314 540 L344 540"/>
+  <path class="box" d="M350 512 Q435 508 520 511 Q522 547 519 584 Q435 587 351 583 Q348 547 350 512Z"/>
+  <text class="strong" x="435" y="540">TanStack Query</text>
+  <text x="435" y="568">side path</text>
+</svg>

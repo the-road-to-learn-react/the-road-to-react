@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 420" role="img" aria-labelledby="last-searches-title last-searches-desc">
+  <title id="last-searches-title">The last five searches as buttons</title>
+  <desc id="last-searches-desc">At the bottom the search terms in the order you searched for them: React, CSS, Vite, Node, JSX, Redux. The last one, Redux, is the current search, it is in the input field and loads the list. The five before it are the buttons under the input field. A click on a button searches for that term again.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="420"/>
+
+  <!-- the app -->
+  <path class="box" d="M20 22 Q270 18 520 21 Q522 124 519 228 Q270 231 21 227 Q18 124 20 22Z"/>
+  <text class="left name" x="44" y="54">My Hacker Stories</text>
+  <text class="left" x="44" y="102">Search:</text>
+  <path class="box small" d="M126 80 Q221 76 316 79 Q318 96 315 114 Q221 117 127 113 Q124 96 126 80Z"/>
+  <text class="left" x="140" y="102">Redux</text>
+  <path class="box small" d="M330 80 Q374 76 417 79 Q419 96 416 114 Q374 117 331 113 Q328 96 330 80Z"/>
+  <text x="374" y="102">Submit</text>
+  <path class="box small" d="M44 128 Q83 124 122 127 Q124 144 121 162 Q83 165 45 161 Q42 144 44 128Z"/>
+  <text x="83" y="150">React</text>
+  <path class="box small" d="M132 128 Q161 124 189 127 Q191 144 188 162 Q161 165 133 161 Q130 144 132 128Z"/>
+  <text x="161" y="150">CSS</text>
+  <path class="box small" d="M199 128 Q230 124 261 127 Q263 144 260 162 Q230 165 200 161 Q197 144 199 128Z"/>
+  <text x="230" y="150">Vite</text>
+  <path class="box small" d="M271 128 Q308 124 344 127 Q346 144 343 162 Q308 165 272 161 Q269 144 271 128Z"/>
+  <text x="308" y="150">Node</text>
+  <path class="box small" d="M354 128 Q384 124 413 127 Q415 144 412 162 Q384 165 355 161 Q352 144 354 128Z"/>
+  <text x="384" y="150">JSX</text>
+  <path class="line" d="M44 180 Q270 183 496 180"/>
+  <text x="270" y="210">stories for "Redux"</text>
+
+  <!-- what App remembers -->
+  <text class="left strong" x="20" y="268">all searches, oldest first</text>
+  <path class="box small" d="M20 288 Q57 284 94 287 Q96 306 93 326 Q57 329 21 325 Q18 306 20 288Z"/>
+  <text class="left" x="31" y="312">React</text>
+  <path class="box small" d="M104 288 Q131 284 157 287 Q159 306 156 326 Q131 329 105 325 Q102 306 104 288Z"/>
+  <text class="left" x="115" y="312">CSS</text>
+  <path class="box small" d="M167 288 Q196 284 225 287 Q227 306 224 326 Q196 329 168 325 Q165 306 167 288Z"/>
+  <text class="left" x="178" y="312">Vite</text>
+  <path class="box small" d="M235 288 Q270 284 304 287 Q306 306 303 326 Q270 329 236 325 Q233 306 235 288Z"/>
+  <text class="left" x="246" y="312">Node</text>
+  <path class="box small" d="M314 288 Q342 284 369 287 Q371 306 368 326 Q342 329 315 325 Q312 306 314 288Z"/>
+  <text class="left" x="325" y="312">JSX</text>
+  <path class="box small" d="M397 288 Q436 284 474 287 Q476 306 473 326 Q436 329 398 325 Q395 306 397 288Z"/>
+  <path class="marker" d="M403 294 L468 290 L465 319 L406 322Z"/>
+  <text class="left" x="408" y="312">Redux</text>
+  <path class="line" d="M20 340 Q21 352 32 352 L357 352 Q368 352 369 340"/>
+  <text x="195" y="382">the five before: buttons</text>
+  <path class="line" d="M397 340 Q398 352 409 352 L462 352 Q473 352 474 340"/>
+  <text x="436" y="382">the last one:</text>
+  <text x="436" y="406">current search</text>
+</svg>

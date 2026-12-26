@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 606" role="img" aria-labelledby="first-render-without-data-title first-render-without-data-desc">
+  <title id="first-render-without-data-title">The first render has no data</title>
+  <desc id="first-render-without-data-desc">Time runs from top to bottom. 1: the first render, the state stories is an empty array and the browser shows an empty list. 2: the effect runs once and calls getAsyncStories(), which returns a promise. Two seconds later, 3: the promise resolves and setStories puts the stories into the state. 4: the second render, stories has data and the browser shows a list with React. Redux is in the state too, but the search term React filters it out.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="606"/>
+
+  <!-- time -->
+  <text class="left strong" x="20" y="36">in App</text>
+  <text class="left strong" x="350" y="36">in the browser</text>
+  <path class="line" d="M40 50 Q38 310 40 560"/>
+
+  <!-- first render -->
+  <path class="box" d="M66 58 Q191 54 316 57 Q318 98 315 140 Q191 143 67 139 Q64 98 66 58Z"/>
+  <text class="strong" x="191" y="90">first render</text>
+  <text x="191" y="118">stories is []</text>
+  <g class="num" transform="translate(40 98)"><circle r="13"/><text y="6">1</text></g>
+  <path class="box" d="M350 58 Q435 54 520 57 Q522 98 519 140 Q435 143 351 139 Q348 98 350 58Z"/>
+  <text x="435" y="104">empty list</text>
+  <path class="arrow" d="M322 98 L344 98"/>
+
+  <!-- effect -->
+  <path class="box" d="M66 178 Q191 174 316 177 Q318 218 315 260 Q191 263 67 259 Q64 218 66 178Z"/>
+  <text class="strong" x="191" y="210">the effect runs</text>
+  <text x="191" y="238">getAsyncStories()</text>
+  <g class="num" transform="translate(40 218)"><circle r="13"/><text y="6">2</text></g>
+
+  <!-- waiting -->
+  <path class="marker" d="M108 290 L274 286 L271 315 L111 318Z"/>
+  <text x="191" y="308">2 seconds later</text>
+  <text class="left" x="350" y="308">still an empty list</text>
+
+  <!-- the promise resolves -->
+  <path class="box" d="M66 344 Q191 340 316 343 Q318 384 315 426 Q191 429 67 425 Q64 384 66 344Z"/>
+  <text class="strong" x="191" y="376">the promise resolves</text>
+  <text x="191" y="404">setStories(…)</text>
+  <g class="num" transform="translate(40 384)"><circle r="13"/><text y="6">3</text></g>
+
+  <!-- second render -->
+  <path class="box" d="M66 464 Q191 460 316 463 Q318 504 315 546 Q191 549 67 545 Q64 504 66 464Z"/>
+  <text class="strong" x="191" y="496">second render</text>
+  <text x="191" y="524">stories has data</text>
+  <g class="num" transform="translate(40 504)"><circle r="13"/><text y="6">4</text></g>
+  <path class="box" d="M350 464 Q435 460 520 463 Q522 504 519 546 Q435 549 351 545 Q348 504 350 464Z"/>
+  <text x="435" y="510">list with React</text>
+  <path class="arrow" d="M322 504 L344 504"/>
+  <text x="270" y="588">the first render must work without data</text>
+</svg>

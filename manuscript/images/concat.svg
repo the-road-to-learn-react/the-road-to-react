@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 400" role="img" aria-labelledby="concat-title concat-desc">
+  <title id="concat-title">Add the next page instead of replacing the list</title>
+  <desc id="concat-desc">On the left, now: the list shows the stories of page 0. After a click on More it shows only the stories of page 1, page 0 is gone. On the right, wanted: after a click on More the list shows the stories of page 0 and below them the stories of page 1.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="400"/>
+  <path class="line" d="M270 24 Q273 200 270 376"/>
+
+  <!-- Now -->
+  <text class="name" x="135" y="44">Now</text>
+  <path class="box" d="M20 66 Q135 62 250 65 Q252 102 249 140 Q135 143 21 139 Q18 102 20 66Z"/>
+  <path class="box small" d="M50 84 Q135 80 220 83 Q222 102 219 122 Q135 125 51 121 Q48 102 50 84Z"/>
+  <text x="135" y="108">stories of page 0</text>
+  <path class="arrow" d="M80 146 L80 210"/>
+  <text class="left" x="98" y="184">you click More</text>
+  <path class="box" d="M20 218 Q135 214 250 217 Q252 254 249 292 Q135 295 21 291 Q18 254 20 218Z"/>
+  <path class="box small" d="M50 236 Q135 232 220 235 Q222 254 219 274 Q135 277 51 273 Q48 254 50 236Z"/>
+  <path class="marker" d="M55 242 L215 238 L212 267 L58 270Z"/>
+  <text x="135" y="260">stories of page 1</text>
+  <text x="135" y="328">page 0 is gone</text>
+
+  <!-- Wanted -->
+  <text class="name" x="405" y="44">Wanted</text>
+  <path class="box" d="M290 66 Q405 62 520 65 Q522 102 519 140 Q405 143 291 139 Q288 102 290 66Z"/>
+  <path class="box small" d="M320 84 Q405 80 490 83 Q492 102 489 122 Q405 125 321 121 Q318 102 320 84Z"/>
+  <text x="405" y="108">stories of page 0</text>
+  <path class="arrow" d="M350 146 L350 210"/>
+  <text class="left" x="368" y="184">you click More</text>
+  <path class="box" d="M290 218 Q405 214 520 217 Q522 278 519 340 Q405 343 291 339 Q288 278 290 218Z"/>
+  <path class="box small" d="M320 236 Q405 232 490 235 Q492 254 489 274 Q405 277 321 273 Q318 254 320 236Z"/>
+  <text x="405" y="260">stories of page 0</text>
+  <path class="box small" d="M320 284 Q405 280 490 283 Q492 302 489 322 Q405 325 321 321 Q318 302 320 284Z"/>
+  <path class="marker" d="M325 290 L485 286 L482 315 L328 318Z"/>
+  <text x="405" y="308">stories of page 1</text>
+  <text x="405" y="376">both pages</text>
+</svg>

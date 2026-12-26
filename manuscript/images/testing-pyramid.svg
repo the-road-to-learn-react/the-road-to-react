@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 470" role="img" aria-labelledby="testing-pyramid-title testing-pyramid-desc">
+  <title id="testing-pyramid-title">The testing pyramid</title>
+  <desc id="testing-pyramid-desc">A pyramid with three levels. At the bottom, unit tests: many, fast, each one tests a small part alone. In the middle, integration tests: some, they test parts together. On top, end-to-end tests: few and slow, they test the whole app like a user. This chapter writes unit and integration tests, end-to-end tests are an exercise.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="470"/>
+
+  <!-- the pyramid -->
+  <path class="box" d="M196 20 Q104 214 20 400 Q196 404 372 400 Q290 214 196 20Z"/>
+  <path class="line" d="M139 146 Q196 149 254 146"/>
+  <path class="line" d="M80 272 Q196 275 313 272"/>
+
+  <!-- levels -->
+  <text class="strong" x="196" y="106">E2E</text>
+  <text x="196" y="130">few</text>
+  <text class="strong" x="196" y="200">integration</text>
+  <text x="196" y="228">some</text>
+  <text class="strong" x="196" y="326">unit</text>
+  <text x="196" y="354">many</text>
+
+  <!-- what a test covers -->
+  <text class="left" x="330" y="84">the whole app,</text>
+  <text class="left" x="330" y="108">like a user</text>
+  <text class="left" x="350" y="214">parts together</text>
+  <text class="left" x="384" y="372">one part</text>
+  <text class="left" x="384" y="396">alone</text>
+  <path class="line" d="M236 96 L320 92"/>
+  <path class="line" d="M286 210 L340 208"/>
+  <path class="line" d="M362 372 L376 370"/>
+
+  <!-- speed -->
+  <text x="500" y="40">slow</text>
+  <path class="arrow" d="M500 316 L500 54"/>
+  <text x="500" y="346">fast</text>
+  <path class="marker" d="M31 426 L362 422 L359 451 L34 454Z"/>
+  <text x="196" y="444">this chapter: unit and integration</text>
+</svg>

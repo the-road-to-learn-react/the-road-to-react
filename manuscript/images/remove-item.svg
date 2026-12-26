@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 622" role="img" aria-labelledby="remove-item-title remove-item-desc">
+  <title id="remove-item-title">How the Dismiss button removes a story</title>
+  <desc id="remove-item-desc">Three components from top to bottom: App, List and Item. App passes list and onRemoveItem down to List, List passes item and onRemoveItem down to Item. 1: you click Dismiss in Item. 2: Item calls onRemoveItem(item), which goes up to App, List only passed it on. 3: handleRemoveStory runs in App and sets the new stories as state. 4: App renders again, and the shorter list goes down.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="622"/>
+
+  <!-- App -->
+  <path class="box" d="M150 22 Q335 18 520 21 Q522 86 519 152 Q335 155 151 151 Q148 86 150 22Z"/>
+  <text class="name" x="335" y="54">App</text>
+  <g class="num" transform="translate(180 86)"><circle r="13"/><text y="6">3</text></g>
+  <path class="marker" d="M215 74 L476 70 L473 99 L218 102Z"/>
+  <text x="345" y="92">handleRemoveStory(item)</text>
+  <text x="335" y="130">setStories(newStories)</text>
+
+  <!-- App to List -->
+  <path class="arrow" d="M400 158 L400 246"/>
+  <g class="num" transform="translate(400 196)"><circle r="13"/><text y="6">4</text></g>
+  <text class="right" x="378" y="190">list</text>
+  <text class="right" x="378" y="214">onRemoveItem</text>
+
+  <!-- List -->
+  <path class="box" d="M240 254 Q380 250 520 253 Q522 295 519 338 Q380 341 241 337 Q238 295 240 254Z"/>
+  <text class="name" x="380" y="286">List</text>
+  <text x="380" y="320">only passes it on</text>
+
+  <!-- List to Item -->
+  <path class="arrow" d="M400 344 L400 432"/>
+  <text class="right" x="378" y="376">item</text>
+  <text class="right" x="378" y="400">onRemoveItem</text>
+
+  <!-- Item -->
+  <path class="box" d="M150 440 Q335 436 520 439 Q522 486 519 534 Q335 537 151 533 Q148 486 150 440Z"/>
+  <text class="name" x="335" y="472">Item</text>
+  <g class="num" transform="translate(252 508)"><circle r="13"/><text y="6">1</text></g>
+  <text class="left" x="273" y="514">you click Dismiss</text>
+
+  <!-- Item calls the handler of App -->
+  <path class="call" d="M144 490 Q64 470 60 330 Q56 130 144 86"/>
+  <g class="num" transform="translate(60 310)"><circle r="13"/><text y="6">2</text></g>
+  <text class="left" x="82" y="304">onRemoveItem</text>
+  <text class="left" x="82" y="328">(item)</text>
+
+  <!-- key -->
+  <path class="arrow" d="M70 588 L120 588"/>
+  <text class="left" x="134" y="594">props go down</text>
+  <path class="call" d="M310 588 L360 588"/>
+  <text class="left" x="374" y="594">calls go up</text>
+</svg>

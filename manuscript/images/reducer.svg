@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 644" role="img" aria-labelledby="reducer-title reducer-desc">
+  <title id="reducer-title">Who calls the reducer?</title>
+  <desc id="reducer-desc">Four steps from top to bottom. 1: App calls dispatchStories with an action that has a type, here 'REMOVE_STORY', and a payload, here the item Redux. 2: React calls your storiesReducer with the current state and the action. 3: the reducer returns the new state, a list without Redux. 4: React renders App again with the new stories.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="644"/>
+
+  <!-- App dispatches -->
+  <path class="box" d="M60 22 Q290 18 520 21 Q522 77 519 134 Q290 137 61 133 Q58 77 60 22Z"/>
+  <text class="name" x="290" y="54">App</text>
+  <path class="marker" d="M172 68 L409 64 L406 93 L175 96Z"/>
+  <text x="290" y="86">dispatchStories(action)</text>
+  <text x="290" y="120">{ type: 'REMOVE_STORY', payload: item }</text>
+  <g class="num" transform="translate(60 76)"><circle r="13"/><text y="6">1</text></g>
+  <path class="arrow" d="M290 140 L290 174"/>
+  <text class="left strong" x="306" y="162">the action</text>
+
+  <!-- React calls the reducer -->
+  <path class="box" d="M60 182 Q290 178 520 181 Q522 226 519 272 Q290 275 61 271 Q58 226 60 182Z"/>
+  <text class="name" x="290" y="214">React</text>
+  <text x="290" y="250">calls your reducer with state and action</text>
+  <g class="num" transform="translate(60 226)"><circle r="13"/><text y="6">2</text></g>
+  <path class="arrow" d="M190 278 L190 318"/>
+  <path class="arrow" d="M390 278 L390 318"/>
+  <text class="right" x="176" y="304">state</text>
+  <text class="left" x="404" y="304">action</text>
+
+  <!-- the reducer -->
+  <path class="box" d="M60 326 Q290 322 520 325 Q522 385 519 446 Q290 449 61 445 Q58 385 60 326Z"/>
+  <text class="name" x="290" y="358">storiesReducer</text>
+  <g class="num" transform="translate(60 384)"><circle r="13"/><text y="6">3</text></g>
+  <path class="box small" d="M84 388 Q156 384 228 387 Q230 404 227 422 Q156 425 85 421 Q82 404 84 388Z"/>
+  <text x="156" y="410">React, Redux</text>
+  <path class="arrow" d="M234 404 L382 404"/>
+  <text x="308" y="392">remove Redux</text>
+  <path class="box small" d="M390 388 Q429 384 468 387 Q470 404 467 422 Q429 425 391 421 Q388 404 390 388Z"/>
+  <text x="429" y="410">React</text>
+  <path class="arrow" d="M290 452 L290 492"/>
+  <text class="left strong" x="306" y="478">the new state</text>
+
+  <!-- App renders again -->
+  <path class="box" d="M60 500 Q290 496 520 499 Q522 544 519 590 Q290 593 61 589 Q58 544 60 500Z"/>
+  <text class="name" x="290" y="532">App</text>
+  <text x="290" y="568">renders again with the new stories</text>
+  <g class="num" transform="translate(60 544)"><circle r="13"/><text y="6">4</text></g>
+
+  <!-- and so on -->
+  <text x="290" y="622">you dispatch, React does the rest</text>
+</svg>

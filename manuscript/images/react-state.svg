@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 372" role="img" aria-labelledby="react-state-title react-state-desc">
+  <title id="react-state-title">Props and state</title>
+  <desc id="react-state-desc">Two halves. Props: App passes list down to List, List can read it but not change it. State: Search owns searchTerm, and its value changes over time, first an empty string, then R, then Re. It changes while you type.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="372"/>
+  <path class="line" d="M270 24 Q273 190 270 348"/>
+
+  <!-- props -->
+  <text class="name" x="135" y="44">Props</text>
+  <text x="135" y="74">pass information down</text>
+  <path class="box" d="M60 100 Q135 96 210 99 Q212 126 209 154 Q135 157 61 153 Q58 126 60 100Z"/>
+  <text class="name" x="135" y="134">App</text>
+  <path class="arrow" d="M135 158 L135 226"/>
+  <text class="left" x="150" y="200">list</text>
+  <path class="box" d="M60 234 Q135 230 210 233 Q212 260 209 288 Q135 291 61 287 Q58 260 60 234Z"/>
+  <text class="name" x="135" y="268">List</text>
+  <text x="135" y="328">List reads the prop,</text>
+  <text x="135" y="352">but never changes it</text>
+
+  <!-- state -->
+  <text class="name" x="405" y="44">State</text>
+  <text x="405" y="74">changes over time</text>
+  <path class="box" d="M296 100 Q409 96 522 99 Q524 193 521 288 Q409 291 297 287 Q294 193 296 100Z"/>
+  <text class="name" x="409" y="134">Search</text>
+  <path class="marker" d="M344 154 L475 150 L472 179 L347 182Z"/>
+  <text x="409" y="172">searchTerm</text>
+  <path class="box small" d="M310 212 Q331 208 352 211 Q354 228 351 246 Q331 249 311 245 Q308 228 310 212Z"/>
+  <text x="331" y="234">''</text>
+  <path class="arrow" d="M356 228 L374 228"/>
+  <path class="box small" d="M380 212 Q405 208 430 211 Q432 228 429 246 Q405 249 381 245 Q378 228 380 212Z"/>
+  <text x="405" y="234">'R'</text>
+  <path class="arrow" d="M434 228 L452 228"/>
+  <path class="box small" d="M458 212 Q484 208 510 211 Q512 228 509 246 Q484 249 459 245 Q456 228 458 212Z"/>
+  <text x="484" y="234">'Re'</text>
+  <text x="409" y="272">while you type</text>
+  <text x="405" y="328">Search owns the state</text>
+  <text x="405" y="352">and may change it</text>
+</svg>

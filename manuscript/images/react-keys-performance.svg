@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 546" role="img" aria-labelledby="react-keys-performance-title react-keys-performance-desc">
+  <title id="react-keys-performance-title">Why React wants a key</title>
+  <desc id="react-keys-performance-desc">The new item JavaScript is added at the start of a list with React and Redux. Without keys, React compares the lists before and after by position: it changes React to JavaScript, changes Redux to React and adds a new row for Redux. With keys, React compares by item: it only adds JavaScript and keeps the rows of React and Redux.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="546"/>
+
+  <!-- without keys -->
+  <text class="name" x="270" y="40">Without keys</text>
+  <text x="270" y="68">React compares by position</text>
+  <text class="strong" x="80" y="106">before</text>
+  <text class="strong" x="300" y="106">after</text>
+  <path class="box small" d="M20 120 Q80 116 140 119 Q142 137 139 156 Q80 159 21 155 Q18 137 20 120Z"/>
+  <text x="80" y="143">React</text>
+  <path class="box small" d="M20 168 Q80 164 140 167 Q142 185 139 204 Q80 207 21 203 Q18 185 20 168Z"/>
+  <text x="80" y="191">Redux</text>
+  <path class="box small" d="M230 120 Q300 116 370 119 Q372 137 369 156 Q300 159 231 155 Q228 137 230 120Z"/>
+  <text x="300" y="143">JavaScript</text>
+  <path class="box small" d="M230 168 Q300 164 370 167 Q372 185 369 204 Q300 207 231 203 Q228 185 230 168Z"/>
+  <text x="300" y="191">React</text>
+  <path class="box small" d="M230 216 Q300 212 370 215 Q372 233 369 252 Q300 255 231 251 Q228 233 230 216Z"/>
+  <text x="300" y="239">Redux</text>
+  <path class="arrow" d="M146 137 L224 137"/>
+  <path class="arrow" d="M146 185 L224 185"/>
+  <path class="marker" d="M406 125 L495 121 L492 150 L409 153Z"/>
+  <text x="450" y="143">change</text>
+  <path class="marker" d="M406 173 L495 169 L492 198 L409 201Z"/>
+  <text x="450" y="191">change</text>
+  <path class="marker" d="M421 221 L480 217 L477 246 L424 249Z"/>
+  <text x="450" y="239">add</text>
+  <path class="line" d="M20 276 Q270 279 520 276"/>
+
+  <!-- with keys -->
+  <text class="name" x="270" y="314">With keys</text>
+  <text x="270" y="342">React compares by item</text>
+  <text class="strong" x="80" y="380">before</text>
+  <text class="strong" x="300" y="380">after</text>
+  <path class="box small" d="M20 394 Q80 390 140 393 Q142 411 139 430 Q80 433 21 429 Q18 411 20 394Z"/>
+  <text x="80" y="417">React</text>
+  <path class="box small" d="M20 442 Q80 438 140 441 Q142 459 139 478 Q80 481 21 477 Q18 459 20 442Z"/>
+  <text x="80" y="465">Redux</text>
+  <path class="box small" d="M230 394 Q300 390 370 393 Q372 411 369 430 Q300 433 231 429 Q228 411 230 394Z"/>
+  <text x="300" y="417">JavaScript</text>
+  <path class="box small" d="M230 442 Q300 438 370 441 Q372 459 369 478 Q300 481 231 477 Q228 459 230 442Z"/>
+  <text x="300" y="465">React</text>
+  <path class="box small" d="M230 490 Q300 486 370 489 Q372 507 369 526 Q300 529 231 525 Q228 507 230 490Z"/>
+  <text x="300" y="513">Redux</text>
+  <path class="arrow" d="M146 411 L224 459"/>
+  <path class="arrow" d="M146 459 L224 507"/>
+  <path class="marker" d="M421 399 L480 395 L477 424 L424 427Z"/>
+  <text x="450" y="417">add</text>
+  <text x="450" y="465">keep</text>
+  <text x="450" y="513">keep</text>
+</svg>

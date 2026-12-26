@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 476" role="img" aria-labelledby="css-style-strategies-title css-style-strategies-desc">
+  <title id="css-style-strategies-title">Three places for your styles</title>
+  <desc id="css-style-strategies-desc">Three ways to style React components. CSS-in-CSS: your styles are in CSS files. This book uses plain CSS, with className="item", and CSS Modules, with className={styles.item}. Utility-first CSS: many small ready-made classes. This book uses Tailwind CSS, with className="flex gap-4". CSS-in-JS: the styles are written in JavaScript. This book only explains the idea and does not use it.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="476"/>
+
+  <!-- CSS-in-CSS -->
+  <path class="box" d="M20 22 Q270 18 520 21 Q522 102 519 184 Q270 187 21 183 Q18 102 20 22Z"/>
+  <text class="left name" x="40" y="58">CSS-in-CSS</text>
+  <text class="right" x="500" y="58">styles in CSS files</text>
+  <path class="box small" d="M40 80 Q115 76 190 79 Q192 96 189 114 Q115 117 41 113 Q38 96 40 80Z"/>
+  <text x="115" y="102">CSS</text>
+  <text class="left" x="210" y="102">className="item"</text>
+  <path class="box small" d="M40 128 Q115 124 190 127 Q192 144 189 162 Q115 165 41 161 Q38 144 40 128Z"/>
+  <text x="115" y="150">CSS Modules</text>
+  <text class="left" x="210" y="150">className={styles.item}</text>
+
+  <!-- Utility-first CSS -->
+  <path class="box" d="M20 206 Q270 202 520 205 Q522 262 519 320 Q270 323 21 319 Q18 262 20 206Z"/>
+  <text class="left name" x="40" y="242">Utility-first CSS</text>
+  <text class="right" x="500" y="242">small ready-made classes</text>
+  <path class="box small" d="M40 264 Q115 260 190 263 Q192 280 189 298 Q115 301 41 297 Q38 280 40 264Z"/>
+  <text x="115" y="286">Tailwind CSS</text>
+  <text class="left" x="210" y="286">className="flex gap-4"</text>
+
+  <!-- CSS-in-JS -->
+  <path class="box" d="M20 342 Q270 338 520 341 Q522 398 519 456 Q270 459 21 455 Q18 398 20 342Z"/>
+  <text class="left name" x="40" y="378">CSS-in-JS</text>
+  <text class="right" x="500" y="378">styles in JavaScript</text>
+  <path class="marker" d="M42 406 L258 402 L255 431 L45 434Z"/>
+  <text x="150" y="424">not used in this book</text>
+  <text class="left" x="278" y="424">styled.li`display: flex;`</text>
+</svg>

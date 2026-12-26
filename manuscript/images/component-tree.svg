@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 456" role="img" aria-labelledby="component-tree-title component-tree-desc">
+  <title id="component-tree-title">The component tree and its words</title>
+  <desc id="component-tree-desc">App is on top. It is the root component and the parent of Search and List. Search and List are children of App and siblings of each other. Item is a child of List. Search and Item are leaf components, because they render no other component.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="456"/>
+
+  <!-- App -->
+  <path class="box" d="M165 22 Q270 18 375 21 Q377 66 374 112 Q270 115 166 111 Q163 66 165 22Z"/>
+  <text class="name" x="270" y="56">App</text>
+  <text x="270" y="92">root component</text>
+
+  <!-- App to its children -->
+  <path class="line" d="M225 116 Q165 145 128 184"/>
+  <path class="line" d="M315 116 Q375 145 412 184"/>
+  <text class="strong" x="270" y="152">parent of</text>
+  <text x="270" y="176">Search and List</text>
+
+  <!-- Search -->
+  <path class="box" d="M20 190 Q118 186 216 189 Q218 234 215 280 Q118 283 21 279 Q18 234 20 190Z"/>
+  <text class="name" x="118" y="224">Search</text>
+  <text x="118" y="260">leaf component</text>
+
+  <!-- siblings -->
+  <text class="strong" x="270" y="240">siblings</text>
+
+  <!-- List -->
+  <path class="box" d="M324 190 Q422 186 520 189 Q522 234 519 280 Q422 283 325 279 Q322 234 324 190Z"/>
+  <text class="name" x="422" y="224">List</text>
+  <text x="422" y="260">child of App</text>
+
+  <!-- Item -->
+  <path class="line" d="M422 284 L422 340"/>
+  <text class="right" x="408" y="318">child of List</text>
+  <path class="box" d="M324 346 Q422 342 520 345 Q522 390 519 436 Q422 439 325 435 Q322 390 324 346Z"/>
+  <text class="name" x="422" y="380">Item</text>
+  <text x="422" y="416">leaf component</text>
+
+  <!-- what a leaf is -->
+  <path class="marker" d="M37 356 L200 352 L197 381 L40 384Z"/>
+  <text x="118" y="374">leaf component</text>
+  <text x="118" y="408">renders no</text>
+  <text x="118" y="432">other component</text>
+</svg>

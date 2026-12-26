@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 444" role="img" aria-labelledby="sort-title sort-desc">
+  <title id="sort-title">A click on a column header sorts the list</title>
+  <desc id="sort-desc">The list as a table with the columns Title, Author, Comments, Points and Actions. The first four headers are buttons. Before the click, React with 4 points is above Redux with 5 points. A click on Points calls handleSort('POINT'), and the list is sorted by points, the highest number first: Redux is above React.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="444"/>
+
+  <!-- before -->
+  <path class="box" d="M20 22 Q270 18 520 21 Q522 86 519 152 Q270 155 21 151 Q18 86 20 22Z"/>
+  <path class="box small" d="M49 35 Q77 31 104 34 Q106 48 103 63 Q77 66 50 62 Q47 48 49 35Z"/>
+  <text class="left" x="56" y="54">Title</text>
+  <path class="box small" d="M115 35 Q154 31 192 34 Q194 48 191 63 Q154 66 116 62 Q113 48 115 35Z"/>
+  <text class="left" x="122" y="54">Author</text>
+  <path class="box small" d="M227 35 Q281 31 334 34 Q336 48 333 63 Q281 66 228 62 Q225 48 227 35Z"/>
+  <text class="left" x="234" y="54">Comments</text>
+  <path class="box small" d="M339 35 Q374 31 409 34 Q411 48 408 63 Q374 66 340 62 Q337 48 339 35Z"/>
+  <path class="marker" d="M343 36 L405 32 L402 61 L346 64Z"/>
+  <text class="left" x="346" y="54">Points</text>
+  <text class="left" x="418" y="54">Actions</text>
+  <text class="left" x="56" y="92">React</text>
+  <text class="left" x="122" y="92">J. Walke</text>
+  <text x="280" y="92">3</text>
+  <text x="374" y="92">4</text>
+  <path class="box small" d="M411 73 Q451 69 491 72 Q493 86 490 101 Q451 104 412 100 Q409 86 411 73Z"/>
+  <text class="left" x="418" y="92">Dismiss</text>
+  <text class="left" x="56" y="130">Redux</text>
+  <text class="left" x="122" y="130">D. Abramov</text>
+  <text x="280" y="130">2</text>
+  <text x="374" y="130">5</text>
+  <path class="box small" d="M411 111 Q451 107 491 110 Q493 124 490 139 Q451 142 412 138 Q409 124 411 111Z"/>
+  <text class="left" x="418" y="130">Dismiss</text>
+
+  <!-- the click -->
+  <g class="num" transform="translate(48 196)"><circle r="13"/><text y="6">1</text></g>
+  <text class="left" x="70" y="202">you click Points</text>
+  <g class="num" transform="translate(48 232)"><circle r="13"/><text y="6">2</text></g>
+  <text class="left" x="70" y="238">handleSort('POINT')</text>
+  <path class="arrow" d="M374 158 L374 262"/>
+
+  <!-- after -->
+  <path class="box" d="M20 270 Q270 266 520 269 Q522 334 519 400 Q270 403 21 399 Q18 334 20 270Z"/>
+  <path class="box small" d="M49 283 Q77 279 104 282 Q106 296 103 311 Q77 314 50 310 Q47 296 49 283Z"/>
+  <text class="left" x="56" y="302">Title</text>
+  <path class="box small" d="M115 283 Q154 279 192 282 Q194 296 191 311 Q154 314 116 310 Q113 296 115 283Z"/>
+  <text class="left" x="122" y="302">Author</text>
+  <path class="box small" d="M227 283 Q281 279 334 282 Q336 296 333 311 Q281 314 228 310 Q225 296 227 283Z"/>
+  <text class="left" x="234" y="302">Comments</text>
+  <path class="box small" d="M339 283 Q374 279 409 282 Q411 296 408 311 Q374 314 340 310 Q337 296 339 283Z"/>
+  <text class="left" x="346" y="302">Points</text>
+  <text class="left" x="418" y="302">Actions</text>
+  <text class="left" x="56" y="340">Redux</text>
+  <text class="left" x="122" y="340">D. Abramov</text>
+  <text x="280" y="340">2</text>
+  <text x="374" y="340">5</text>
+  <path class="box small" d="M411 321 Q451 317 491 320 Q493 334 490 349 Q451 352 412 348 Q409 334 411 321Z"/>
+  <text class="left" x="418" y="340">Dismiss</text>
+  <text class="left" x="56" y="378">React</text>
+  <text class="left" x="122" y="378">J. Walke</text>
+  <text x="280" y="378">3</text>
+  <text x="374" y="378">4</text>
+  <path class="box small" d="M411 359 Q451 355 491 358 Q493 372 490 387 Q451 390 412 386 Q409 372 411 359Z"/>
+  <text class="left" x="418" y="378">Dismiss</text>
+  <text x="270" y="430">most points first</text>
+</svg>

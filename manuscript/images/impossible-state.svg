@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 476" role="img" aria-labelledby="impossible-state-title impossible-state-desc">
+  <title id="impossible-state-title">Two booleans allow an impossible state</title>
+  <desc id="impossible-state-desc">Four combinations of the states isLoading and isError. Both false: the app shows the list. isLoading true: the app shows Loading. isError true: the app shows Something went wrong. Both true: the app shows Something went wrong and Loading at the same time, which should be impossible. One reducer prevents it, because every fetch action sets both values at once.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="476"/>
+  <path class="box small" d="M14 22 Q139 18 264 21 Q266 85 263 150 Q139 153 15 149 Q12 85 14 22Z"/>
+  <path class="line" d="M18 84 Q139 86 260 84"/>
+  <text class="left" x="28" y="47">isLoading: false</text>
+  <text class="left" x="28" y="72">isError: false</text>
+  <text x="139" y="124">the list</text>
+  <path class="box small" d="M276 22 Q401 18 526 21 Q528 85 525 150 Q401 153 277 149 Q274 85 276 22Z"/>
+  <path class="line" d="M280 84 Q401 86 522 84"/>
+  <text class="left" x="290" y="47">isLoading: true</text>
+  <text class="left" x="290" y="72">isError: false</text>
+  <text x="401" y="124">Loading ...</text>
+  <path class="box small" d="M14 172 Q139 168 264 171 Q266 235 263 300 Q139 303 15 299 Q12 235 14 172Z"/>
+  <path class="line" d="M18 234 Q139 236 260 234"/>
+  <text class="left" x="28" y="197">isLoading: false</text>
+  <text class="left" x="28" y="222">isError: true</text>
+  <text x="139" y="274">Something went wrong ...</text>
+  <path class="box small" d="M276 172 Q401 168 526 171 Q528 235 525 300 Q401 303 277 299 Q274 235 276 172Z"/>
+  <path class="line" d="M280 234 Q401 236 522 234"/>
+  <text class="left" x="290" y="197">isLoading: true</text>
+  <text class="left" x="290" y="222">isError: true</text>
+  <text x="401" y="258">Something went wrong ...</text>
+  <text x="401" y="284">Loading ...</text>
+
+  <!-- the impossible one -->
+  <path class="marker" d="M296 318 L506 314 L503 343 L299 346Z"/>
+  <text x="401" y="336">should be impossible</text>
+
+  <!-- the way out -->
+  <path class="box" d="M14 370 Q270 366 526 369 Q528 412 525 456 Q270 459 15 455 Q12 412 14 370Z"/>
+  <text class="strong" x="270" y="402">one reducer sets both at once</text>
+  <text x="270" y="434">a failure sets isLoading: false, isError: true</text>
+</svg>

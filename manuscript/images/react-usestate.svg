@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 330" role="img" aria-labelledby="react-usestate-title react-usestate-desc">
+  <title id="react-usestate-title">What useState gives you</title>
+  <desc id="react-usestate-desc">The line const [searchTerm, setSearchTerm] = useState(''). searchTerm is the current state, you read it. setSearchTerm is the state updater function, you call it with a new value. The empty string is the initial state, used for the first render only.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="330"/>
+
+  <!-- the line of code, with a marker behind the three parts -->
+  <path class="marker" d="M100 36 L211 32 L208 61 L103 64Z"/>
+  <path class="marker" d="M218 36 L358 32 L355 61 L221 64Z"/>
+  <path class="marker" d="M474 36 L491 32 L488 61 L477 64Z"/>
+  <text class="left" x="38" y="54">const [searchTerm, setSearchTerm] = useState('');</text>
+
+  <!-- current state -->
+  <path class="line" d="M155 70 Q151 90 155 114"/>
+  <path class="box" d="M20 120 Q123 116 226 119 Q228 153 225 188 Q123 191 21 187 Q18 153 20 120Z"/>
+  <text class="strong" x="123" y="146">current state</text>
+  <text x="123" y="174">you read it</text>
+
+  <!-- initial state -->
+  <path class="line" d="M482 70 Q486 90 476 114"/>
+  <path class="box" d="M330 120 Q425 116 520 119 Q522 153 519 188 Q425 191 331 187 Q328 153 330 120Z"/>
+  <text class="strong" x="425" y="146">initial state</text>
+  <text x="425" y="174">first render only</text>
+
+  <!-- updater function -->
+  <path class="line" d="M288 70 Q292 150 288 226"/>
+  <path class="box" d="M130 232 Q270 228 410 231 Q412 265 409 300 Q270 303 131 299 Q128 265 130 232Z"/>
+  <text class="strong" x="270" y="258">state updater function</text>
+  <text x="270" y="286">you call it with a new value</text>
+</svg>

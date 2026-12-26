@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 424" role="img" aria-labelledby="react-lifecycle-title react-lifecycle-desc">
+  <title id="react-lifecycle-title">A component renders again and again</title>
+  <desc id="react-lifecycle-desc">First render: useState('') gives the empty string and the component appears in the browser. From then on it is a loop. 1: the browser shows the component. 2: you type. 3: setSearchTerm changes the state. 4: the component renders again, and the loop starts over.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="424"/>
+
+  <!-- the start -->
+  <path class="box" d="M20 22 Q132 18 244 21 Q246 55 243 90 Q132 93 21 89 Q18 55 20 22Z"/>
+  <text class="strong" x="132" y="48">first render</text>
+  <text x="132" y="76">useState('')</text>
+  <path class="arrow" d="M132 94 L132 146"/>
+
+  <!-- the loop -->
+  <path class="box" d="M20 154 Q132 150 244 153 Q246 194 243 236 Q132 239 21 235 Q18 194 20 154Z"/>
+  <text class="strong" x="132" y="186">the browser shows</text>
+  <text x="132" y="212">the component</text>
+  <g class="num" transform="translate(20 194)"><circle r="13"/><text y="6">1</text></g>
+  <path class="arrow" d="M250 190 Q275 187 298 190"/>
+  <path class="box" d="M304 154 Q412 150 520 153 Q522 194 519 236 Q412 239 305 235 Q302 194 304 154Z"/>
+  <text class="strong" x="412" y="186">you type</text>
+  <text x="412" y="212">into the input field</text>
+  <g class="num" transform="translate(520 194)"><circle r="13"/><text y="6">2</text></g>
+  <path class="arrow" d="M412 240 L412 306"/>
+  <path class="box" d="M304 314 Q412 310 520 313 Q522 354 519 396 Q412 399 305 395 Q302 354 304 314Z"/>
+  <text class="strong" x="408" y="346">the state changes</text>
+  <text x="408" y="372">with setSearchTerm</text>
+  <g class="num" transform="translate(520 354)"><circle r="13"/><text y="6">3</text></g>
+  <path class="arrow" d="M298 354 Q275 357 250 354"/>
+  <path class="box" d="M20 314 Q132 310 244 313 Q246 354 243 396 Q132 399 21 395 Q18 354 20 314Z"/>
+  <text class="strong" x="132" y="346">the component</text>
+  <text x="132" y="372">renders again</text>
+  <g class="num" transform="translate(20 354)"><circle r="13"/><text y="6">4</text></g>
+  <path class="arrow" d="M132 308 L132 242"/>
+  <path class="marker" d="M195 263 L348 259 L345 288 L198 291Z"/>
+  <text x="271" y="281">over and over</text>
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 404" role="img" aria-labelledby="rendering-jsx-title rendering-jsx-desc">
+  <title id="rendering-jsx-title">One attribute, two names</title>
+  <desc id="rendering-jsx-desc">Three steps from top to bottom. You write JSX: label htmlFor="search". React turns it into JavaScript: an object with the key htmlFor, because no variable in JavaScript can be called for. The browser gets HTML: label for="search".</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="404"/>
+
+  <!-- step 1: JSX -->
+  <text class="left strong" x="20" y="62">you write</text>
+  <text class="left" x="20" y="86">JSX</text>
+  <path class="box" d="M170 32 Q345 28 520 31 Q522 68 519 106 Q345 109 171 105 Q168 68 170 32Z"/>
+  <path class="marker" d="M251 57 L327 53 L324 82 L254 85Z"/>
+  <text class="left" x="190" y="75">&lt;label htmlFor="search"&gt;</text>
+  <path class="arrow" d="M345 110 Q347 126 345 146"/>
+
+  <!-- step 2: JavaScript -->
+  <text class="left strong" x="20" y="190">React uses</text>
+  <text class="left" x="20" y="214">JavaScript</text>
+  <path class="box" d="M170 154 Q345 150 520 153 Q522 198 519 244 Q345 247 171 243 Q168 198 170 154Z"/>
+  <path class="marker" d="M204 171 L280 167 L277 196 L207 199Z"/>
+  <text class="left" x="190" y="189">{ htmlFor: 'search' }</text>
+  <text class="left" x="190" y="224">no variable can be called "for"</text>
+  <path class="arrow" d="M345 248 Q343 264 345 284"/>
+
+  <!-- step 3: HTML -->
+  <text class="left strong" x="20" y="328">the browser</text>
+  <text class="left" x="20" y="352">gets HTML</text>
+  <path class="box" d="M170 292 Q345 288 520 291 Q522 328 519 366 Q345 369 171 365 Q168 328 170 292Z"/>
+  <path class="marker" d="M251 317 L282 313 L279 342 L254 345Z"/>
+  <text class="left" x="190" y="335">&lt;label for="search"&gt;</text>
+</svg>

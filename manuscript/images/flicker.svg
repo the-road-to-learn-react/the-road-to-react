@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 480" role="img" aria-labelledby="flicker-title flicker-desc">
+  <title id="flicker-title">Keep the list while the next page loads</title>
+  <desc id="flicker-desc">Two rows with three pictures of the app: before the click on More, while the next page loads, and after it arrived. Now: while loading, the list disappears and Loading takes its place, so the page flickers. Wanted: the list stays, and Loading takes the place of the More button.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="480"/>
+  <text class="strong" x="93" y="34">you click More</text>
+  <text class="strong" x="270" y="34">loading</text>
+  <text class="strong" x="447" y="34">next page</text>
+
+  <!-- Now: the list disappears -->
+  <text class="name" x="270" y="76">Now: the list disappears</text>
+  <path class="box small" d="M20 98 Q93 94 166 97 Q168 163 165 230 Q93 233 21 229 Q18 163 20 98Z"/>
+  <path class="line" d="M36 120 Q93 122 150 120"/>
+  <path class="line" d="M36 140 Q93 142 150 140"/>
+  <path class="box small" d="M62 188 Q93 184 124 187 Q126 204 123 222 Q93 225 63 221 Q60 204 62 188Z"/>
+  <text x="93" y="210">More</text>
+  <path class="arrow" d="M170 163 L192 163"/>
+  <path class="box small" d="M197 98 Q270 94 343 97 Q345 163 342 230 Q270 233 198 229 Q195 163 197 98Z"/>
+  <path class="marker" d="M217 128 L322 124 L319 153 L220 156Z"/>
+  <text x="270" y="146">Loading ...</text>
+  <path class="box small" d="M239 188 Q270 184 301 187 Q303 204 300 222 Q270 225 240 221 Q237 204 239 188Z"/>
+  <text x="270" y="210">More</text>
+  <path class="arrow" d="M347 163 L369 163"/>
+  <path class="box small" d="M374 98 Q447 94 520 97 Q522 163 519 230 Q447 233 375 229 Q372 163 374 98Z"/>
+  <path class="line" d="M390 120 Q447 122 504 120"/>
+  <path class="line" d="M390 140 Q447 142 504 140"/>
+  <path class="line" d="M390 160 Q447 162 504 160"/>
+  <path class="box small" d="M416 188 Q447 184 478 187 Q480 204 477 222 Q447 225 417 221 Q414 204 416 188Z"/>
+  <text x="447" y="210">More</text>
+  <path class="line" d="M20 256 Q270 259 520 256"/>
+
+  <!-- Wanted: the list stays -->
+  <text class="name" x="270" y="296">Wanted: the list stays</text>
+  <path class="box small" d="M20 318 Q93 314 166 317 Q168 383 165 450 Q93 453 21 449 Q18 383 20 318Z"/>
+  <path class="line" d="M36 340 Q93 342 150 340"/>
+  <path class="line" d="M36 360 Q93 362 150 360"/>
+  <path class="box small" d="M62 408 Q93 404 124 407 Q126 424 123 442 Q93 445 63 441 Q60 424 62 408Z"/>
+  <text x="93" y="430">More</text>
+  <path class="arrow" d="M170 383 L192 383"/>
+  <path class="box small" d="M197 318 Q270 314 343 317 Q345 383 342 450 Q270 453 198 449 Q195 383 197 318Z"/>
+  <path class="line" d="M213 340 Q270 342 327 340"/>
+  <path class="line" d="M213 360 Q270 362 327 360"/>
+  <path class="marker" d="M217 412 L322 408 L319 437 L220 440Z"/>
+  <text x="270" y="430">Loading ...</text>
+  <path class="arrow" d="M347 383 L369 383"/>
+  <path class="box small" d="M374 318 Q447 314 520 317 Q522 383 519 450 Q447 453 375 449 Q372 383 374 318Z"/>
+  <path class="line" d="M390 340 Q447 342 504 340"/>
+  <path class="line" d="M390 360 Q447 362 504 360"/>
+  <path class="line" d="M390 380 Q447 382 504 380"/>
+  <path class="box small" d="M416 408 Q447 404 478 407 Q480 424 477 442 Q447 445 417 441 Q414 424 416 408Z"/>
+  <text x="447" y="430">More</text>
+</svg>
