@@ -1,251 +1,102 @@
 ## Paginated Fetch
 
-Searching for popular stories via Hacker News API is only one step towards a fully functional search engine, and there are many ways to fine-tune the search. Take a closer look at the data structure and observe how [the Hacker News API](https://hn.algolia.com/api) returns more than a list of `hits`. Specifically, it returns a paginated list. The page property, which is `0` in the first response, can be used to fetch more paginated lists as results. You only need to pass the next page with the same search term to the API.
-
-![](images/paginated-list.png)
-
-The following shows how to implement a paginated fetch with the Hacker News data structure. If you are used to **pagination** from other applications, you may have a row of buttons from 1-10 in your mind -- where the currently selected page is highlighted 1-[3]-10 and where clicking one of the buttons leads to fetching and displaying this subset of data.
-
-![](images/pagination.png)
-
-In contrast, we will implement the feature as **infinite pagination**. Instead of rendering a single paginated list on a button click, we will render *all paginated lists as one list* with *one* button to fetch the next page. Every additional *paginated list* is concatenated at the end of the *one list*.
-
-![](images/infinite-pagination.png)
-
-**Task:** Rather than fetching only the first page of a list, extend the functionality for fetching succeeding pages. Implement this as infinite pagination on button click.
-
-**Optional Hints:**
-
-* Extend the `API_ENDPOINT` with the parameters needed for the paginated fetch.
-* Store the `page` from the `result` as state after fetching the data.
-* Fetch the first page (`0`) of data with every search.
-* Fetch the succeeding page (`page + 1`) for every additional request triggered with a new HTML button.
-
-Let's do this! First, extend the API constant so it can deal with paginated data later. We will turn this one constant:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-const API_ENDPOINT = 'https://hn.algolia.com/api/v1/search?query=';
-
-const getUrl = (searchTerm) => `${API_ENDPOINT}${searchTerm}`;
-~~~~~~~
-
-Into a composable API constant with its parameters:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
-const API_BASE = 'https://hn.algolia.com/api/v1';
-const API_SEARCH = '/search';
-const PARAM_SEARCH = 'query=';
-# leanpub-end-insert
-
-// careful: notice the ? in between
-# leanpub-start-insert
-const getUrl = (searchTerm) =>
-  `${API_BASE}${API_SEARCH}?${PARAM_SEARCH}${searchTerm}`;
-# leanpub-end-insert
-~~~~~~~
-
-Fortunately, we don't need to adjust the API endpoints at other places of the application, because we extracted a common `getUrl` function for it. However, there is one spot where we must address this logic for the future:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-const extractSearchTerm = (url) => url.replace(API_ENDPOINT, '');
-~~~~~~~
-
-In the next steps, it won't be sufficient to replace the base of our API endpoint, which is no longer in our code. With more parameters for the API endpoint, the URL becomes more complex. It will change from X to Y:
+Searching for stories via the Hacker News API is only one step toward a fully functional search engine, and there are many ways to fine-tune the search. For example, there are thousands of stories about React, but so far we have only seen 20 of them. Take a closer look at the data that [the Hacker News API](https://hn.algolia.com/api) returns. In addition to the `hits`, there is information about pages:
 
 {title="Code Playground",lang="javascript"}
 ~~~~~~~
-// X
-https://hn.algolia.com/api/v1/search?query=react
-
-// Y
-https://hn.algolia.com/api/v1/search?query=react&page=0
-~~~~~~~
-
-It's better to extract the search term by extracting everything between `?` and `&`. Also consider that the `query` parameter is directly after the `?` and all other parameters like `page` follow it:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
-const extractSearchTerm = (url) =>
-  url.substring(url.lastIndexOf('?') + 1, url.lastIndexOf('&'));
-# leanpub-end-insert
-~~~~~~~
-
-The key (`query=`) also needs to be replaced, leaving only the value (`searchTerm`):
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-const extractSearchTerm = (url) =>
-  url
-    .substring(url.lastIndexOf('?') + 1, url.lastIndexOf('&'))
-# leanpub-start-insert
-    .replace(PARAM_SEARCH, '');
-# leanpub-end-insert
-~~~~~~~
-
-Essentially, we'll trim the string until we leave only the search term:
-
-{title="Code Playground.jsx",lang="javascript"}
-~~~~~~~
-// url
-https://hn.algolia.com/api/v1/search?query=react&page=0
-
-// url after substring
-query=react
-
-// url after replace
-react
-~~~~~~~
-
-Next, the returned result from the Hacker News API delivers us the `page` data:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-const App = () => {
+{
+  hits: [ ... ],
+  page: 0,
+  nbPages: 50,
+  hitsPerPage: 20,
   ...
-
-  const handleFetchStories = React.useCallback(async () => {
-    dispatchStories({ type: 'STORIES_FETCH_INIT' });
-
-    try {
-      const lastUrl = urls[urls.length - 1];
-      const result = await axios.get(lastUrl);
-
-      dispatchStories({
-        type: 'STORIES_FETCH_SUCCESS',
-# leanpub-start-insert
-        payload: {
-          list: result.data.hits,
-          page: result.data.page,
-        },
-# leanpub-end-insert
-      });
-    } catch {
-      dispatchStories({ type: 'STORIES_FETCH_FAILURE' });
-    }
-  }, [urls]);
-
-  ...
-};
+}
 ~~~~~~~
 
-We need to store this data to make paginated fetches later:
+So the API doesn't return all the stories at once, but a **paginated list**. The `page` is `0` in the first response, because the API starts to count at 0, like the index of a JavaScript array. The number of pages (`nbPages`) tells us that there are 50 of them, from page 0 to page 49. If you want to have the next page, you only need to pass its number with the same search term to the API:
+
+![](images/paginated-list.png)
+
+There are two popular ways to display such a paginated list. If you are used to **pagination** from other applications, you may have a row of buttons from 1 to 10 in your mind. The button of the current page is highlighted, and a click on another button displays this page *instead* of the current one. By the way, users start to count at 1, so the button for page 0 would have a 1 on it.
+
+In contrast, we will implement the feature as **infinite pagination**. There is only *one* button to fetch the next page, and the stories of this page are added to the end of the list. So all pages are displayed as *one* growing list:
+
+![](images/pagination-types.png)
+
+**Task:** Rather than fetching only the first page of a list, let users fetch the next pages too. Implement this as infinite pagination with a "More" button below the list.
+
+**Optional Hints:**
+
+* The API takes the page as another parameter at the end of the URL (e.g. `&page=1`).
+* Store the `page` next to the `term` for each search. Every new search starts with the first page (`0`).
+* The "More" button triggers a search with the same term and the next page (`page + 1`).
+* The reducer has to know whether it should replace the stories or add the new ones to them.
+
+Let's do this! First, every search gets a `page` next to its `term`, and the `getUrl` function adds this page to the URL. The initial search, a submitted search, and one of the last searches always start with page 0. Change all these places before you save the file. If one of them is missing, the URL ends with `&page=undefined`, and the API returns an error:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const storiesReducer = (state, action) => {
-  switch (action.type) {
-    case 'STORIES_FETCH_INIT':
-      ...
-    case 'STORIES_FETCH_SUCCESS':
-      return {
-        ...state,
-        isLoading: false,
-        isError: false,
+function getUrl(search) {
 # leanpub-start-insert
-        data: action.payload.list,
-        page: action.payload.page,
+  return `${API_ENDPOINT}${encodeURIComponent(search.term)}&page=${search.page}`;
 # leanpub-end-insert
-      };
-    case 'STORIES_FETCH_FAILURE':
-      ...
-    case 'REMOVE_STORY':
-      ...
-    default:
-      throw new Error();
-  }
-};
+}
 
-const App = () => {
-  ...
-
-  const [stories, dispatchStories] = React.useReducer(
-    storiesReducer,
-# leanpub-start-insert
-    { data: [], page: 0, isLoading: false, isError: false }
-# leanpub-end-insert
-  );
-
-  ...
-};
-~~~~~~~
-
-Extend the API endpoint with the new `page` parameter. This change was supported by our premature optimizations earlier, when we extracted the search term from the URL:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-const API_BASE = 'https://hn.algolia.com/api/v1';
-const API_SEARCH = '/search';
-const PARAM_SEARCH = 'query=';
-# leanpub-start-insert
-const PARAM_PAGE = 'page=';
-# leanpub-end-insert
-
-// careful: notice the ? and & in between
-# leanpub-start-insert
-const getUrl = (searchTerm, page) =>
-  `${API_BASE}${API_SEARCH}?${PARAM_SEARCH}${searchTerm}&${PARAM_PAGE}${page}`;
-# leanpub-end-insert
-~~~~~~~
-
-Next, we must adjust all `getUrl` invocations by passing the `page` argument. Since the initial search and the last search always fetch the first page (`0`), we pass this page as an argument to the function for retrieving the appropriate URL:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-const App = () => {
+function App() {
   ...
 
 # leanpub-start-insert
-  const [urls, setUrls] = React.useState([getUrl(searchTerm, 0)]);
+  const [searches, setSearches] = useState([
+    { term: searchTerm, page: 0 },
+  ]);
 # leanpub-end-insert
 
   ...
 
 # leanpub-start-insert
-  const handleSearch = (searchTerm, page) => {
-    const url = getUrl(searchTerm, page);
+  const handleSearch = (term, page) => {
 # leanpub-end-insert
-    setUrls(urls.concat(url));
+    setSearches(
+# leanpub-start-insert
+      searches
+        .filter((entry) => entry.term !== term)
+        .concat({ term, page })
+# leanpub-end-insert
+    );
   };
 
-  const searchAction = () => {
+  const searchAction = (formData) => {
 # leanpub-start-insert
-    handleSearch(searchTerm, 0);
+    handleSearch(formData.get('search'), 0);
 # leanpub-end-insert
   };
 
-  const handleLastSearch = (searchTerm) => {
-    setSearchTerm(searchTerm);
+  const handleLastSearch = (term) => {
+    setSearchTerm(term);
 
 # leanpub-start-insert
-    handleSearch(searchTerm, 0);
+    handleSearch(term, 0);
 # leanpub-end-insert
   };
 
   ...
-};
+}
 ~~~~~~~
 
-To fetch the next page when a button is clicked, we'll need to increment the `page` argument in this new handler:
+You won't see a difference on the page, because the first page is what the API has returned all along. However, you can see it in the *Network* tab of the browser's developer tools. Open it and reload the page: The URL of the request ends with `&page=0` now.
+
+Next, we need a button below the list and a handler for it, which searches for the same term again, but with the next page:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
+function App() {
   ...
 
 # leanpub-start-insert
   const handleMore = () => {
-    const lastUrl = urls[urls.length - 1];
-    const searchTerm = extractSearchTerm(lastUrl);
-    handleSearch(searchTerm, stories.page + 1);
+    handleSearch(search.term, search.page + 1);
   };
 # leanpub-end-insert
-
-  ...
 
   return (
     <div>
@@ -264,21 +115,22 @@ const App = () => {
 # leanpub-end-insert
     </div>
   );
-};
+}
 ~~~~~~~
 
-We've implemented data fetching with the dynamic `page` argument. The initial and last searches always use the first page, and every fetch with the new "More"-button uses an incremented page. There is one crucial bug when trying the feature, though: the new fetches don't extend the previous list, but completely replace it.
+Mind the difference between `search.term` and `searchTerm` here. The former is the term of the current search, so it belongs to the stories in the list. The latter is the text in the input field, and a user may have typed something else already without submitting it. Also note that the button doesn't add anything to the last searches, because the `handleSearch` function replaces the old entry for this term.
+
+When you click the button in the browser, you will see other stories. However, there is a bug: The next page doesn't extend the list, but completely replaces it:
 
 ![](images/concat.png)
 
-We solve this in the reducer by avoiding the replacement of current `data` with new `data`, concatenating the paginated lists:
+The reason is our reducer, which always replaces the `data` with the stories from the action's payload. That's right for a new search, but wrong for the next page. So the reducer needs to know which page has arrived. For this, the payload becomes an object with the `list` and the `page`. If it's page 0, the reducer replaces the stories. For every other page, it adds them to the end of the current stories. Change the payload and the reducer together, because the old reducer would put the whole object into the `data`, and you would see a blank page with `sortedList.map is not a function` in the console:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const storiesReducer = (state, action) => {
+function storiesReducer(state, action) {
   switch (action.type) {
-    case 'STORIES_FETCH_INIT':
-      ...
+    ...
     case 'STORIES_FETCH_SUCCESS':
       return {
         ...state,
@@ -290,32 +142,50 @@ const storiesReducer = (state, action) => {
             ? action.payload.list
             : state.data.concat(action.payload.list),
 # leanpub-end-insert
-        page: action.payload.page,
       };
-    case 'STORIES_FETCH_FAILURE':
-      ...
-    case 'REMOVE_STORY':
-      ...
-    default:
-      throw new Error();
+    ...
   }
-};
+}
+
+...
+
+function App() {
+  ...
+
+      dispatchStories({
+        type: 'STORIES_FETCH_SUCCESS',
+# leanpub-start-insert
+        payload: {
+          list: result.data.hits,
+          page: result.data.page,
+        },
+# leanpub-end-insert
+      });
+
+  ...
+}
 ~~~~~~~
 
-The displayed list grows after fetching more data with the new button. However, there is still a flicker straining the UX. When fetching paginated data, the list disappears for a moment because the loading indicator appears and reappears after the request resolves.
+Now the list grows with every click on the button. If you have sorted the list before, don't look for the new stories at the end, because they are sorted into the list too.
+
+A word of warning before you change the next line of code: When you save the *src/App.jsx* file after you have clicked "More", the last page is suddenly in the list twice, and the console says `Encountered two children with the same key`. This is not a mistake in your code. The development server replaces the file while the application is running, and React runs all effects again. So the last page is fetched again and added to the list again. Reload the page whenever this happens. Your users will never see it, because nobody changes the code of an application in production.
+
+However, there is a flicker which your users will see. When fetching the next page, the whole list disappears for a moment, because we display "Loading ..." instead of it. Once the request is done, the list comes back, and the user has to scroll down to find the new stories:
 
 ![](images/flicker.png)
 
-The desired behavior is to render the list -- which is an empty list in the beginning -- and replace the "More"-button with the loading indicator only for the next requests. This is a common UI refactoring for conditional rendering when the task evolves from a single list to paginated lists:
+What we want is to always render the list, which is just empty in the beginning, and to replace the "More" button with "Loading ..." while the next page is on its way. This is a common refactoring when a single list becomes a paginated list. The List component moves out of the condition, and the button takes its place:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
+function App() {
   ...
 
   return (
     <div>
       ...
+
+      {stories.isError && <p>Something went wrong ...</p>}
 
 # leanpub-start-insert
       <List list={stories.data} onRemoveItem={handleRemoveStory} />
@@ -332,15 +202,454 @@ const App = () => {
       )}
     </div>
   );
-};
+}
 ~~~~~~~
 
-It's possible to fetch ongoing data for popular stories now. When working with third-party APIs, it's always a good idea to explore its API surface. Every remote API returns different data structures, so its features may vary.
+This has two consequences for a new search as well. First, the old stories stay in the list until the new ones arrive, and "Loading ..." is below them, so you may have to scroll down to see it. And second, the list keeps its sort now, because the List component and its state don't disappear anymore while we are loading.
+
+There is one thing left to do. Search for something that doesn't exist (e.g. "qwertzuiopasdf"). There are no stories, but there is a "More" button. It's also still there after the last page. Fortunately, the API tells us the number of pages. Because it starts to count at 0, the last page is `nbPages - 1`. In other words, there are more pages if `page + 1` is less than `nbPages`.
+
+We store this information as `hasMore` in the state of our reducer. While a request is on its way, we don't know the answer yet, so `STORIES_FETCH_INIT` sets it to `false`:
+
+{title="src/App.jsx",lang="javascript"}
+~~~~~~~
+function storiesReducer(state, action) {
+  switch (action.type) {
+    case 'STORIES_FETCH_INIT':
+      return {
+        ...state,
+        isLoading: true,
+        isError: false,
+# leanpub-start-insert
+        hasMore: false,
+# leanpub-end-insert
+      };
+    case 'STORIES_FETCH_SUCCESS':
+      return {
+        ...state,
+        isLoading: false,
+        isError: false,
+        data:
+          action.payload.page === 0
+            ? action.payload.list
+            : state.data.concat(action.payload.list),
+# leanpub-start-insert
+        hasMore: action.payload.hasMore,
+# leanpub-end-insert
+      };
+    ...
+  }
+}
+~~~~~~~
+
+In the App component, add `hasMore` to the initial state and to the payload. Then the button gets its own condition. Because `hasMore` is always `false` while we are loading, "Loading ..." and the button still never show up at the same time:
+
+{title="src/App.jsx",lang="javascript"}
+~~~~~~~
+function App() {
+  ...
+
+  const [stories, dispatchStories] = useReducer(storiesReducer, {
+    data: [],
+# leanpub-start-insert
+    hasMore: false,
+# leanpub-end-insert
+    isLoading: false,
+    isError: false,
+  });
+
+  ...
+
+        payload: {
+          list: result.data.hits,
+          page: result.data.page,
+# leanpub-start-insert
+          hasMore: result.data.page + 1 < result.data.nbPages,
+# leanpub-end-insert
+        },
+
+  ...
+
+  return (
+    <div>
+      ...
+
+      <List list={stories.data} onRemoveItem={handleRemoveStory} />
+
+# leanpub-start-insert
+      {stories.isLoading && <p>Loading ...</p>}
+
+      {stories.hasMore && (
+# leanpub-end-insert
+        <button type="button" onClick={handleMore}>
+          More
+        </button>
+      )}
+    </div>
+  );
+}
+~~~~~~~
+
+Now users can fetch one page after another until there is nothing left. When working with third-party APIs, it's always a good idea to explore what they have to offer. Every API returns different data structures and comes with different features.
+
+Our implementation isn't perfect though. Do you remember the race condition, where a slow answer arrives after a newer one? With pages, it gets a bit worse. If a user clicks "More" and searches for something else before the next page has arrived, this page is added to the stories of the new search. And if a user submits the same search term again in this moment, a page can end up in the list twice after the next click on "More". It needs a slow connection and a quick user, but it can happen in production too. We will leave it like this, because taking care of all these cases is what libraries for data fetching are made for. You will see one of them in the TanStack Query section.
+
+### Checkpoint
+
+We have changed the application in many places since the last checkpoint, so here is the complete *src/App.jsx* file again. If your application doesn't work as expected, compare your file with it before you continue with the next section:
+
+{title="src/App.jsx",lang="javascript"}
+~~~~~~~
+import {
+  useCallback,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
+import axios from 'axios';
+
+function storiesReducer(state, action) {
+  switch (action.type) {
+    case 'STORIES_FETCH_INIT':
+      return {
+        ...state,
+        isLoading: true,
+        isError: false,
+        hasMore: false,
+      };
+    case 'STORIES_FETCH_SUCCESS':
+      return {
+        ...state,
+        isLoading: false,
+        isError: false,
+        data:
+          action.payload.page === 0
+            ? action.payload.list
+            : state.data.concat(action.payload.list),
+        hasMore: action.payload.hasMore,
+      };
+    case 'STORIES_FETCH_FAILURE':
+      return {
+        ...state,
+        isLoading: false,
+        isError: true,
+      };
+    case 'REMOVE_STORY':
+      return {
+        ...state,
+        data: state.data.filter(
+          (story) => action.payload.objectID !== story.objectID
+        ),
+      };
+    default:
+      throw new Error('Unknown action: ' + action.type);
+  }
+}
+
+function useStorageState(key, initialState) {
+  const [value, setValue] = useState(
+    localStorage.getItem(key) ?? initialState
+  );
+
+  useEffect(() => {
+    localStorage.setItem(key, value);
+  }, [value, key]);
+
+  return [value, setValue];
+}
+
+const API_ENDPOINT =
+  'https://hn.algolia.com/api/v1/search?tags=story&query=';
+
+function getUrl(search) {
+  return `${API_ENDPOINT}${encodeURIComponent(search.term)}&page=${search.page}`;
+}
+
+function App() {
+  const [searchTerm, setSearchTerm] = useStorageState(
+    'search',
+    'React'
+  );
+
+  const [searches, setSearches] = useState([
+    { term: searchTerm, page: 0 },
+  ]);
+  const search = searches[searches.length - 1];
+  const lastSearches = searches
+    .filter((entry) => entry.term)
+    .slice(-6, -1);
+
+  const [stories, dispatchStories] = useReducer(storiesReducer, {
+    data: [],
+    hasMore: false,
+    isLoading: false,
+    isError: false,
+  });
+
+  const handleFetchStories = useCallback(async () => {
+    if (!search.term) return;
+
+    dispatchStories({ type: 'STORIES_FETCH_INIT' });
+
+    try {
+      const result = await axios.get(getUrl(search));
+
+      dispatchStories({
+        type: 'STORIES_FETCH_SUCCESS',
+        payload: {
+          list: result.data.hits,
+          page: result.data.page,
+          hasMore: result.data.page + 1 < result.data.nbPages,
+        },
+      });
+    } catch (error) {
+      console.error(error);
+      dispatchStories({ type: 'STORIES_FETCH_FAILURE' });
+    }
+  }, [search]);
+
+  useEffect(() => {
+    handleFetchStories();
+  }, [handleFetchStories]);
+
+  const handleRemoveStory = (item) => {
+    dispatchStories({
+      type: 'REMOVE_STORY',
+      payload: item,
+    });
+  };
+
+  const handleSearchInput = (event) => {
+    setSearchTerm(event.target.value);
+  };
+
+  const handleSearch = (term, page) => {
+    setSearches(
+      searches
+        .filter((entry) => entry.term !== term)
+        .concat({ term, page })
+    );
+  };
+
+  const searchAction = (formData) => {
+    handleSearch(formData.get('search'), 0);
+  };
+
+  const handleLastSearch = (term) => {
+    setSearchTerm(term);
+
+    handleSearch(term, 0);
+  };
+
+  const handleMore = () => {
+    handleSearch(search.term, search.page + 1);
+  };
+
+  return (
+    <div>
+      <h1>My Hacker Stories</h1>
+
+      <SearchForm
+        searchTerm={searchTerm}
+        onSearchInput={handleSearchInput}
+        searchAction={searchAction}
+      />
+
+      <LastSearches
+        lastSearches={lastSearches}
+        onLastSearch={handleLastSearch}
+      />
+
+      <hr />
+
+      {stories.isError && <p>Something went wrong ...</p>}
+
+      <List list={stories.data} onRemoveItem={handleRemoveStory} />
+
+      {stories.isLoading && <p>Loading ...</p>}
+
+      {stories.hasMore && (
+        <button type="button" onClick={handleMore}>
+          More
+        </button>
+      )}
+    </div>
+  );
+}
+
+function SearchForm({ searchTerm, onSearchInput, searchAction }) {
+  return (
+    <form action={searchAction}>
+      <InputWithLabel
+        id="search"
+        value={searchTerm}
+        isFocused
+        onInputChange={onSearchInput}
+      >
+        <strong>Search:</strong>
+      </InputWithLabel>
+
+      <button type="submit" disabled={!searchTerm}>
+        Submit
+      </button>
+    </form>
+  );
+}
+
+function InputWithLabel({
+  id,
+  value,
+  type = 'text',
+  onInputChange,
+  isFocused,
+  children,
+}) {
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    if (isFocused && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [isFocused]);
+
+  return (
+    <>
+      <label htmlFor={id}>{children}</label>
+      &nbsp;
+      <input
+        ref={inputRef}
+        id={id}
+        name={id}
+        type={type}
+        value={value}
+        onChange={onInputChange}
+      />
+    </>
+  );
+}
+
+function LastSearches({ lastSearches, onLastSearch }) {
+  return (
+    <>
+      {lastSearches.map((search) => (
+        <button
+          key={search.term}
+          type="button"
+          onClick={() => onLastSearch(search.term)}
+        >
+          {search.term}
+        </button>
+      ))}
+    </>
+  );
+}
+
+const SORTS = {
+  NONE: (list) => list,
+  TITLE: (list) =>
+    list.toSorted((a, b) => a.title.localeCompare(b.title)),
+  AUTHOR: (list) =>
+    list.toSorted((a, b) => a.author.localeCompare(b.author)),
+  COMMENT: (list) =>
+    list.toSorted((a, b) => b.num_comments - a.num_comments),
+  POINT: (list) => list.toSorted((a, b) => b.points - a.points),
+};
+
+function List({ list, onRemoveItem }) {
+  const [sort, setSort] = useState({
+    sortKey: 'NONE',
+    isReverse: false,
+  });
+
+  const handleSort = (sortKey) => {
+    const isReverse = sort.sortKey === sortKey && !sort.isReverse;
+
+    setSort({ sortKey, isReverse });
+  };
+
+  const sortFunction = SORTS[sort.sortKey];
+  const sortedList = sort.isReverse
+    ? sortFunction(list).toReversed()
+    : sortFunction(list);
+
+  return (
+    <ul>
+      <li>
+        <span>
+          <button type="button" onClick={() => handleSort('TITLE')}>
+            Title
+          </button>
+        </span>
+        <span>
+          <button type="button" onClick={() => handleSort('AUTHOR')}>
+            Author
+          </button>
+        </span>
+        <span>
+          <button type="button" onClick={() => handleSort('COMMENT')}>
+            Comments
+          </button>
+        </span>
+        <span>
+          <button type="button" onClick={() => handleSort('POINT')}>
+            Points
+          </button>
+        </span>
+        <span>Actions</span>
+      </li>
+
+      {sortedList.map((item) => (
+        <Item
+          key={item.objectID}
+          item={item}
+          onRemoveItem={onRemoveItem}
+        />
+      ))}
+    </ul>
+  );
+}
+
+function Item({ item, onRemoveItem }) {
+  return (
+    <li>
+      <span>
+        <a href={item.url}>{item.title}</a>
+      </span>
+      <span>{item.author}</span>
+      <span>{item.num_comments}</span>
+      <span>{item.points}</span>
+      <span>
+        <button type="button" onClick={() => onRemoveItem(item)}>
+          Dismiss
+        </button>
+      </span>
+    </li>
+  );
+}
+
+export default App;
+~~~~~~~
+
+The file has become quite long, hasn't it? In the next section, we will do something about it.
 
 ### Exercises:
 
-* Compare your source code against the author's [source code](https://tinyurl.com/yb86rh32).
-  * Recap all the [source code changes](https://tinyurl.com/ypjw5ny4) from this section.
-* Revisit the [Hacker News API documentation](https://hn.algolia.com/api): Is there a way to fetch more items in a list for a page by just adding further parameters to the API endpoint?
-* Revisit the beginning of this section which speaks about pagination and infinite pagination. How would you implement a normal pagination component with buttons from 1-[3]-10, where each button fetches and displays only one page of the list?
-* Instead of having one "More"-button, how would you implement infinite pagination with an infinite scroll technique? Rather than clicking a button for fetching the next page explicitly, the infinite scroll could fetch the next page once the viewport of the browser hits the bottom of the displayed list.
+* Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_paginated-fetch).
+  * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_remember-last-searches...2026_paginated-fetch) from this section.
+  * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_paginated-fetch-ts).
+* Revisit the [Hacker News API documentation](https://hn.algolia.com/api): Is there a way to fetch more stories per page by adding another parameter to the URL?
+* Show the user a message if there are no stories for a search term. Make sure that it doesn't show up while the stories are loading.
+* How would you implement a normal pagination with a row of buttons, where each button fetches and displays only one page of the list?
+* Optional: Instead of having a "More" button, how would you implement an infinite scroll, which fetches the next page once a user reaches the end of the list? The browser comes with the [Intersection Observer API](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API) for it.
+
+### Interview Questions:
+
+* Question: What is the difference between pagination and infinite pagination?
+  * Answer: With pagination, the user sees one page at a time and moves between the pages. With infinite pagination, every new page is added to the end of the list.
+* Question: Why does the reducer need to know the page?
+  * Answer: The first page belongs to a new search, so it replaces the stories. Every other page is added to them.
+* Question: How do we know that there are no more pages?
+  * Answer: The API returns the number of pages. Since it starts to count at 0, there are more pages as long as `page + 1` is less than this number.
+* Question: Why does "More" use the term from the current search and not the text in the input field?
+  * Answer: A user may have typed something else without submitting it. Then the next page would belong to other stories than the ones in the list.

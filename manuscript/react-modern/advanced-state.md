@@ -1,57 +1,90 @@
 ## React Advanced State
 
-All state management in this application makes heavy use of React's useState Hook. On the other hand, React's **useReducer Hook** enables one to use more sophisticated state management for complex state structures and transitions. Since the knowledge about reducers in JavaScript splits the community in half, we won't cover the basics here. However, if you haven't heard about reducers before, check out this [guide about reducers in JavaScript](https://www.robinwieruch.de/javascript-reducer/).
+In the last section, we ended up with an error message and a loading indicator on the page at the same time. How could this happen? By now, there are three states for loading the stories: `stories`, `isLoading`, and `isError`. They belong together, but we update each of them on its own, and in one place we forgot one of them. With every new state and every new handler, it gets easier to forget something.
 
-In this section, we will move the stateful `stories` from React's `useState` hook to React's `useReducer` hook. Using `useReducer` over `useState` makes sense as soon as multiple stateful values are dependent on each other or related to one domain. For example, `stories`, `isLoading`, and `error` are all related to the data fetching. In a more abstract version, all three could be properties in a complex object (e.g. `data`, `isLoading`, `error`) managed by a reducer instead. We will cover this in a later section. In this section, we will start to manage the `stories` and its state transitions in a reducer.
+React has a second hook for state, which helps in such cases: **React's useReducer Hook**. With it, we don't spread the updates over the whole component, but keep all of them in one function, the so-called reducer. We will get there in two steps. In this section, you will learn what a reducer is, and we will use one for the `stories`. In the next section, we will add the other two states to it, and the bug will be gone.
 
-First, introduce a reducer function outside of your components. A reducer function always receives a `state` and an `action`. Based on these two arguments, a reducer always returns a new state:
+This is one of the more difficult topics in this book, because there are a few new words at once. So don't worry if you need to read it twice.
 
-{title="src/App.jsx",lang="javascript"}
+### What Is a Reducer?
+
+A reducer has nothing to do with React itself. It's a plain JavaScript function which takes two things, the current state and an action, and which returns a new state. Let's take a look at the smallest example that I can think of, where the state is just a number:
+
+{title="Code Playground",lang="javascript"}
 ~~~~~~~
-const getAsyncStories = () =>
-  new Promise((resolve) => ... );
-
-# leanpub-start-insert
-const storiesReducer = (state, action) => {
-  if (action.type === 'SET_STORIES') {
-    return action.payload;
-  } else {
-    throw new Error();
+function counterReducer(state, action) {
+  if (action.type === 'INCREASE') {
+    return state + action.payload;
   }
-};
-# leanpub-end-insert
+
+  if (action.type === 'DECREASE') {
+    return state - action.payload;
+  }
+
+  throw new Error('Unknown action: ' + action.type);
+}
+
+console.log(counterReducer(10, { type: 'INCREASE', payload: 5 }));
+// 15
+
+console.log(counterReducer(15, { type: 'DECREASE', payload: 1 }));
+// 14
 ~~~~~~~
 
-A reducer `action` is always associated with a `type` and as a best practice with a `payload`. If the `type` matches a condition in the reducer, return a new state based on incoming state and action. If it isn't covered by the reducer, throw an error to remind yourself that the implementation isn't covered. The `storiesReducer` function covers one `type` and then returns the `payload` of the incoming action without using the current state to compute the new state. The new state is therefore simply the `payload`.
+Read the first call like a sentence: The state is 10, please increase it by 5. And the reducer answers: Then the new state is 15. You can try it in the *Console* tab of your browser's developer tools and make up a few calls yourself. These are the words that you need to know:
 
-In the App component, exchange `useState` for `useReducer` for managing the `stories`. The new hook receives a reducer function and an initial state as arguments and returns an array with two items. The first item is the *current state* and the second item is the *state updater function* (also called *dispatch function*):
+* The **state** is the current value, before anything happens. Here it's a number, but it could be an array or an object too.
+* The **action** is an object which says what should happen. You can think of it as a message to the reducer.
+* The **type** of the action is its name. It's a string that you come up with yourself, usually written in capital letters.
+* The **payload** of the action is the information that the reducer needs to do its job, here the number to add or to subtract. Some actions don't need one. For example, a `'RESET'` action could always return 0.
+* The **reducer** is the function which knows what to do for each type of action.
+
+If somebody sends an action with an unknown type, for example because of a typo, our reducer throws an error. This stops the code, and you will see the message in the console. Otherwise nothing would happen, and we would have a hard time finding the typo.
+
+There is one rule for every reducer: It only computes the new state from the state and the action, and does nothing else. So it doesn't request any data, it doesn't write to the local storage, and it doesn't change the old state. If the state is an array, it returns a new array, as we already did when we removed a story from the list.
+
+### React's useReducer Hook
+
+Now let's write a reducer for our stories. In the beginning, it knows only one action, which replaces all stories with the ones from the payload. Define it below the `getAsyncStories` function, outside of the components:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
+function getAsyncStories() { ... }
+
+# leanpub-start-insert
+function storiesReducer(state, action) {
+  switch (action.type) {
+    case 'SET_STORIES':
+      return action.payload;
+    default:
+      throw new Error('Unknown action: ' + action.type);
+  }
+}
+# leanpub-end-insert
+~~~~~~~
+
+Most reducers use a `switch` statement instead of several if-statements, because it's easier to read once there are more actions. It compares `action.type` with the value after each `case` and runs the code below the one that matches. If there is no match, it runs the code below `default`. If you have used `switch` before, you may miss the `break` at the end of each case. We don't need it, because the `return` already leaves the function.
+
+Nothing has changed in the browser yet, because our reducer isn't used yet. In the App component, replace the `useState` hook for the stories with the `useReducer` hook. This means that the `setStories` function is gone, so we have to replace it in both places where we have used it. Change all of it before you save the file:
+
+{title="src/App.jsx",lang="javascript"}
+~~~~~~~
+# leanpub-start-insert
+import { useEffect, useReducer, useRef, useState } from 'react';
+# leanpub-end-insert
+
+...
+
+function App() {
   ...
 
 # leanpub-start-insert
-  const [stories, dispatchStories] = React.useReducer(
-    storiesReducer,
-    []
-  );
+  const [stories, dispatchStories] = useReducer(storiesReducer, []);
 # leanpub-end-insert
+  const [isLoading, setIsLoading] = useState(true);
+  const [isError, setIsError] = useState(false);
 
-  ...
-};
-~~~~~~~
-
-The new dispatch function can be used instead of the `setStories` function, which was previously returned from `useState`. Instead of setting the state explicitly with the state updater function from `useState`, the `useReducer` state updater function sets the state implicitly by dispatching an action for the reducer. The action comes with a `type` and an optional `payload`:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-const App = () => {
-  ...
-
-  React.useEffect(() => {
-    setIsLoading(true);
-
+  useEffect(() => {
     getAsyncStories()
       .then((result) => {
 # leanpub-start-insert
@@ -62,7 +95,10 @@ const App = () => {
 # leanpub-end-insert
         setIsLoading(false);
       })
-      .catch(() => setIsError(true));
+      .catch((error) => {
+        console.error(error);
+        setIsError(true);
+      });
   }, []);
 
   const handleRemoveStory = (item) => {
@@ -79,16 +115,40 @@ const App = () => {
   };
 
   ...
-};
+}
 ~~~~~~~
 
-The application appears the same in the browser, though a reducer and React's `useReducer` hook are managing the state for the stories now. Let's bring the concept of a reducer to a minimal version by handling more than one state transition. If there is only one state transition, a reducer wouldn't make sense.
+The `useReducer` hook looks similar to the `useState` hook. It takes the reducer and the initial state (here: an empty array) as arguments, and returns an array with two entries. The first entry is the current state, which we already know. The second entry is new: Instead of a state updater function, we get a **dispatch function**. To *dispatch* an action means to send it to the reducer.
 
-So far, the `handleRemoveStory` handler computes the new stories. It's valid to move this logic into the reducer function and manage the reducer with an action, which is another case for moving from imperative to declarative programming. Instead of doing it ourselves by saying *how it should be done*, we are telling the reducer *what to do*. Everything else is hidden in the reducer:
+Did you notice that we never call the `storiesReducer` ourselves? That's the job of React. We only call `dispatchStories` with an action. Then React calls our reducer with the current stories and this action, takes whatever the reducer returns as the new state, and renders the component again. The dispatch function itself returns nothing. As with `useState`, you get the new stories with the next rendering.
+
+If you see "Something went wrong ..." on the page now, check the console. If it says `setStories is not defined`, there is still an old `setStories` in your effect.
+
+The application works the same way, but we haven't gained anything yet. A reducer which only sets the stories does the same as the state updater function from `useState`, just with more code. It gets interesting with the second action. At the moment, the `handleRemoveStory` handler computes the new stories itself. This is something the reducer can do for us, because it knows the current stories already. So let's add another case to it:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
+function storiesReducer(state, action) {
+  switch (action.type) {
+    case 'SET_STORIES':
+      return action.payload;
+# leanpub-start-insert
+    case 'REMOVE_STORY':
+      return state.filter(
+        (story) => action.payload.objectID !== story.objectID
+      );
+# leanpub-end-insert
+    default:
+      throw new Error('Unknown action: ' + action.type);
+  }
+}
+~~~~~~~
+
+It's the same `filter()` as in the handler. Only the names are different: The current stories are called `state` in the reducer, and the item that should be removed is the `payload` of the action. In the handler, we can delete the `newStories` with the `filter()` now and dispatch the new action with the item instead:
+
+{title="src/App.jsx",lang="javascript"}
+~~~~~~~
+function App() {
   ...
 
   const handleRemoveStory = (item) => {
@@ -101,69 +161,43 @@ const App = () => {
   };
 
   ...
-};
+}
 ~~~~~~~
 
-Now the reducer function has to cover this new case in a new conditional state transition. If the condition for removing a story is met, the reducer has all the implementation details needed to remove the story. The action gives all the necessary information (here an item's identifier) to remove the story from the current state and return a new list of filtered stories as state:
+Clear the input field and dismiss the "Redux" story. The following drawing shows what happens after the click:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-const storiesReducer = (state, action) => {
-  if (action.type === 'SET_STORIES') {
-    return action.payload;
-# leanpub-start-insert
-  } else if (action.type === 'REMOVE_STORY') {
-    return state.filter(
-      (story) => action.payload.objectID !== story.objectID
-    );
-  } else {
-# leanpub-end-insert
-    throw new Error();
-  }
-};
-~~~~~~~
+![](images/reducer.png)
 
-All these if-else statements will eventually clutter when adding more state transitions into one reducer function. Refactoring it to a switch statement for all the state transitions makes it more readable and is seen as a best practice in the React community:
+The App component dispatches the action (1). React calls our reducer with the current stories and the action (2). The reducer returns a new array without the story that should be removed (3). And with this new state, the App component renders again (4).
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-const storiesReducer = (state, action) => {
-# leanpub-start-insert
-  switch (action.type) {
-    case 'SET_STORIES':
-      return action.payload;
-    case 'REMOVE_STORY':
-      return state.filter(
-        (story) => action.payload.objectID !== story.objectID
-      );
-    default:
-      throw new Error();
-  }
-# leanpub-end-insert
-};
-~~~~~~~
+Do you remember the difference between imperative and declarative programming? Before, the handler had to know *how* a story is removed. Now it only says *what* should happen, and everything else is hidden in the reducer.
 
-What we've covered is a minimal version of a reducer in JavaScript and its usage in React with the help of React's useReducer Hook. The reducer covers two state transitions, shows how to compute the current state and action into a new state, and uses some business logic (removal of a story) for a state transition. Now we can set a list of stories as state for the asynchronously arriving data and remove a story from the list of stories with just one state managing reducer and its associated `useReducer` hook. To fully grasp the concept of reducers in JavaScript and the usage of React's useReducer Hook, visit the linked resources in the exercises. We will continue expanding our implementation of a reducer in the next section.
+Let's see what happens if there is a typo in the type. Change `'REMOVE_STORY'` in the handler to `'REMOVE_STORIES'` and dismiss a story. The page will be blank, and the console tells you the reason: `Unknown action: REMOVE_STORIES`. That's what the error in the `default` case is good for. Undo the typo, and everything should work again.
+
+The page looks the same as at the beginning of this section, but there are a few more lines of code than before. So was it worth it? For a simple list like ours, `useState` would have been fine as well. However, there are two things that we have gained:
+
+* All the ways in which the stories can change are in one place, and each of them has a name. If there is ever something wrong with the stories, you know where to look for it.
+* The reducer is a plain function. You can understand it and try it out without React, like we did with the counter.
+
+As a rule of thumb: Use `useState` for simple values which change on their own, like our search term. Consider `useReducer` when there are several ways to change a state, or when several states have to change together. The latter is exactly what we need for our bug, and we will fix it in the next section.
 
 ### Exercises:
 
-* Compare your source code against the author's [source code](https://tinyurl.com/5xuuzdj2).
-  * Recap all the [source code changes](https://tinyurl.com/bdffdft8) from this section.
-  * Optional: If you are using TypeScript, check out the author's source code [here](https://bit.ly/3OwtVie).
-* Read more about [reducers and useReducer in React](https://www.robinwieruch.de/react-usereducer-hook/).
-* Extract the action types `'SET_STORIES'` and `'REMOVE_STORY'` as variables and reuse them in the reducer and the dispatch functions. This way, you will avoid introducing typos in your action types.
+* Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_advanced-state).
+  * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_conditional-rendering...2026_advanced-state) from this section.
+  * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_advanced-state-ts).
+* Copy the `counterReducer` into the console and add a `'RESET'` action which returns 0. Does it need a payload?
+* Add a button with the text "Remove all" to the App component. When a user clicks it, dispatch a new action which removes all stories. Undo your changes afterward.
+* Define the action types as variables at the top of the file (e.g. `const REMOVE_STORY = 'REMOVE_STORY';`) and use them in the reducer and for dispatching the actions. What happens now if there is a typo in one of them, and what does the console say? Undo your changes afterward.
+* Read more about [reducers in JavaScript](https://www.robinwieruch.de/javascript-reducer/) and afterward about [useReducer in React](https://www.robinwieruch.de/react-usereducer-hook/). For an unknown action, the reducers in these articles return the current state instead of throwing an error. You will see both versions in other projects. This book throws an error, because it makes a typo visible.
 
 ### Interview Questions:
 
-* Question: What is useReducer in React?
-  * Answer: useReducer is a React hook that manages complex state logic in function components by dispatching actions to update state.
-* Question: How does useReducer differ from useState in React?
-  * Answer: While useState is simpler for managing individual state variables, useReducer is more suitable for complex state logic where multiple values depend on each other.
-* Question: What is the basic structure of the useReducer hook?
-  * Answer: It returns the current state and a dispatch function for triggering state updates, taking a reducer function and an initial state as arguments.
-* Question: What is a reducer function in useReducer?
-  * Answer: The reducer function is responsible for specifying how the state should change in response to dispatched actions, based on the current state and the action.
-* Question: How is state updated using useReducer?
-  * Answer: State is updated by dispatching actions, and the reducer function determines the new state based on the current state and the action type.
-* Question: Can useReducer replace all use cases of useState in React?
-  * Answer: While useReducer is powerful, it's not necessary for all scenarios. useState is simpler and more suitable for managing individual state variables.
+* Question: What is a reducer?
+  * Answer: A function that takes the current state and an action, and returns a new state.
+* Question: What are the type and the payload of an action?
+  * Answer: The type is the name of the action, so it says what should happen. The payload is the information that the reducer needs for it.
+* Question: Who calls the reducer when you use `useReducer`?
+  * Answer: React does, after you have dispatched an action with the dispatch function. It passes the current state and the action to the reducer.
+* Question: When would you use `useReducer` instead of `useState`?
+  * Answer: When there are several ways to change a state, or when several states have to change together.

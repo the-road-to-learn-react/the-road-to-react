@@ -1,52 +1,56 @@
 # A Roadmap for React
 
-So far, you have learned everything you need to know about React's fundamentals. With this knowledge, you *could* take a break from this book and create a React application yourself. Questions will inevitably arise, but you can always find answers by revisiting the fundamentals covered in this book. After all, learning React.js (and anything else) is best done by getting your hands dirty. My favorite approach: learn the fundamentals, learn how to connect to an API, find an API that delivers data aligned with your personal interests, and build something with it! Strengthening your knowledge of the fundamentals is key to what comes next.
+So far, you have learned everything that you need to know about React's fundamentals. With this knowledge, you *could* take a break from this book and create a small React application yourself. There will for sure be questions popping up, but you can always go back to the fundamentals and find the answers there. My favorite approach: Learn the fundamentals, learn how to connect to an API, find an API that delivers data which you are personally interested in, and build something with it! In the end, learning React is best done by getting your hands dirty.
 
-From here, there are several paths you can take in your learning journey. First, you can continue reading this book. The next sections primarily cover three aspects: advanced React features, organizational topics for every React project, and React's ecosystem. You will learn about topics such as performance optimizations, folder and file structures in React projects, static typing with TypeScript, and styling in React. However, I have intentionally kept the selection minimal to avoid overwhelming you -- otherwise, this book would become never-ending. If you wish to explore certain topics more deeply, I recommend the following resources.
-
-React's ecosystem is vast. Every year, I summarize [all the essential yet popular libraries](https://www.robinwieruch.de/react-libraries) that can be used in React for various purposes. You can browse the list and experiment with libraries that could enhance your project. I have also written dedicated tutorials for some of them.
-
-There is one advanced React feature that I have intentionally excluded from this book: React Context. The reason is simple -- it is an advanced feature that would unnecessarily complicate our minimal application without clearly demonstrating the problem it solves. To an intermediate developer, it might seem like premature optimization; to a beginner, it could feel like an obstacle. However, you will likely encounter it at some point, so I don't want you to miss it. If you want to learn about it, I highly recommend reading more about [React Context](https://www.robinwieruch.de/react-context/) and [React's useContext Hook](https://www.robinwieruch.de/react-usecontext-hook/), along with a [guide on combining multiple hooks in a real application](https://www.robinwieruch.de/react-state-usereducer-usestate-usecontext/) (a recommended read).
-
-React also offers various component patterns. You have already learned about [component composition](https://www.robinwieruch.de/react-component-composition/) and [reusable components](https://www.robinwieruch.de/react-reusable-components/). If you haven't yet explored the referenced tutorials on these patterns, I encourage you to do so. There are additional patterns, but covering them all in a small application wouldn't do them justice. That's why I have written about them separately -- for example, [React Render Prop Components](https://www.robinwieruch.de/react-render-props/) and [React Higher-Order Components](https://www.robinwieruch.de/react-higher-order-components/). However, with the rise of React Hooks, these patterns are used less frequently today, though you may still encounter them in larger React applications.
-
-Additionally, in this book, you used Vite to bootstrap your project. If you are interested in [setting up a React project from scratch](https://www.robinwieruch.de/minimal-react-webpack-babel-setup/) using tools like Webpack and Babel (which power JavaScript build pipelines), I encourage you to go through the process. Even though Webpack is no longer as popular, understanding how it works provides valuable insight into what happens under the hood in third-party tools like Vite.
-
-Last but not least, I encourage you to check out my course, [The Road to Next](https://www.road-to-next.com/). While React + Vite follow a client-side library approach, Next.js is a full-fledged framework for React. It comes with many built-in features such as server-side rendering, routing, and more. The course will guide you through the fundamentals of Next.js, helping you build a real-world application. It's a great way to deepen your understanding of React and its ecosystem while gaining experience in full-stack development.
-
-Moreover, React includes features such as [Server Components](https://tinyurl.com/283wewxw) and [Server Functions](https://tinyurl.com/4en9pmj9), which (at the time of writing) can only be used in a full-stack framework like Next.js. So, I highly recommend exploring Next.js and its features to gain a broader understanding of React's ecosystem and [how it is becoming a full-stack framework](https://www.robinwieruch.de/react-full-stack-framework/).
-
-Here is how I would prioritize the above resources:
-
-* continue with The Road to React
-* explore the React ecosystem
-* check out **The Road to Next** for full-stack development
-  * including: Server Components and Server Functions
-
-Optionally, you can:
-
-* recap component patterns
-* set up a React project from scratch
-* learn about React Context and useContext
-
-Now, we've reached the middle of The Road to React, and I hope you have enjoyed it so far. If you liked the book, it would mean a lot to me if you shared it with friends who are interested in learning React. Also, a **review on** [Amazon](https://amzn.to/2JHlP42) or [Goodreads](https://tinyurl.com/4bhcssu7) would be greatly appreciated.
-
-From this point forward, you can continue reading to learn about an opinionated selection of React's ecosystem, organizational recommendations, and more built-in React features (e.g., performance optimizations). Toward the end of the book, you will find additional sections that help you implement advanced features in your React application. In summary, I hope the knowledge you've gained so far -- along with the referenced materials and upcoming chapters -- helps you become a great React developer.
-
-**Important:** The following chapters do not follow a strictly linear path. While they all build upon the application you have created, they will diverge in different directions. You can try merging them into your current project, which usually works -- except for styling sections, where you will have to choose one approach. If this becomes overwhelming, consider these two alternatives:
-
-1. Copy and paste your current application and use separate copies for different paths.
-2. Read a chapter (path), apply the changes, and optionally revert them afterward to start fresh with the next chapter.
-
-Below is a summary of the paths available in this book:
-
-- Styling in React: Each section in this chapter presents an alternative path.
-- React Maintenance: This chapter follows a linear path through its sections.
-- TypeScript in React: This chapter follows a linear path through its sections.
-- Testing in React: This chapter follows a linear path through its sections.
-- React Project Structure: This chapter follows a linear path through its sections.
-- Real-World React (Advanced): This chapter follows a linear path through its sections.
-
-Each chapter builds upon your current application, but no chapter inherits changes from others.
+Whether you take this break or not, our own application isn't finished yet. There is one path to its end, and every section on this path continues with the code from the section before, just like you are used to:
 
 ![](images/react-roadmap.png)
+
+This is what you can expect along the way:
+
+* **Real-world features:** We will sort the stories, remember the last searches, and load more stories with the click of a button. There isn't much new to learn about React here. Instead, you will apply everything that you already know to larger tasks.
+* **Project structure:** By then, the *src/App.jsx* file will have become quite long, so we will split it up into multiple files.
+* **Testing** and **TypeScript:** Tests tell us whether our application still works after we have changed something, and types find many mistakes before we even run it. From the TypeScript section on, the book continues with TypeScript instead of JavaScript.
+* **Performance:** We will see which components re-render without a reason, and let a tool called React Compiler take care of it.
+* **Build and GitHub Pages:** Finally, we will deploy the application, so that you can send a link to your friends.
+
+## Side Paths
+
+Three parts of the book are optional. You can read them when you get there, come back to them later, or skip them:
+
+* **Styling:** There are different ways to style a React application, and you will only need one of them. If you skip this part, the application works just as well, but it stays as plain as it is now.
+* **Performance by hand:** The React Compiler does its work without us. As a part of the performance section, you can learn how to do the same yourself, because this is what you will find in many existing projects.
+* **TanStack Query:** This popular library takes care of remote data. It replaces a good part of the code that we have written ourselves, and it solves a few problems that we have left open.
+
+After each of them, the book continues with the code from before the side path. So you need a way to get back. If you use Git, that's what branches are for. A branch lets you change your project without losing the version that you started from. Before you start with a side path, commit your changes as usual, and then create a branch with a name of your choice:
+
+{title="Command Line",lang="text"}
+~~~~~~~
+git add .
+git commit -m "Project Structure"
+git switch -c styling
+~~~~~~~
+
+From here, you can change whatever you want. When you are done with the side path, commit your changes again, and then go back to where you came from:
+
+{title="Command Line",lang="text"}
+~~~~~~~
+git add .
+git commit -m "Styling"
+git switch -
+npm install
+~~~~~~~
+
+The dash in `git switch -` stands for the previous branch, so your files look the same as before the side path. The last command is only necessary if you have installed a library on the way. Nothing is lost: With `git switch styling`, you can go back to the other version whenever you want.
+
+If you don't use Git, make a copy of your project's folder before you start with a side path. Or continue with my source code afterward. For example, the styling part starts after the section about the project structure, so you would open the source code link at the end of that section. On GitHub, click on *Code* and then on *Download ZIP*, unzip the file, and run `npm install` and `npm run dev` in the new folder.
+
+By the way, if you like the styled application better, you don't have to go back. You can continue with it, because the following sections work with it too. Your components will just have a few more attributes than the ones in the book.
+
+## Beyond this Book
+
+I kept the selection of topics to a minimum on purpose, because otherwise this book would be a never-ending story. There is one feature of React which you may miss: React Context. It passes information to components deep down in the component tree without using props for every component in between. Our application is too small to show the problem that it solves. So it would be a premature optimization in the eyes of an experienced developer, and an obstacle in the eyes of a beginner. However, you will come across it in almost every larger React application, so I recommend reading about [React Context](https://react.dev/learn/passing-data-deeply-with-context) and [React's useContext Hook](https://www.robinwieruch.de/react-usecontext-hook/) once you have finished the book.
+
+The same goes for React's ecosystem, which is huge. Every year I sum up [the most popular libraries](https://www.robinwieruch.de/react-libraries/) for all kinds of tasks. And if you are already curious about frameworks like Next.js, I will come back to them at the end of the book. Our path prepares you for all of it.
+
+We've reached the middle of The Road to React, and I hope you have enjoyed it so far. If you like the book, it would mean a lot to me if you shared it with your friends who are interested in learning React. Also, a review on [Amazon](https://amzn.to/2JHlP42) or [Goodreads](https://tinyurl.com/4bhcssu7) would be very much appreciated. And now, let's continue with our application!

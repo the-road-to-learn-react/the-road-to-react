@@ -1,95 +1,47 @@
 ## React Impossible States
 
-Perhaps you've noticed a disconnect between the single states in the App component when using multiple of React's useState Hooks. Technically, all states related to the asynchronous data belong together, which doesn't only include the stories as actual data, but also their loading and error states. That's where one reducer and React's useReducer Hook come into play to manage domain related states. But why should we care?
+There is nothing wrong with multiple `useState` hooks in one React component. However, be careful once you see multiple state updater functions in a row, because they usually belong together, and it's easy to forget one of them. This is exactly what happened to us with the error message. Let's bring back the fake error, so that we can see the bug again:
 
-There is nothing wrong with multiple `useState` hooks in one React component. Be wary once you see multiple state updater functions in a row, however. These conditional states can lead to **impossible states** and undesired behavior in the UI. Try changing your pseudo data fetching function to the following implementation to simulate an error and thus our implementation of error handling:
-
-{title="src/App.jsx",lang="javascript"}
+{title="Code Playground",lang="javascript"}
 ~~~~~~~
-const getAsyncStories = () =>
-  new Promise((resolve, reject) => setTimeout(reject, 2000));
-~~~~~~~
-
-The impossible state happens when an error occurs for the asynchronous data. The state for the error is set, but the state for the loading indicator isn't revoked. In the UI, this would lead to an infinite loading indicator and an error message, though it may be better to show the error message only and hide the loading indicator. Impossible states are not easy to spot, which makes them infamous for causing bugs in the UI. You could go on and try yourself to fix this bug.
-
-Fortunately, we can improve our chances of not dealing with such bugs by moving states that belong together from multiple `useState` (and `useReducer`) hooks into a single `useReducer` hook. Take the following hooks:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-const App = () => {
-  ...
-
-  const [stories, dispatchStories] = React.useReducer(
-    storiesReducer,
-    []
+function getAsyncStories() {
+  return new Promise((resolve, reject) =>
+    setTimeout(() => reject(new Error('Fake error')), 2000)
   );
-  const [isLoading, setIsLoading] = React.useState(false);
-  const [isError, setIsError] = React.useState(false);
-
-  ...
-};
+}
 ~~~~~~~
 
-And merge them into one `useReducer` hook for a unified state management which encompasses a more complex state object and eventually more complex state transitions:
+Reload the page. After two seconds, "Something went wrong ..." shows up, but "Loading ..." doesn't go away. When the promise rejects, the `catch()` method sets `isError` to `true`, but `isLoading` is never set back to `false`. For the user this makes no sense, because something can't have failed and still be loading. That's why it is called an **impossible state**:
+
+![](images/impossible-state.png)
+
+There are four combinations of the two booleans, but only three of them are valid. The one on the lower right should never happen, yet nothing in our code prevents it. Impossible states are not easy to spot, because most of the time everything works. In our case, you only see it when there is an error.
+
+You could fix this bug with one more line, a `setIsLoading(false)` in the `catch()` method. Go ahead and try it, but undo it afterward. It works, but you would have to think of it every time you work on this code. It's better if the three states can only change together. So we will let the reducer that we already have manage all of them as one object, which looks like this in the beginning: `{ data: [], isLoading: false, isError: false }`.
+
+The stories will be the `data` property of this object. This means that the reducer has to return such an object for every action. Before we do this, you need to know one JavaScript feature, the [spread operator](https://mzl.la/3jetIkn). It copies all the properties of an object into a new object:
+
+{title="Code Playground",lang="javascript"}
+~~~~~~~
+const state = { data: ['React'], isLoading: true, isError: false };
+
+const newState = {
+  ...state,
+  isLoading: false,
+  isError: true,
+};
+
+console.log(newState);
+// { data: ['React'], isLoading: false, isError: true }
+~~~~~~~
+
+Read it like this: Take everything from the old state, but with these new values for `isLoading` and `isError`. The order matters, because if a property is there twice, the last one wins. The old object doesn't change, which is exactly what we need for a reducer. By the way, the three dots in `...state` are real JavaScript that you have to type. When the three dots stand alone in a code snippet, they are still the placeholder for code that didn't change.
+
+Now we can rewrite the reducer. The `SET_STORIES` action goes away. Instead, there are three new actions for the three things that can happen when we request data: It starts (`STORIES_FETCH_INIT`), it succeeds (`STORIES_FETCH_SUCCESS`), or it fails (`STORIES_FETCH_FAILURE`). To *fetch* data is just another word for requesting it. The `REMOVE_STORY` action stays, but it has to filter `state.data` now. Continue with the App component below before you check the browser, because the reducer and the App component have to match:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
-  ...
-
-  const [stories, dispatchStories] = React.useReducer(
-    storiesReducer,
-# leanpub-start-insert
-    { data: [], isLoading: false, isError: false }
-# leanpub-end-insert
-  );
-
-  ...
-};
-~~~~~~~
-
-Since we cannot use the state updater functions from React's useState Hooks anymore, everything related to asynchronous data fetching must use the new dispatch function for the state transitions. The most straightforward approach is exchanging the state updater function with the dispatch function. Then the dispatch function receives a distinct `type` and a `payload`. The latter resembles the same payload that we would have used to update the state with a state updater function:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-const App = () => {
-  ...
-
-  const [stories, dispatchStories] = React.useReducer(
-    storiesReducer,
-    { data: [], isLoading: false, isError: false }
-  );
-
-  React.useEffect(() => {
-# leanpub-start-insert
-    dispatchStories({ type: 'STORIES_FETCH_INIT' });
-# leanpub-end-insert
-
-    getAsyncStories()
-      .then((result) => {
-# leanpub-start-insert
-        dispatchStories({
-          type: 'STORIES_FETCH_SUCCESS',
-          payload: result.data.stories,
-        });
-# leanpub-end-insert
-      })
-      .catch(() =>
-# leanpub-start-insert
-        dispatchStories({ type: 'STORIES_FETCH_FAILURE' })
-# leanpub-end-insert
-      );
-  }, []);
-
-  ...
-};
-~~~~~~~
-
-We changed two things for the reducer function. First, we introduced new types when we called the dispatch function from the outside. Therefore we need to add new cases for state transitions. And second, we changed the state structure from an array to a complex object. Therefore we need to take the new complex object into account as incoming state and returned state:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-const storiesReducer = (state, action) => {
+function storiesReducer(state, action) {
   switch (action.type) {
 # leanpub-start-insert
     case 'STORIES_FETCH_INIT':
@@ -120,24 +72,49 @@ const storiesReducer = (state, action) => {
       };
 # leanpub-end-insert
     default:
-      throw new Error();
+      throw new Error('Unknown action: ' + action.type);
   }
-};
+}
 ~~~~~~~
 
-For every state transition, we return a *new state* object which contains all the key/value pairs from the *current state* object (via JavaScript's spread operator) and the new overwriting properties. For example, `STORIES_FETCH_FAILURE` sets the `isLoading` boolean to `false` and sets the `isError` boolean to `true`, while keeping all the the other state intact (e.g. `data` alias `stories`). That's how we get around the bug introduced earlier as impossible state since an error should set the loading boolean to `false`.
+Compare the three new cases with the drawing. Each of them sets both booleans at once, and none of them sets both to `true`. That's how we get rid of the impossible state: When something fails, the loading indicator is switched off in the same step, and we don't have to think of it anymore.
 
-Observe how the `REMOVE_STORY` action changed as well. It operates on the `state.data`, and no longer just on the plain `state`. The state is a complex object with `data`, `isLoading`, and `error` states rather than just a list of stories. This has to be solved in the remaining code by addressing the state as object and not as array anymore:
+In the App component, the two `useState` hooks for `isLoading` and `isError` go away, and with them the `setIsLoading(false)` and the `setIsError(true)` in the effect. We dispatch the new actions instead. And wherever we have used the three states, we read them from the `stories` object now. Change all of this in one go:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
+function App() {
   ...
 
-  const [stories, dispatchStories] = React.useReducer(
-    storiesReducer,
-    { data: [], isLoading: false, isError: false }
-  );
+# leanpub-start-insert
+  const [stories, dispatchStories] = useReducer(storiesReducer, {
+    data: [],
+    isLoading: false,
+    isError: false,
+  });
+# leanpub-end-insert
+
+  useEffect(() => {
+# leanpub-start-insert
+    dispatchStories({ type: 'STORIES_FETCH_INIT' });
+# leanpub-end-insert
+
+    getAsyncStories()
+      .then((result) => {
+        dispatchStories({
+# leanpub-start-insert
+          type: 'STORIES_FETCH_SUCCESS',
+# leanpub-end-insert
+          payload: result.data.stories,
+        });
+      })
+      .catch((error) => {
+        console.error(error);
+# leanpub-start-insert
+        dispatchStories({ type: 'STORIES_FETCH_FAILURE' });
+# leanpub-end-insert
+      });
+  }, []);
 
   ...
 
@@ -153,9 +130,7 @@ const App = () => {
 
 # leanpub-start-insert
       {stories.isError && <p>Something went wrong ...</p>}
-# leanpub-end-insert
 
-# leanpub-start-insert
       {stories.isLoading ? (
 # leanpub-end-insert
         <p>Loading ...</p>
@@ -167,34 +142,50 @@ const App = () => {
       )}
     </div>
   );
-};
+}
 ~~~~~~~
 
-Try to use the erroneous data fetching function again and check whether everything works as expected now:
+The name `stories` stands for everything about the stories now, and the list itself is `stories.data`. If you see a blank page and the console says `stories.filter is not a function`, the `.data` is missing in front of the `filter()` method.
+
+You may have noticed that `isLoading` starts with `false` again. Before, it had to start with `true`, because there was no other place that set it when the loading begins. Now there is an action for it, which we dispatch at the beginning of the effect. So the initial state describes the application before anything has happened, and `STORIES_FETCH_INIT` switches the loading indicator on. It also switches off an old error. This will be useful later, when we request stories more than once.
+
+Time for the proof. The fake error should still be in place, so reload the page. First you see "Loading ...", and after two seconds you see "Something went wrong ..." and nothing else. The impossible state is gone.
+
+Now undo the fake error for the last time, so that the `getAsyncStories` function resolves with the stories again:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const getAsyncStories = () =>
-  new Promise((resolve, reject) => setTimeout(reject, 2000));
+function getAsyncStories() {
+  return new Promise((resolve) =>
+    setTimeout(
+      () => resolve({ data: { stories: initialStories } }),
+      2000
+    )
+  );
+}
 ~~~~~~~
 
-We moved from unreliable state transitions with multiple `useState` hooks to predictable state transitions with React's useReducer Hook. The state object managed by the reducer encapsulates everything related to the fetching of stories including loading and error states, but also implementation details like removing a story from the stories. We didn't get fully rid of impossible states, because it's still possible to leave out a crucial boolean flag like before, but we moved one step closer towards more predictable state management.
+Reload the page once more and check that everything works: "Loading ..." shows up first, then the list, and you can still search for a story and dismiss it. If the page turns blank when the application starts, check whether you forgot a `...state` in the reducer. Without it, the new state has no `data` anymore, and the console says `Cannot read properties of undefined (reading 'filter')`.
+
+That's the gain which I promised in the last section. The state object managed by the reducer holds everything related to loading the stories, including the loading and error states, and the App component only says what happened. We didn't get rid of impossible states entirely, because you could still write a case in the reducer which sets both booleans to `true`. However, there is only one place left where this mistake can happen, and all the cases are next to each other there.
 
 ### Exercises:
 
-* Compare your source code against the author's [source code](https://tinyurl.com/u9dx8a3j).
-  * Recap all the [source code changes](https://tinyurl.com/38a5rjnc) from this section.
-  * Optional: If you are using TypeScript, check out the author's source code [here](https://bit.ly/42nPpE1).
-* Read more about [when to use useState or useReducer in React](https://www.robinwieruch.de/react-usereducer-vs-usestate/).
-* Read more about [deriving state from props in React](https://www.robinwieruch.de/react-derive-state-props/).
+* Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_impossible-state).
+  * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_advanced-state...2026_impossible-state) from this section.
+  * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_impossible-state-ts).
+* Add a `console.log(state, action)` as the first line of the reducer and reload the page. Which actions do you see, and what does the state look like before each of them? Because of Strict Mode, you will see more logs than you expect. Remove the log afterward.
+* Optional: Replace `isLoading` and `isError` with one property called `status`, which is either `'idle'`, `'loading'`, `'success'`, or `'error'`. Is an impossible state still possible? Undo your changes afterward.
+* Read more about [when to use useState or useReducer in React](https://www.robinwieruch.de/react-usereducer-vs-usestate/). You can stop when you reach the section "Trigger of the State Change".
+* Read more about [choosing the state structure](https://react.dev/learn/choosing-the-state-structure). The section "Avoid contradictions in state" shows the same problem with a form.
 
 ### Interview Questions:
 
-* Question: What are "impossible states" in React?
-  * Answer: "Impossible states" refer to combinations of state values that should never occur in a well-designed application.
-* Question: Why is it important to handle impossible states in React applications?
-  * Answer: Handling impossible states ensures that the application remains in a valid and predictable state, preventing unexpected behavior.
-* Question: How can reducers help manage impossible states in React?
-  * Answer: Reducers provide a controlled way to update state, allowing developers to enforce rules and avoid transitioning to impossible states.
-* Question: How does centralized state management contribute to handling impossible states?
-  * Answer: Centralized state management through reducers allows for consistent validation and state updates, reducing the risk of impossible states across components.
+* Question: What is an impossible state?
+  * Answer: A combination of states that should never happen, for example an error message and a loading indicator at the same time.
+* Question: How does a reducer help to avoid impossible states?
+  * Answer: States that belong together are in one object, and every action changes them together in one place.
+* Question: What does `{ ...state, isLoading: false }` do?
+  * Answer: It creates a new object with all the properties of `state`, but with `false` for `isLoading`. The old object doesn't change.
+* Question: Why does `isLoading` start with `false` in the reducer's initial state?
+  * Answer: Because the `STORIES_FETCH_INIT` action sets it to `true` when the request starts.
