@@ -1,18 +1,18 @@
 ## React Controlled Components
 
-HTML elements come with their internal state which is not coupled to React. Confirm this thesis yourself by checking how your HTML input field is implemented in your Search component. While we provide essential attributes like `id` and `type` in addition to a handler (here: `onChange`), we do not tell the element its value. However, it does show the correct value when a user types into it.
+HTML elements come with their internal state, which is not coupled to React. See for yourself by checking how your HTML input field is implemented in your Search component. While we provide essential attributes like `id` and `type` in addition to a handler (here: `props.onSearch`), we do not tell the element its value. However, it does show the correct value when a user types into it.
 
-Now try the following: When initializing the `searchTerm` state in the App component, use `'React'` as initial state instead of an empty string. Afterward, open the application in the browser. Can you spot the problem? Spend some time on your own figuring out what happens here and how to fix this problem.
+Now try the following: When initializing the `searchTerm` state in the App component, use `'React'` as initial state instead of an empty string. Afterward, reload the application in the browser. Can you spot the problem? Spend some time on your own figuring out what happens here and how to fix this problem.
 
-While the `stories` have been filtered respectively to the new initial `searchTerm` in the last section, the HTML input field doesn't show the value in the browser. Only when we start typing into the input field do we see the changes reflected in it. That's because the input field doesn't know anything about React's state (here: `searchTerm`), it only uses its handler to communicate (see `handleSearch()`) its internal state to React state. And once a user starts typing into the input field, the HTML element keeps track of these changes itself. However, if we want to get things right, the HTML should know about the React state. Therefore, we need to provide the current state as `value` to it:
+While the list is already filtered by the new initial `searchTerm`, the HTML input field is empty. Only when we start typing into the input field do both match again. That's because the input field doesn't know anything about React's state (here: `searchTerm`). It only uses its handler (here: `handleSearch`) to communicate its internal state to React's state. And once a user starts typing into the input field, the HTML element keeps track of these changes itself. However, if we want to get things right, the HTML element should know about React's state. Therefore, we need to provide the current state as `value` to it. Because the element is getting longer, each of its attributes gets its own line:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
+function App() {
   const stories = [ ... ];
 
 # leanpub-start-insert
-  const [searchTerm, setSearchTerm] = React.useState('React');
+  const [searchTerm, setSearchTerm] = useState('React');
 # leanpub-end-insert
 
   ...
@@ -28,47 +28,46 @@ const App = () => {
       ...
     </div>
   );
-};
+}
 
-const Search = (props) => (
-  <div>
-    <label htmlFor="search">Search: </label>
-    <input
-      id="search"
-      type="text"
+function Search(props) {
+  return (
+    <div>
+      <label htmlFor="search">Search: </label>
+      <input
+        id="search"
+        type="text"
 # leanpub-start-insert
-      value={props.search}
+        value={props.search}
 # leanpub-end-insert
-      onChange={props.onSearch}
-    />
-  </div>
-);
+        onChange={props.onSearch}
+      />
+    </div>
+  );
+}
 ~~~~~~~
 
-Now both states are synchronized. Instead of giving the HTML element the freedom of keeping track of its internal state, it uses React's state by leveraging the element's `value` attribute instead. Whenever the HTML element emits a change event, the new value is written to React's state and re-renders the components. Then the HTML element uses the recent state as `value` again.
+After saving the file, you may see the message `A component is changing an uncontrolled input to be controlled` in the browser's developer tools. There is no mistake in your code. The input field on the page was already there without a `value`, and now it got one. Reload the page once and the message is gone.
+
+Now both states are synchronized. Instead of giving the HTML element the freedom of keeping track of its internal state, we let it use React's state with the element's `value` attribute. Whenever the HTML element emits a change event, the new value is written to React's state, which re-renders the components. Then the HTML element uses the recent state as `value` again.
 
 ![](images/controlled-component.png)
 
-Earlier the HTML element did its own thing, but now we are in control of it by feeding React's state into it. Now, while the input field became explicitly a **controlled element**, the Search component became implicitly a **controlled component**. As a React beginner, using controlled components is important, because you want to enforce a predictable behavior. Later though, there may be cases for uncontrolled components too.
+Earlier the HTML element did its own thing, but now we are in control of it by feeding React's state into it. The input field became a **controlled element**, and the Search component, which renders it, became a **controlled component**. Many developers use both terms for the same thing, so don't worry too much about the difference. As a React beginner, using controlled components is important, because you want to have a predictable behavior: What you see in the input field is always what is in the state. Later, there may be cases for uncontrolled components too.
 
 ### Exercises:
 
-* Compare your source code against the author's [source code](https://tinyurl.com/53p67ybt).
-  * Recap all the [source code changes](https://tinyurl.com/5auk52n7) from this section.
-  * Optional: If you are using TypeScript, check out the author's source code [here](https://bit.ly/3w3A5Ah).
+* Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_controlled-components).
+  * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_lifting-state...2026_controlled-components) from this section.
+  * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_controlled-components-ts).
 * Read more about [controlled components in React](https://www.robinwieruch.de/react-controlled-components/).
+* Remove the `onChange` attribute from the input field and reload the page. What happens when you type into it, and what does the console say? Add it again afterward.
 
 ### Interview Questions:
 
 * Question: What is a controlled component in React?
-  * Answer: A controlled component is a component whose form elements are controlled by React state.
-* Question: How do you create a controlled input in React?
-  * Answer: Set the input value attribute to a state variable and provide an onChange handler to update the state.
-* Question: What is the role of the value prop in a controlled input element?
-  * Answer: The value prop sets the current value of the input, making it a controlled component.
-* Question: How do you handle a controlled checkbox in React?
-  * Answer: Use the checked attribute and provide an onChange handler to update the corresponding state.
-* Question: How do you clear the value of a controlled component?
-  * Answer: Set the state variable to an empty or null value to clear the value of a controlled component.
-* Question: What are the potential downsides of using controlled components?
-  * Answer: Controlled components can lead to verbose code, especially in forms with many input elements.
+  * Answer: A component whose form element (e.g. an input field) gets its value from React's state.
+* Question: Which two attributes does a controlled input field need?
+  * Answer: The `value` attribute with the current state, and the `onChange` attribute with a handler which updates the state.
+* Question: How would you clear the input field in our application, for example when a user clicks a button?
+  * Answer: By setting the state to an empty string with `setSearchTerm('')`. The input field shows whatever is in the state.

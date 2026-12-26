@@ -1,14 +1,14 @@
 ## React Side-Effects
 
-A React component's returned output is defined by its props and state. Side-effects can affect this output too, because they are used to interact with third-party APIs (e.g. browser's localStorage API, remote APIs for data fetching), with HTML elements for width and height measurements, or with built-in JavaScript functions such as timers or intervals. These are only a few examples of side-effects in React components and we will get to apply one of these examples next.
+A React component's returned output is defined by its props and state. However, a component often has to do more than just returning JSX. For example, it has to store something in the browser, request data from a remote API, measure the width and height of an HTML element, or start a timer. All of this happens outside of React and is called a **side-effect**. A side-effect can affect a component's output too, for example when the requested data arrives. These are only a few examples of side-effects in React components, and we will get to apply one of them next.
 
-At the moment, whenever you search for a term in our application you will get the result. However, once you close the browser and open it again, the search term isn't there anymore. Wouldn't it be a great user experience if our Search component could remember the most recent search, so that the application displays it in the browser whenever it restarts?
+At the moment, whenever you search for a term in our application, you will get the result. However, once you close the browser and open it again, the search term isn't there anymore. Wouldn't it be a great user experience if our application could remember the most recent search, so that the browser displays it whenever the application restarts?
 
-Let's implement this feature by using a side-effect to store the recent search in the browser's local storage and retrieve it upon the initial component initialization. First, use the local storage to store the `searchTerm` accompanied by an identifier whenever a user types into the HTML input field:
+Let's implement this feature by using the browser's local storage. It's a small storage where a website can save texts which are still there after the browser has been closed. Every text gets an identifier (read: a key), so that we can find it again later. First, store the search term under the key `'search'` whenever a user types into the HTML input field:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
+function App() {
   ...
 
   const handleSearch = (event) => {
@@ -20,106 +20,125 @@ const App = () => {
   };
 
   ...
-);
+}
 ~~~~~~~
 
-Second, use the stored value, if a value exists, to set the initial state of the `searchTerm` in React's useState Hook. Otherwise, default to our initial state (here: "React") as before:
+If you type something into the input field and reload the browser, the field still shows "React", because we only write to the local storage so far. But your search term is already there. You can find it in the browser's developer tools (in Chrome in the "Application"-tab under "Local storage", in Firefox in the "Storage"-tab under "Local Storage").
+
+Second, use the stored value, if there is one, as the initial state of the `searchTerm`. Otherwise, default to our initial state (here: "React") as before:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
+function App() {
   ...
 
-  const [searchTerm, setSearchTerm] = React.useState(
 # leanpub-start-insert
+  const [searchTerm, setSearchTerm] = useState(
     localStorage.getItem('search') || 'React'
+  );
+# leanpub-end-insert
+
+  ...
+}
+~~~~~~~
+
+Good to know: The `getItem()` method returns the stored text, or `null` if there is nothing stored under this key. [JavaScript's logical OR operator](https://mzl.la/3aXxryd) `||` returns the value on its left side if JavaScript treats this value as true. Otherwise it returns the value on its right side. Since `null` is treated as false, we get "React" as the default value when a user opens the application for the first time.
+
+When you use the input field and reload the browser now, the browser should remember the latest search term. Essentially we synchronized the browser's local storage with React's state: We initialize the state with the value from the local storage (or a default value), and we write every new value to the local storage and to the state.
+
+However, there is a bug hiding in the last snippet. Try it yourself: Backspace the search term until the input field is empty and all stories are displayed. Then reload the browser. The input field shows "React" again, even though the most recent search was an empty field. That's because the local storage returns an empty string this time, and JavaScript treats an empty string as false, just like `null`. So the logical OR operator takes "React" once more.
+
+What we want is the default value only if there is no stored value at all. This is what [JavaScript's nullish coalescing operator](https://mzl.la/2Z4bsU4) `??` does. It returns the right side only if the left side is `null` or `undefined`:
+
+{title="Code Playground",lang="javascript"}
+~~~~~~~
+console.log(null || 'React'); // 'React'
+console.log(null ?? 'React'); // 'React'
+
+console.log('' || 'React'); // 'React'
+console.log('' ?? 'React'); // ''
+~~~~~~~
+
+So let's replace the `||` operator with the `??` operator:
+
+{title="src/App.jsx",lang="javascript"}
+~~~~~~~
+function App() {
+  ...
+
+  const [searchTerm, setSearchTerm] = useState(
+# leanpub-start-insert
+    localStorage.getItem('search') ?? 'React'
 # leanpub-end-insert
   );
 
   ...
-);
-~~~~~~~
-
-Good to know: [JavaScript's logical OR operator](https://mzl.la/3aXxryd) returns the truthy operand in this expression and is short-circuited if `localStorage.getItem('search')` returns a truthy value. It's used as a shorthand for the following implementation for setting default values:
-
-{title="Code Playground",lang="javascript"}
-~~~~~~~
-let hasStored;
-if (localStorage.getItem('search')) {
-  hasStored = true;
-} else {
-  hasStored = false;
 }
-
-const initialState = hasStored
-  ? localStorage.getItem('search')
-  : 'React';
 ~~~~~~~
 
-When using the input field and refreshing the browser tab, the browser should remember the latest search term now. Essentially we synchronized the browser's local storage with React's state: While we initialize the state with the browser's local storage's value (or a fallback), we write the new value  when the handler is called to the browser's storage and the component's state.
+Reload the browser again: An empty input field stays empty now.
 
-The feature is complete, but there is one flaw that may introduce bugs in the long run: The handler function should mostly be concerned with updating the state, but it has a side-effect now. The flaw: If we use the `setSearchTerm` state updater function somewhere else in our application, we break the feature because the local storage doesn't get updated, because it is only updated in the event handler. Let's fix this by handling the side-effect at a centralized place and not in a specific handler. We'll use **React's useEffect Hook** to trigger the desired side-effect each time the `searchTerm` changes:
+The feature is complete, but there is one flaw that may introduce bugs in the long run: The handler function should mostly be concerned with updating the state, but now it has a side-effect too. If we used the `setSearchTerm` state updater function somewhere else in our application (e.g. for a button that resets the search), we would have to update the local storage there too, and it's easy to forget it. Let's fix this by handling the side-effect in one central place and not in a specific handler. We'll use **React's useEffect Hook** to run the side-effect each time the `searchTerm` changes. Import `useEffect` next to `useState`, and remove the line with `localStorage.setItem()` from the `handleSearch` function, because the effect does this job from now on:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
+# leanpub-start-insert
+import { useEffect, useState } from 'react';
+# leanpub-end-insert
+
+function App() {
   ...
 
-  const [searchTerm, setSearchTerm] = React.useState(
-    localStorage.getItem('search') || 'React'
+  const [searchTerm, setSearchTerm] = useState(
+    localStorage.getItem('search') ?? 'React'
   );
 
 # leanpub-start-insert
-  React.useEffect(() => {
+  useEffect(() => {
     localStorage.setItem('search', searchTerm);
   }, [searchTerm]);
 # leanpub-end-insert
 
-# leanpub-start-insert
   const handleSearch = (event) => {
     setSearchTerm(event.target.value);
   };
-# leanpub-end-insert
 
   ...
-);
+}
 ~~~~~~~
 
-React's useEffect Hook takes two arguments: The first argument is a function that runs our side-effect. In our case, the side-effect stores `searchTerm` into the browser's local storage. The second argument is a dependency array of variables. If one of these variables changes, the function for the side-effect is called. In our case, the function is called every time the `searchTerm` changes (e.g. when a user types into the HTML input field). In addition, it's also called initially when the component renders for the first time.
+React's useEffect Hook takes two arguments: The first argument is a function that runs our side-effect. In our case, the side-effect stores the `searchTerm` in the browser's local storage. The second argument is a **dependency array** of variables. React always renders the component first and runs the function afterward. After the first render, the function always runs. After every other render, it only runs if one of the variables in the dependency array has changed. In our case, that's every time the `searchTerm` changes (e.g. when a user types into the HTML input field).
 
-Leaving out the second argument (the dependency array) would make the function for the side-effect run on every render (initial render and update renders) of the component. If the dependency array of React's useEffect is an empty array, the function for the side-effect is only called once when the component renders for the first time. After all, the hook lets us opt into React's component lifecycle when mounting, updating and unmounting the component. It can be triggered when the component is first mounted, but also if one of its values (state, props, derived values from state/props) is updated.
+There are two more versions of the dependency array, and it's easy to mix them up. If you leave out the second argument, the function runs after every render of the component, no matter what has changed. If the dependency array is an empty array, the function only runs after the first render, and changes are ignored from there:
 
-In conclusion, using React `useEffect` Hook instead of managing the side-effect in the (event) handler has made the application more robust. *Whenever* and *wherever* the `searchTerm` state is updated via `setSearchTerm`, the browser's local storage will always be in sync with it.
+![](images/effect-timing.png)
+
+As a rule of thumb: If the function uses a variable from props or state, the variable belongs in the dependency array. If you forget one, the linter will remind you when you run `npm run lint`.
+
+If you log something in the function, you will see the log twice when you load the page, even with an empty dependency array. You already know the reason from the logs in our components: While you are developing, Strict Mode does things twice to help you find bugs, and this includes running every effect a second time after the first render. In our case, it stores the same search term twice, which doesn't do any harm. In production, the effect runs once.
+
+Not everything needs an effect though. For example, we compute the `searchedStories` from the stories and the `searchTerm` while the component renders. There is nothing outside of React involved, so there is no side-effect and no need for `useEffect`.
+
+In conclusion, by using the `useEffect` hook instead of managing the side-effect in the event handler, it doesn't matter anymore who changes the search term. *Whenever* and *wherever* the `searchTerm` state is updated via `setSearchTerm`, the browser's local storage will always be in sync with it.
 
 ### Exercises:
 
-* Compare your source code against the author's [source code](https://tinyurl.com/3m7dzk4f).
-  * Recap all the [source code changes](https://tinyurl.com/56rcmthz) from this section.
-  * Optional: If you are using TypeScript, check out the author's source code [here](https://bit.ly/3HKAv0Y).
-* Read more about [React's useEffect Hook](https://www.robinwieruch.de/react-useeffect-hook/).
-  * Give the first argument's function a `console.log()` and experiment with React's useEffect Hook's dependency array. Check the logs for an empty dependency array too.
-* Read more about [using local storage with React](https://www.robinwieruch.de/local-storage-react/).
-* Try the following scenario: In your browser, backspace the search term from the input field until nothing is left there. Internally, it should be set to an empty string now. Next, refresh the browser and check what it displays. You may be wondering why it does show "React" instead of "", because "" should be the recent search. That's because JavaScript's logical OR evaluates "" to false and thus takes "React" as the true value. If you want to prevent this and evaluate "" as true instead, you may want to exchange JavaScript's logical OR operator || with [JavaScript's nullish coalescing operator ??](https://mzl.la/2Z4bsU4).
+* Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_side-effects).
+  * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_props-handling...2026_side-effects) from this section.
+  * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_side-effects-ts).
+* Give the effect's function a `console.log()` and check when the log appears: when you load the page, and when you type into the input field.
+  * Replace the dependency array with an empty array. When does the log appear now, and is your search still stored? If React logs an error after you have saved the file, that's because the dependency array shouldn't change while the application is running. It's gone after you reload the browser.
+  * Leave out the dependency array. You won't see a difference to `[searchTerm]` yet, because the search term is the only state in our application. Undo your changes afterward.
+* Read more about [React's useEffect Hook](https://www.robinwieruch.de/react-useeffect-hook/). You can stop when you reach the section "Only on Update". Because of Strict Mode, you will see some of the logs twice.
+* Optional: Read more about [when you don't need an effect](https://react.dev/learn/you-might-not-need-an-effect).
 
 ### Interview Questions:
 
-* Question: What is useEffect in React?
-  * Answer: useEffect is a hook in React that allows function components to perform side effects.
-* Question: Can you use multiple useEffect hooks in one component?
-  * Answer: Yes, you can use multiple useEffect hooks in a single component.
-* Question: What does the second argument in useEffect represent?
-  * Answer: The second argument is an array of dependencies. The effect runs when any of these dependencies change.
-* Question: How do you run useEffect only once (on mount)?
-  * Answer: Pass an empty dependency array ([]) as the second argument.
-* Question: Can useEffect return a cleanup function?
-  * Answer: Yes, the function returned from useEffect serves as a cleanup function.
-* Question: What is the purpose of the cleanup function in useEffect?
-  * Answer: It handles the cleanup or teardown of resources when the component unmounts or when the dependencies change.
-* Question: How do you perform cleanup in useEffect for each render?
-  * Answer: Return a function inside the useEffect with the cleanup logic.
-* Question: Can you conditionally run useEffect based on a certain condition?
-  * Answer: Yes, you can use conditional statements inside useEffect to control when it should run.
-* Question: What happens if you omit the second argument in useEffect?
-  * Answer: It runs the effect after every render, leading to potential performance issues.
-* Question: How does useEffect contribute to avoiding race conditions in React?
-  * Answer: It allows you to handle asynchronous operations and avoid race conditions by managing the order of execution.
+* Question: What is a side-effect in a React component?
+  * Answer: Everything that reaches outside of React, for example writing to the browser's local storage, requesting data from a remote API, or starting a timer.
+* Question: When does the function of a `useEffect` hook run without a dependency array, with an empty array, and with `[searchTerm]`?
+  * Answer: Without an array, it runs after every render. With an empty array, it runs only after the first render. With `[searchTerm]`, it runs after the first render and whenever the `searchTerm` has changed.
+* Question: Why is it better to store the search term in an effect than in the event handler?
+  * Answer: The effect runs whenever the state changes, no matter where it was updated. The handler covers only one of these places.
+* Question: What is the difference between `||` and `??` for a default value?
+  * Answer: The `||` operator uses the default value for everything that JavaScript treats as false, so also for an empty string. The `??` operator uses it only for `null` and `undefined`.

@@ -11,11 +11,10 @@ react-modern/meet-the-react-component.md
 react-modern/jsx.md
 react-modern/lists.md
 react-modern/meet-another-react-component.md
-react-modern/component-instantiation.md
 react-modern/react-dom.md
 react-modern/component-definition.md
-react-modern/handler-function.md
 react-modern/props.md
+react-modern/handler-function.md
 react-modern/state.md
 react-modern/callback-handlers.md
 react-modern/lifting-state.md

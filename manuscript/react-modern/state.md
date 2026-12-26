@@ -1,14 +1,14 @@
 ## React State
 
-While it is not allowed to mutate React props as a developer, because they are only there to pass information from parent to child components, **React state** introduces a mutable data structure (read: stateful values). These stateful values get instantiated in a React component as state, can be passed with props as vehicle down to child components, but can also get mutated by using a function to modify the state. When a state gets mutated, the component with the state and all child components will re-render.
+While you are not allowed to change React props, because they are only there to pass information from parent to child components, **React state** is there for information that changes over time (read: stateful values). These stateful values are created in a React component as state, can be passed down to child components with props as a vehicle, and can be replaced with a new value by calling a function. When state changes, the component with the state and all its child components will re-render (read: their component functions run again).
 
 ![](images/react-state.png)
 
-Both concepts, props and state, have cleary defined purposes: While props are used to pass information down the component hierarchy, state is used to modify information over time. Let's start with state in React with the following use case: Whenever a user types text into our HTML input field element in the Search component, the user wants to see this information (state) displayed next to it. An intuitive (but not working) approach would be the following:
+Both concepts, props and state, have clearly defined purposes: While props are used to pass information down the component hierarchy, state is used to change information over time. Let's start with state in React with the following use case: Whenever a user types text into our HTML input field element in the Search component, the user wants to see this information (state) displayed below it. An intuitive (but not working) approach would be the following, where an assignment takes the place of the two logs and their comments in the event handler:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const Search = () => {
+function Search() {
 # leanpub-start-insert
   let searchTerm = '';
 # leanpub-end-insert
@@ -31,22 +31,24 @@ const Search = () => {
 # leanpub-end-insert
     </div>
   );
-};
+}
 ~~~~~~~
 
-When you try this in the browser, you will see that the output does not appear below the HTML input field after typing into it. However, this approach is not too far away from the actual solution. What's missing is telling React that `searchTerm` is a stateful value. Fortunately, React offers us a method called `useState` for it:
+When you try this in the browser, you will see that the text does not appear below the HTML input field after typing into it. The variable changes, but React doesn't know about it, so it has no reason to render the Search component again. And even if it did, the function would run from the top and start with an empty string again. There is no error message in the browser either. Only if you run `npm run lint` on the command line, you will see two warnings, `Cannot reassign variable after render completes` and `Cannot modify local variables after render completes`, with the advice to use state instead.
+
+However, this approach is not too far away from the actual solution. What's missing is telling React that `searchTerm` is a stateful value. Fortunately, React offers us a function called `useState` for it. We have to import it at the top of the file, and then it replaces the variable from before:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
 # leanpub-start-insert
-import * as React from 'react';
+import { useState } from 'react';
 # leanpub-end-insert
 
 ...
 
-const Search = () => {
+function Search() {
 # leanpub-start-insert
-  const [searchTerm, setSearchTerm] = React.useState('');
+  const [searchTerm, setSearchTerm] = useState('');
 # leanpub-end-insert
 
   const handleChange = (event) => {
@@ -56,54 +58,57 @@ const Search = () => {
   };
 
   ...
-};
+}
 ~~~~~~~
 
-By using `useState`, we are telling React that we want to have a stateful value which changes over time. And whenever this stateful value changes, the affected components (here: Search component) will re-render to use it (here: to display the recent value).
+By using `useState`, we are telling React that we want to have a stateful value which changes over time. And whenever this stateful value changes, the affected components (here: Search component) will re-render to use it (here: to display the recent value). If you see a blank page instead, and the console says `useState is not defined`, the import at the top of the file is missing.
 
-React's `useState` method takes an *initial state* as an argument -- in our case it is an empty string. Furthermore, calling this method will return an array with two entries: The first entry (`searchTerm`) represents the *current state*. The second entry (`setSearchTerm`) is a function to update this state. The book will refer to this function as *state updater function*. Both entries are everything we need to display the current state (read) and to update it (write).
+React's `useState` function takes an *initial state* as an argument. In our case it is an empty string. Calling this function returns an array with two entries: The first entry (`searchTerm`) represents the *current state*. The second entry (`setSearchTerm`) is a function to update this state. The book will refer to this function as *state updater function*. These two entries are everything we need to display the current state (read) and to update it (write).
 
 ![](images/react-usestate.png)
 
-When the user types into the input field, the input field's change event uses the event handler. The handler's logic uses the event's value of the target and the state updater function to set the new state. Afterward, the component re-renders (read: the component function runs). The updated state becomes the current state (here: `searchTerm`) and is displayed in the component's JSX.
+If you haven't seen the square brackets on the left side of an assignment before: That's JavaScript's array destructuring, a shorter way to read the entries of an array. Without it, we would need three lines instead of one:
 
-As an exercise, put a `console.log()` into each of your components. For example, the App component gets a `console.log('App renders')`, the List component gets a `console.log('List renders')` and so on. Now check your browser: For the first rendering, all loggings should appear, however, once you type into the HTML input field, only the Search component's logging should appear. React only re-renders this component (and all of its potential descendant components) after its state has changed.
+{title="Code Playground",lang="javascript"}
+~~~~~~~
+const searchTermState = useState('');
+const searchTerm = searchTermState[0];
+const setSearchTerm = searchTermState[1];
+~~~~~~~
 
-Now you have heard the terms rendering and re-rendering in a technical context as well. In essence every component in a React application has one initial rendering followed by potential re-renderings. Usually the initial rendering happens when a React component gets displayed in the browser. Then whenever a side-effect occurs, like a user interaction (e.g. typing into an input field), the change is captured in React's state which forces a re-rendering of all the components affected by this change; meaning the component which manages the state and all its descendant components.
+When the user types into the input field, the input field's change event runs the event handler. The handler takes the value from the event's target and passes it to the state updater function to set the new state. Afterward, the component re-renders. The new state becomes the current state (here: `searchTerm`) and is displayed in the component's JSX.
+
+So every component in a React application has one initial rendering followed by potential re-renderings. Usually the initial rendering happens when a React component gets displayed in the browser. Then whenever a user interacts with the application (e.g. by typing into an input field), the change is captured in React's state, which leads to a re-rendering of all the components affected by this change, meaning the component which manages the state and all its descendant components.
 
 ![](images/react-lifecycle.png)
 
-It's important to note that the `useState` function is called a **React hook**. It's only one of several hooks provided by React and this section only scratched the surface of hooks in React. You will learn more about them throughout the next sections. As for now, you should know that you can have as many `useState` hooks as you want in one or multiple components whereas state can be anything from a JavaScript string (like in this case) to a more complex data structure such as an array or object.
+Good to know: The current state doesn't change before the next rendering. See for yourself by adding a `console.log(searchTerm)` right after the `setSearchTerm(event.target.value)` in the event handler. When you type "Re" into the input field, you will see an empty line for the first letter and "R" for the second one. The log is always one step behind, because calling the state updater function only tells React to render the component again with a new state. The `searchTerm` variable of the rendering that's already there stays the same. Remove the log afterward.
 
-It is also important to note that you may see loggings twice in your browser's developer tools, a result of React's StrictMode (refer to the *src/main.jsx* file). StrictMode, functioning exclusively in the development environment, conducts extra checks and warnings to identify potential issues. When applied to the root component, it effectively highlights any problems that may arise. Later in production, there will be only one rendering.
+As an exercise, put a `console.log()` into each of your components, right before the return statement. For example, the App component gets a `console.log('App renders')`, the List component gets a `console.log('List renders')` and so on. When you reload the page in the browser, all the logs should appear, each of them more than once. However, once you type into the HTML input field, only the Search component's log should appear. React only re-renders this component (and all of its potential descendant components) after its state has changed.
 
-When the UI is rendered for the first time, every rendered component's `useState` hook gets initialized with an initial state which gets returned as current state. Whenever the UI is re-rendered because of a state change, the `useState` hook uses the most recent state from its internal [closure](https://www.robinwieruch.de/javascript-closure/). This might seem odd, as one would assume the `useState` gets declared from scratch every time a component's function runs. However, next to each component React allocates an object where information like state is stored in memory. Eventually the memory gets cleaned up once a component is not rendered anymore through JavaScript's garbage collection.
+So why does every log appear twice, and the one of the Item component even four times? There are four, because there are two items in the list. And the doubling is no mistake in your code. It comes from React's Strict Mode, which is the `<StrictMode>` element around the App component in the *src/main.jsx* file. While you are developing, it lets React run every component function twice, because this makes it easier to find certain bugs. In production, there will be only one log for every rendering. Remove the logs once you are done with the exercise.
+
+The `useState` function is called a **React hook**. A hook is a function whose name starts with `use` and which gives a function component access to a feature of React, in this case to state. It's only one of many hooks provided by React, and this section only scratched the surface of hooks in React. You will learn more about them throughout the next sections. As for now, you should know that you can have as many `useState` hooks as you want in one or multiple components, and that state can be anything from a JavaScript string (like in this case) to a more complex data structure such as an array or object.
+
+There is one last thing that might seem odd: The Search component's function runs from the top for every rendering, so you may think that `useState('')` starts with an empty string every time. However, React only uses the initial state for the initial rendering. It keeps the state in its own memory next to each component instance, and whenever the component re-renders, the `useState` hook returns the most recent state from there. Once a component isn't displayed anymore, its state is gone too.
 
 ### Exercises:
 
-* Compare your source code against the author's [source code](https://tinyurl.com/4dy7s74t).
-  * Recap all the [source code changes](https://tinyurl.com/mryfs8pm) from this section.
-  * Optional: If you are using TypeScript, check out the author's source code [here](https://bit.ly/4bn9DSm).
+* Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_state).
+  * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_handler-function...2026_state) from this section.
+  * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_state-ts).
 * Read more about [React's useState Hook](https://www.robinwieruch.de/react-usestate-hook/).
-* Optional: Read more about [JavaScript array destructuring](https://mzl.la/3ncC7WI).
+* Read more about [JavaScript array destructuring](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring#array_destructuring).
+* Install the [React Developer Tools](https://react.dev/learn/react-developer-tools) for your browser. Then open the "Components"-tab in the browser's developer tools, select the Search component, and watch its state while you type into the input field.
+* Optional: Read more about [why Strict Mode renders every component twice](https://react.dev/reference/react/StrictMode#fixing-bugs-found-by-double-rendering-in-development).
 
 ### Interview Questions:
 
-* Question: What is useState in React?
-  * Answer: useState is a React hook that allows function components to manage and update state.
-* Question: How do you use useState to declare state in a function component?
-  * Answer: `const [state, setState] = useState(initialState);`
-* Question: What triggers a re-render in React?
-  * Answer: State changes or prop updates can trigger a re-render in React.
-* Question: What is the purpose of the initial state in useState?
-  * Answer: It sets the initial value of the state variable and only applies during the first render.
-* Question: How do you update state using useState?
-  * Answer: Use the second entry returned by useState to update the state.
-* Question: Does calling setState trigger an immediate re-render?
-  * Answer: No, React batches state updates and performs re-renders asynchronously for performance reasons.
-* Question: What is the difference between using multiple useState calls and a single useState call with an object?
-  * Answer: Using multiple calls creates independent state variables, while a single call with an object allows you to manage multiple state values within one variable.
-* Question: Can you directly mutate the state variable obtained from useState?
-  * Answer: No, you should always use the setState function to update the state in a immutable way.
-* Question: Does updating state always trigger a re-render?
-  * Answer: Yes, updating state with setState triggers a re-render of the component.
+* Question: What is the difference between props and state?
+  * Answer: Props are used to pass information down from a parent component to a child component. State is used for information that changes over time.
+* Question: Why can't you use a normal variable instead of state in a component?
+  * Answer: React doesn't know when a normal variable changes, so it doesn't render the component again. The variable would also start with its first value again whenever the component function runs.
+* Question: What does `useState` return?
+  * Answer: An array with two entries: the current state and the state updater function.
+* Question: Which components re-render when state changes?
+  * Answer: The component which manages the state and all its descendant components.

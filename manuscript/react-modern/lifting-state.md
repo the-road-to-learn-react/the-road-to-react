@@ -1,18 +1,20 @@
 ## Lifting State in React
 
-In this section, we are confronted with the following task: Use the stateful `searchTerm` from the Search component to filter the `stories` by their `title` property in the App component before they are passed as props to the List component. So far, we have learned about how to pass information down explicitly with props and how to pass information up implicitly with callback handlers. However, if you look at the callback handler in the App component, it doesn't come natural to one on how to apply the `searchTerm` from the App component's `handleSearch()` handler as filter to the `stories`.
+In this section, we are confronted with the following task: Use the stateful `searchTerm` from the Search component to filter the `stories` by their `title` property in the App component before they are passed as props to the List component. So far, we have learned how to pass information down with props and how to pass information up with callback handlers. However, if you look at the callback handler in the App component, it's not obvious how to get from the `handleSearch` handler to a filtered list of `stories`.
 
-One solution could be establishing another state in the App component which captures the arriving `searchTerm` in the App component and then uses it for filtering the `stories` before they are passed to the List component as props. However, this adds duplication as a bad practice, because the `searchTerm` would have a state in the Search and App components then. So think about it another way: If the App component is interested in the `searchTerm` state to filter the `stories`, why not instantiate the state in the App component instead of in the Search component in the first place?
+One solution could be to establish another state in the App component which captures the arriving `searchTerm` and then uses it for filtering the `stories` before they are passed to the List component as props. However, this is a bad practice, because it adds duplication: The `searchTerm` would have a state in the Search component and in the App component then. So think about it another way: If the App component is interested in the `searchTerm` state to filter the `stories`, why not create the state in the App component instead of in the Search component in the first place?
 
-We will move the `useState` hook from the Search component to the App component, use the state updater function in the provided callback handler, and use the callback handler in the Search component to pass the event to the parent component. Then, whenever a user types into the input field, the state in the App component will update. Afterward, we will use the new state in the App component to `filter()` the `stories` before they are passed to the List component. The following implementation demonstrates the first part of it:
+We will move the `useState` hook from the Search component to the App component, use the state updater function in the callback handler, and pass the callback handler directly to the input field in the Search component. Then, whenever a user types into the input field, the state in the App component will update. Afterward, we will use the new state in the App component to `filter()` the `stories` before they are passed to the List component.
+
+The following implementation demonstrates the first part of it. In the App component, the state updater function replaces the `console.log()`. In the Search component, there is more to delete than to add: The line with the `useState` hook, the whole `handleChange` function, and the paragraph with "Searching for ..." go away:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
+function App() {
   const stories = [ ... ];
 
 # leanpub-start-insert
-  const [searchTerm, setSearchTerm] = React.useState('');
+  const [searchTerm, setSearchTerm] = useState('');
 # leanpub-end-insert
 
   const handleSearch = (event) => {
@@ -32,41 +34,45 @@ const App = () => {
       <List list={stories} />
     </div>
   );
-};
+}
 
-const Search = (props) => (
-  <div>
-    <label htmlFor="search">Search: </label>
+function Search(props) {
+  return (
+    <div>
+      <label htmlFor="search">Search: </label>
 # leanpub-start-insert
-    <input id="search" type="text" onChange={props.onSearch} />
+      <input id="search" type="text" onChange={props.onSearch} />
 # leanpub-end-insert
-  </div>
-);
+    </div>
+  );
+}
 ~~~~~~~
 
-We learned about the callback handler previously, because it helps us to keep an open communication channel from child component (here: Search component) to parent component (here: App component). Now, the Search component doesn't manage the state anymore, but only passes up the event to the App component via a callback handler after the text is entered into the HTML input field. From there, the App component updates its state. The process of moving state from one component to another, like we did in the last code snippet, is called **lifting state**. Next, you could still display the `searchTerm` again in the App component (from state, when using `searchTerm`) or Search component (from props, when passing the `searchTerm` state down as props).
+If you type into the input field now, you will not see any change on the page. That's fine for the moment, because we don't use the new state yet. The linter tells you the same if you run it: `'searchTerm' is declared but never used`. However, if you see a blank page, and the console says `searchTerm is not defined`, the paragraph with "Searching for ..." is still there in your Search component.
+
+We learned about the callback handler previously, because it helps us to keep an open communication channel from child component (here: Search component) to parent component (here: App component). Now, the Search component doesn't manage the state anymore, but only passes up the event to the App component via a callback handler whenever a user types into the HTML input field. From there, the App component updates its state. The process of moving state from one component to another, like we did in the last code snippet, is called **lifting state**.
 
 ![](images/component-communication.png)
 
-Rule of thumb: Always manage state at a component level where every component that's interested in it is one that either manages the state (using information directly from state, e.g. App component) or a component below the state managing component (using information from props, e.g. List or Search components). If a component below needs to update the state (e.g. Search), pass a callback handler down to it which allows this particular component to update the state above in the parent component. If a component below needs to use the state (e.g. displaying it), pass it down as props.
+Rule of thumb: Manage state in the component where every component that's interested in it is either this component itself (e.g. App component, which uses the information directly from state) or a component below it (e.g. Search and List components, which get the information from props). If a component below needs to use the state (e.g. to display it), pass it down as props. If a component below needs to update the state (e.g. Search), pass a callback handler down to it. By calling it, this component can update the state above in the parent component.
 
-Finally, by managing the search state in the App component, we can filter the `stories` with the stateful `searchTerm` before passing them as `list` prop to the List component. Try it yourself by using the array's built-in `filter()` method in combination with the `stories` and the `searchTerm` before consulting the following implementation:
+Finally, by managing the search state in the App component, we can filter the `stories` with the stateful `searchTerm` before passing them as the `list` prop to the List component. Try it yourself by using the array's built-in `filter()` method in combination with the `stories` and the `searchTerm` before consulting the following implementation:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
+function App() {
   const stories = [ ... ];
 
-  const [searchTerm, setSearchTerm] = React.useState('');
+  const [searchTerm, setSearchTerm] = useState('');
 
   const handleSearch = (event) => {
     setSearchTerm(event.target.value);
   };
 
 # leanpub-start-insert
-  const searchedStories = stories.filter(function (story) {
-    return story.title.includes(searchTerm);
-  });
+  const searchedStories = stories.filter((story) =>
+    story.title.includes(searchTerm)
+  );
 # leanpub-end-insert
 
   return (
@@ -82,10 +88,10 @@ const App = () => {
 # leanpub-end-insert
     </div>
   );
-};
+}
 ~~~~~~~
 
-Here, the [JavaScript array's built-in filter method](https://mzl.la/3BYFAOR) is used to create a new filtered array. The `filter()` method takes a function as an argument, which accesses each item in the array and returns `true` or `false`. If the function returns `true`, meaning the condition is met, the item stays in the newly created array; if the function returns `false`, it's removed:
+Here, the [JavaScript array's built-in filter method](https://mzl.la/3BYFAOR) is used to create a new filtered array. The `filter()` method takes a function as an argument, which receives each item in the array and returns `true` or `false`. If the function returns `true`, meaning the condition is met, the item stays in the newly created array. If the function returns `false`, it's left out:
 
 {title="Code Playground",lang="javascript"}
 ~~~~~~~
@@ -98,38 +104,21 @@ const words = [
   'present'
 ];
 
-const filteredWords = words.filter(function (word) {
-  return word.length > 6;
-});
+const filteredWords = words.filter((word) => word.length > 6);
 
 console.log(filteredWords);
 // ["exuberant", "destruction", "present"]
 ~~~~~~~
 
-The `filter()` method could be made more concise by using an arrow function with an immediate return:
+There are many ways to write the function for the `filter()` method, and it's not always simple to keep a good balance between readability and conciseness. However, I feel like keeping it concise whenever possible keeps it readable most of the time as well. If you prefer the version with curly braces, don't forget the return statement. Without it, the function doesn't return `true` for any story, so your list will be empty, and there will be no error message.
+
+Notice that `searchedStories` is a normal variable and not state. The App component computes it again with every rendering, and because a new `searchTerm` leads to a new rendering, the filtered list is always up to date. So whenever you can compute something from the props and state that you already have, you don't need another state for it.
+
+What's not working very well yet: The `filter()` method checks whether the `searchTerm` is part of the `title` property of each story, but it's case-sensitive. If we search for "react", the "React" story isn't found. Try to fix this problem yourself by making the `filter()` method's condition case-insensitive with the pure force of JavaScript. The following code snippet shows you how to achieve it by lowercasing the `searchTerm` and the `title` of the story:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const App = () => {
-  ...
-
-# leanpub-start-insert
-  const searchedStories = stories.filter((story) =>
-    story.title.includes(searchTerm)
-  );
-# leanpub-end-insert
-
-  ...
-};
-~~~~~~~
-
-That's all to the refactoring steps of the inlined function for the `filter()` method. There are many variations to it -- and it's not always simple to keep a good balance between readability and conciseness -- however, I feel like keeping it concise whenever possible keeps it most of the time readable as well.
-
-What's not working very well yet: The `filter()` method checks whether the `searchTerm` is present as string in the `title` property of each story, but it's case sensitive. If we search for "react", there is no filtered "React" story in your rendered list. Try to fix this problem yourself by making the `filter()` method's condition case insensitive with the pure force of JavaScript. The following code snippet shows you how to achieve it by lower casing the `searchTerm` and the `title` of the story:
-
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-const App = () => {
+function App() {
   ...
 
   const searchedStories = stories.filter((story) =>
@@ -139,39 +128,31 @@ const App = () => {
   );
 
   ...
-};
+}
 ~~~~~~~
 
-Now you should be able to search for "eact", "React", or "react" and see one of two displayed stories. Congratulations, you have just added your first real interactive feature to your application by leveraging state -- to derive a filtered list of stories -- and props -- by passing a callback handler to the Search component.
+Now you should be able to search for "eact", "React", or "react" and see one of the two stories. Congratulations, you have just added the first real interactive feature to your application. It uses state to derive a filtered list of stories, and props to pass a callback handler to the Search component. The next drawing shows all the steps from the key press to the filtered list:
 
 ![](images/state-where.png)
 
-After all, knowing where to instantiate state in React turns out to be an important skill in every React developer's career. The state should always be there where all components which depend on the state can read (via props) and update (via callback handler) it. These are all descendant components of the component which instantiates the state.
+Knowing where to put state turns out to be an important skill in every React developer's career. State should always be managed in a place where all components which depend on it can read it (via props) and update it (via a callback handler). These are the component which manages the state and all its descendant components.
 
 ### Exercises:
 
-* Compare your source code against the author's [source code](https://tinyurl.com/5n77yypj).
-  * Recap all the [source code changes](https://tinyurl.com/3brrw4d6) from this section.
-  * Optional: If you are using TypeScript, check out the author's source code [here](https://bit.ly/49k1Cf9).
+* Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_lifting-state).
+  * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_callback-handlers...2026_lifting-state) from this section.
+  * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_lifting-state-ts).
 * Read more about [lifting state in React](https://www.robinwieruch.de/react-lift-state/).
+* Display the `searchTerm` again, first in the App component and then in the Search component. Where does each of them get it from? Remove it afterward.
+* Put a `console.log()` into each of your components again. Which components re-render now when you type into the input field, and why? Remove the logs afterward.
 
 ### Interview Questions:
 
-* Question: What is lifting state in React?
-  * Answer: Lifting state refers to the practice of moving the state from a child component to its parent component.
-* Question: Why would you lift state in React?
-  * Answer: To share and manage state at a higher level, making it accessible to multiple child components.
-* Question: How do you lift state in React?
-  * Answer: Move the state and related functions to a common ancestor (usually a parent) component.
-* Question: Can multiple child components share the same lifted state?
-  * Answer: Yes, lifting state allows multiple child components to share the same state.
-* Question: What's the advantage of lifting state over using local state in a component?
-  * Answer: Lifting state promotes sharing state among components.
-* Question: What is the role of callbacks in lifting state?
-  * Answer: Callback functions are used to pass data from child to parent components when lifting state.
-* Question: Can a child component modify the state of a parent component directly through a callback handler?
-  * Answer: No, the child component can invoke the callback to notify the parent, and the parent can decide how to update its state.
-* Question: Is it necessary to lift all state to the top-level parent component?
-  * Answer: No, only lift state to a level where it needs to be shared among multiple components.
-* Question: How does lifting state contribute to better component reusability?
-  * Answer: Lifting state allows stateful logic to be concentrated in a common ancestor, making components more reusable.
+* Question: What does lifting state mean?
+  * Answer: Moving state from a component up to a parent component, so that other components can use it too.
+* Question: In which component should you manage state?
+  * Answer: In the component where all other components that are interested in the state are below it. They receive the state as props.
+* Question: How can a child component update the state of its parent component?
+  * Answer: The parent component passes a callback handler as a prop to it. The child component calls it, and the callback handler uses the state updater function in the parent component.
+* Question: Why is `searchedStories` not managed as state?
+  * Answer: Because it can be computed from the `stories` and the `searchTerm` with every rendering.

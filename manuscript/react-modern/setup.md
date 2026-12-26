@@ -1,39 +1,31 @@
 ## Setting up a React Project
 
-In The Road to React, we'll use [Vite](https://bit.ly/3BsG1TH) to set up our React application. Vite--a French word meaning quick--is a modern build tool for contemporary web frameworks (e.g. React). It comes with sensible defaults (read: built-in configuration) while remaining highly extensible for specific use cases (e.g. SVGs, linting, TypeScript, server-side rendering).
+In The Road to React, we'll use [Vite](https://bit.ly/3BsG1TH) to set up our React application. Vite, a French word which translates to "quick", is a modern build tool for web frameworks and libraries (e.g. React). It comes with sensible defaults (read: built-in configuration) and can be extended for specific use cases (e.g. SVGs, linting, TypeScript) later on. The core of Vite consists of two parts. The development server runs your React application on your local machine while you are working on it (read: development environment). The bundler outputs highly optimized files for the application that your users will see in the end (read: production environment). What matters for a React beginner here: You can start learning React without getting distracted by the tooling around it. That's why Vite is the perfect partner for learning React.
 
-The core of Vite consists of:
+There are two ways to create a React project with Vite. The way I would recommend is creating the project on your local machine, because then you can work on it in your own editor. If you cannot or don't want to install anything, you can use an [online editor](https://vite.new/react) instead. The link opens a new React project with Vite on StackBlitz. It installs and starts the project for you, so you can jump to the project structure below.
 
-* A development server, which allows you to run your React application locally (read: development environment).
-* A bundler, which generates highly optimized files for production-ready deployment (read: production environment).
-
-For React beginners, the key benefit of Vite is that it enables you to focus solely on learning React without being distracted by complex tooling. This makes Vite the perfect partner for getting started with React.
-
-There are two ways to create a React project with Vite:
-
-* Using an [online template](https://bit.ly/3RPAZWz) -- You can choose either React (recommended for this book) or React with TypeScript (for advanced users, requiring manual type implementation). This option lets you work online without setting up a local environment.
-* Setting up Vite locally (recommended) -- This method involves creating a React project with Vite on your local machine and working in your preferred IDE (e.g. VSCode).
-
-Since the online template works out of the box, we'll focus on setting up Vite on your local machine in this section. In a previous section, you installed Node and npm. The latter allows you to install third-party dependencies (read: libraries, frameworks, etc.) from the command line.
-
-To get started, open your command line tool and navigate to the folder where you want to create your React project. Here's a quick crash course on command-line navigation:
+Since the online editor works out of the box, we will focus on the setup for your local machine in this section. In the previous section, you installed Node and npm. The latter enables you to install third-party dependencies (read: libraries, frameworks, etc.) from the command line. So open your command line tool and move to a folder where you want to create your React project. As a crash course for navigating on the command line:
 
 * use `pwd` (on Windows: `cd`) to display the current folder
 * use `ls` (on Windows: `dir`) to display all folders and files in the current folder
 * use `mkdir <folder_name>` to create a folder
 * use `cd <folder_name>` to move into a folder
-* use `cd ..` to move outside of a folder
+* use `cd ..` to move one folder up
 
-After navigating to the folder where you want to create your React project, enter the following command. We'll refer to this project as *hacker-stories*, but feel free to choose any name you like.
+After navigating to the folder where you want to create your React project, type the following command. We'll refer to this project as *hacker-stories*, but you may choose any project name you like:
 
 {title="Command Line",lang="text"}
 ~~~~~~~
 npm create vite@latest hacker-stories -- --template react
 ~~~~~~~
 
-Optionally, you can choose a React + TypeScript project if you feel confident. Check Vite's installation website for instructions on setting up a React + TypeScript project. This book includes a TypeScript section later; however, it does not provide step-by-step guidance on converting JavaScript to TypeScript. Instead, at the end of each section, you'll find an alternative TypeScript implementation.
+If npm asks whether it's okay to install `create-vite`, confirm it by pressing enter. Afterward, Vite asks you a few questions. You can select an answer with the arrow keys and confirm it with enter. These are the answers for this book:
 
-Next, follow the command line instructions to navigate into the project folder, install all third-party dependencies, and run the project locally on your machine:
+* **Which linter to use?** Oxlint, which is already selected. A linter checks your code for common mistakes. The alternative ESLint does the same job, but it comes with another configuration file and other messages.
+* **Add Vite DevTools?** No, which is already selected. These are additional tools for looking into Vite itself. We won't need them.
+* **Install with npm and start now?** No, which means that you have to switch from *Yes* to *No* here. With *Yes*, Vite would install and start the project for you, so you could skip the three commands below. However, it's good to know them, so let's run them ourselves.
+
+If a newer version of Vite asks you something else, go with the answer that's already selected. In the end, the command line shows you what to do next: navigate into the project's folder, install all the third-party dependencies of the project, and run it on your machine:
 
 {title="Command Line",lang="text"}
 ~~~~~~~
@@ -42,47 +34,47 @@ npm install
 npm run dev
 ~~~~~~~
 
-The command line will output a URL where your project is running in the browser. Open the browser, navigate to the provided URL, and verify that the React project is displayed correctly.
-
-Additionally, please check in your *package.json* file whether you are on the latest React version. At the time of writing, Vite comes with React 18, but there is already React 19 out there. If you want to use React 19, you can manually upgrade React in your project.
+The installation may take a moment. Don't worry if npm prints a few lines which start with `npm warn`. Only a line which starts with `npm error` tells you that something went wrong. After the last command, the command line should output a URL where you can find your project running in the browser:
 
 {title="Command Line",lang="text"}
 ~~~~~~~
-npm install react@latest react-dom@latest
+VITE v8.4.6  ready in 1290 ms
+
+Local:   http://localhost:5173/
 ~~~~~~~
 
-If you are using React with TypeScript, you also need to update the React's types:
+Open the browser with the given URL and verify that you can see the React project running there. It's a demo page from Vite with a few logos, a button which counts your clicks, and some links.
 
-{title="Command Line",lang="text"}
-~~~~~~~
-npm install --save-dev @types/react@latest @types/react-dom@latest
-~~~~~~~
+Note that the command line doesn't accept a new command now, because the development server is still running in there. Keep it running while you are working on your project. If you need to run another command, open a second command line (in VSCode: *Terminal* and then *New Terminal* again) and navigate to your project's folder there. If you want to stop the development server, press `Control + C`. And if you want to start it again the next day, navigate to your project's folder and run `npm run dev`. You don't need the other commands again.
 
-We will continue developing this project in the next sections; however, for the remainder of this section, we will explore the project structure and scripts (e.g. `npm run dev`).
+Optionally, you can use TypeScript from the start if you already feel confident with it. In this case, use `--template react-ts` instead of `--template react` for the first command. The book itself uses JavaScript until we get to the TypeScript section, but you will find the same code in TypeScript at the end of each section with code changes.
 
-### Exercises:
+If you decided to use Git, this is the moment to go back to the previous section and to run the commands for your new project, starting with `git init`.
 
-* Read more about [how to start a React project](https://www.robinwieruch.de/react-starter/).
+We will continue developing this project in the next sections. For the rest of this section, we will go through the project structure and the scripts (e.g. `npm run dev`).
 
 ## Project Structure
 
-First, let's open the application in an editor/IDE. If you're using VSCode, simply type `code .` in the command line. The following folder structure (or a variation of it, depending on the Vite version) should be displayed:
+First, let's open the project in your editor. In VSCode, select *File* and then *Open Folder* from the menu bar and choose the *hacker-stories* folder. If you open a new terminal in VSCode afterward, it already starts in this folder, so you can run `npm run dev` there in case the development server isn't running anymore. This is the folder structure that you should see, or a variation of it depending on the Vite version:
 
 {title="Project Structure",lang="text"}
 ~~~~~~~
 hacker-stories/
 --node_modules/
 --public/
-----vite.svg
+----favicon.svg
+----icons.svg
 --src/
 ----assets/
+------hero.png
 ------react.svg
+------vite.svg
 ----App.css
 ----App.jsx
 ----index.css
 ----main.jsx
 --.gitignore
---eslint.config.js
+--.oxlintrc.json
 --index.html
 --package-lock.json
 --package.json
@@ -90,19 +82,23 @@ hacker-stories/
 --vite.config.js
 ~~~~~~~
 
-This is a breakdown of the most important folders and files:
+There are three files which matter for us in the beginning. In the order in which they are used:
 
-* **package.json:** This file shows you a list of all third-party dependencies (read: node packages which are located in the *node_modules/* folder) and other essential project configurations related to Node/npm.
-* **package-lock.json:** This file indicates npm how to break down (read: resolve) all node package versions and their internal third-party dependencies. We'll not touch this file.
-* **node_modules/:** This folder contains all node packages that have been installed. Since we used Vite to create our React application, there are various node modules (e.g. React) already installed for us. We'll not touch this folder.
-* **.gitignore:** This file indicates all folders and files that shouldn't be added to your git repository when using git, as such files and folders should be located only on your local machine. The *node_modules/* folder is one example. It is enough to share the *package.json* and *package-lock.json* files with other developers in the team, so they can install dependencies on their end with `npm install` without having to share the entire *node_modules/* folder with everybody.
-* **vite.config.js:** A file to configure Vite. If you open it, you should see Vite's React plugin showing up there. If you would be running Vite with another web framework, the other framework's Vite plugin would show up. In the end, there are many more things that can optionally be set up here.
-* **public/:** This folder holds static assets for the project like a [favicon](https://bit.ly/3QvRupG) which is used for the browser tab's thumbnail when starting the development server or building the project for production.
-* **index.html:** The HTML that is displayed in the browser when starting the project. If you open it, you shouldn't see much content though. However, you should see a script tag which links to your source folder where all the React code is located to output HTML/CSS in the browser.
+* **index.html:** The HTML that is displayed in the browser when starting the project. If you open it, you shouldn't see much content though. However, you should see a script tag which links to the next file.
+* **src/main.jsx:** The entry point to the React world. We will have a closer look at this file in a later section.
+* **src/App.jsx:** The file where we will implement our React components. It will be used for your entire application in the beginning, but later you may want to split up your React components into multiple files, where each file maintains one or more components on its own. We will get to this point later.
 
-In the beginning, everything you need is located in the *src/* folder. The main focus is on the *src/App.jsx* file, where React components are implemented. This file will serve as the foundation for your application, but later on, you may want to split your React components into multiple files, with each file managing one or more components. We'll get to that point eventually.
+And this is a breakdown of the other folders and files. You don't need to remember all of it:
 
-Additionally, you'll find a src/main.jsx file, which serves as the entry point to the React world. You'll become more familiar with this file in later sections. There are also src/index.css and src/App.css files to style your overall application and components, both of which come with default styles when you open them. You'll modify these later as well.
+* **package.json:** This file shows you a list of all third-party dependencies (read: node packages, which are located in the *node_modules/* folder) and other essential project configuration related to Node and npm.
+* **package-lock.json:** This file tells npm the exact version of every node package that has been installed. We'll not touch this file.
+* **node_modules/:** This folder contains all node packages that have been installed. Since we used Vite to create our React application, there are various node packages (e.g. React) already installed for us. We'll not touch this folder.
+* **.gitignore:** This file lists all folders and files that shouldn't be added to your Git repository, because they should only be located on your local machine. The *node_modules/* folder is one example. It is enough to share the *package.json* and *package-lock.json* files with other developers on the team, so they can install the dependencies on their end with `npm install` without having to share the entire *node_modules/* folder with everybody.
+* **vite.config.js:** A file to configure Vite. If you open it, you should see Vite's React plugin showing up there. If you used Vite with another framework, you would see the plugin of this framework instead.
+* **.oxlintrc.json:** A file to configure Oxlint, the linter that we chose when creating the project.
+* **public/:** This folder holds static files for the project, like a [favicon](https://bit.ly/3QvRupG) which is shown in the browser's tab.
+* **src/index.css** and **src/App.css:** The files to style your overall application and its components. Both come with styles for the demo page.
+* **src/assets/:** The images of the demo page.
 
 ## npm Scripts
 
@@ -110,34 +106,54 @@ After you have learned about the folder and file structure of your React project
 
 {title="package.json",lang="javascript"}
 ~~~~~~~
-"dev": "vite",
-"build": "vite build",
-"lint": "eslint .",
-"preview": "vite preview"
+{
+  ...
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "oxlint",
+    "preview": "vite preview"
+  },
+  ...
+}
 ~~~~~~~
 
-These scripts are executed with the `npm run <script>` command in an IDE-integrated terminal or your standalone command line tool. The commands are as follows:
+These scripts are executed with the `npm run <script>` command on the command line, always in the project's folder. The commands are as follows:
 
 {title="Command Line",lang="text"}
 ~~~~~~~
 # Runs the application locally for the browser
 npm run dev
 
-# Lint the application locally for code style errors
+# Checks the code for common mistakes
 npm run lint
 
 # Builds the application for production
 npm run build
+
+# Runs the production-ready build locally
+npm run preview
 ~~~~~~~
 
-Another command from the previous npm scripts called `preview` can be used to run the production-ready build on your local machine for testing purposes. In order to make it work, you have to execute `npm run build` before running `npm run preview`. Essentially `npm run dev` and `npm run preview` (after `npm run build`) should give the identical output in the browser. However, the former is not optimized for production and should exclusively be used for the local development of the application.
+The lines which start with a `#` are only comments, so you don't need to type them. You already know the first command. Whenever we change something in our source code throughout the coming sections, make sure to check the result in your browser to get visual feedback. The second command prints the mistakes that the linter finds in your code. For our new project, the output should be `Found 0 warnings and 0 errors.`
+
+The last two commands belong together. While `npm run build` creates the production-ready files, `npm run preview` allows you to test them on your local machine. In order to make it work, you have to execute `npm run build` before running `npm run preview`, otherwise the browser will tell you that it cannot find the page. Both `npm run dev` and `npm run preview` should show you the same application in the browser. However, what you see with `npm run dev` is not optimized for production, so it should only be used while you are developing the application. We will need the production-ready files when we deploy the application at the end of this book.
 
 ### Exercises:
 
-* Read more about [Vite](https://bit.ly/3BsG1TH).
+* Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_setup).
+  * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_setup-ts).
 * Exercise npm scripts:
-  * Start your React application with `npm run dev` on the command line and check it out in the browser.
-    * Exit the command on the command line by pressing `Control + C`.
-  * Run the `npm run build` script and verify that a *dist/* folder was added to your project. Note that the build folder can be used later on to deploy your application. Afterward, run `npm run preview` to see the production-ready application in the browser.
-* Every time we change something in our source code throughout the coming sections, make sure to check the output in your browser for getting visual feedback. Use `npm run dev` to keep your application running.
-* Optional: If you use git and GitHub, add and commit your changes after every section of the book.
+  * Start your React application with `npm run dev` on the command line and check it out in the browser. Stop it by pressing `Control + C` and see what the browser shows when you reload the page.
+  * Run the `npm run build` script and verify that a *dist/* folder was added to your project. Afterward, run `npm run preview` and open the URL from the command line to see the production-ready application in the browser.
+* Optional: Read more about [getting started with Vite](https://bit.ly/3RPAZWz).
+* Optional: Read more about [how to start a React project](https://www.robinwieruch.de/react-starter/).
+
+### Interview Questions:
+
+* Question: What does Vite do for a React application?
+  * Answer: It runs the application with a development server while you are working on it, and it bundles the application into optimized files for production.
+* Question: What is the difference between `npm run dev` and `npm run build`?
+  * Answer: The former starts a development server for working on the application. The latter creates the optimized files for production in the *dist/* folder.
+* Question: Why don't you share the *node_modules/* folder with other developers?
+  * Answer: Because everybody can install the same node packages with `npm install`. The *package.json* and *package-lock.json* files tell npm which packages and versions to install.

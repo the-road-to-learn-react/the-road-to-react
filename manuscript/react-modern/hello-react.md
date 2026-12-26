@@ -2,6 +2,10 @@
 
 In this first part of the book, we'll cover the fundamentals of React, with which we'll create our first React project. The project is called *Hacker Stories*: an application that shows a list of tech stories which you can search through. We will start with a simple list, and then explore new use cases for React by implementing real features like client-side and server-side searching, remote data fetching, and advanced state management, the same way you would develop an actual web application. By the end, you will have a fully running React application that interacts with real-world data.
 
+The following drawing shows the finished application and the sections of the book in which you will build its parts:
+
+![](images/finished-app.png)
+
 ## Hello React
 
 Single-page applications ([SPA](https://bit.ly/3BZOL1o)) became popular with first-generation SPA frameworks like AngularJS (by Google), Ember, Knockout, and Backbone. Using these frameworks made it easier to build web applications that went beyond vanilla JavaScript (read: JavaScript without any library) and jQuery. React, yet another solution for SPAs, was released by Facebook later, in 2013. These days it isn't owned by Facebook (now: Meta) anymore, but by the independent React Foundation.

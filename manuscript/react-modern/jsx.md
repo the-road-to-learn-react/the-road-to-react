@@ -1,12 +1,14 @@
 ## React JSX
 
-Everything returned from a React component will be displayed in the browser. Until now, we only returned HTML from the App component. However, recall that I mentioned the returned output of the App component not only resembles HTML, but it can also be mixed with JavaScript. In fact, this output is called **JSX (JavaScript XML)**, which powerfully combines HTML and JavaScript. Let's see how this works for displaying the variable from the previous section:
+Everything returned from a React component will be displayed in the browser. Until now, we have only returned HTML from the App component. However, the returned output of the App component not only resembles HTML, but can also be mixed with JavaScript. In fact, this output is called **JSX (JavaScript XML)**, which combines HTML and JavaScript. Let's see how this works by defining a variable in the function and by displaying it in the headline:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
-const title = 'React';
-
 function App() {
+# leanpub-start-insert
+  const title = 'React';
+# leanpub-end-insert
+
   return (
     <div>
 # leanpub-start-insert
@@ -19,11 +21,30 @@ function App() {
 export default App;
 ~~~~~~~
 
-Either start your application again with `npm run dev` (or check whether your application still runs) and look for the displayed (read: rendered) `title` in the browser. The output should read "Hello React". If you change the variable in the source code, the browser should reflect that change.
+Check whether your application is still running (or start it again with `npm run dev`) and look for the `title` in the browser. The output should still read "Hello React", but now a part of it comes from a JavaScript variable. If you change the variable in the source code and save the file, the browser should reflect that change without a reload. The feature behind it is called **Hot Module Replacement**: The development server notices that one of our files has changed and replaces only this file in the browser.
 
-Changing the variable in the source code and seeing the change reflected in the browser is not solely connected to React, but also to the underlying development server when we start our application on the command line. Any time one of our files changes, the development server notices it and reloads all affected files for the browser. The bridge between React and the development server which makes this behavior possible is called **React Fast Refresh** (prior to that it was **React Hot Loader**) on React's side and **Hot Module Replacement** on the development server's side.
+Everything in the function's body runs every time the component renders, so the `title` variable gets defined anew every time as well. That's not a problem, but it isn't necessary either, because the variable doesn't need anything from within the function (e.g. a parameter). So we can also define it outside of the component by moving the line to the top of the file:
 
-Next, try to define a HTML input field (read: `<input>` tag) and a HTML label (read: `<label>` tag) in your JSX yourself. It should also be possible to focus the input field when clicking the label either by nesting the input field in the label or by using dedicated HTML attributes for both. The following code snippet will show you the book's implementation of this task and you may be surprised that HTML slightly differs when used in JSX:
+{title="src/App.jsx",lang="javascript"}
+~~~~~~~
+# leanpub-start-insert
+const title = 'React';
+# leanpub-end-insert
+
+function App() {
+  return (
+    <div>
+      <h1>Hello {title}</h1>
+    </div>
+  );
+}
+
+export default App;
+~~~~~~~
+
+As a React developer, you will come across both scenarios: variables (and functions) defined outside and within a component. As a rule of thumb: If a variable does not need anything from within the function component's body, then define it outside of the component. If it does, it has to be defined inside.
+
+Next, try to define an HTML input field (read: `<input>` tag) and an HTML label (read: `<label>` tag) below the headline yourself. It should also be possible to focus the input field when clicking the label, either by nesting the input field in the label or by using dedicated HTML attributes for both. The following code snippet will show you the book's implementation of this task, and you may be surprised that JSX slightly differs from HTML:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -45,17 +66,26 @@ function App() {
 export default App;
 ~~~~~~~
 
-For our input field and label combination, we specified three HTML attributes: `htmlFor`, `id`, and `type`. The `type` attribute is kinda mandatory and has nothing to do with focusing the input field when clicking the label. However, while `id` and `type` should be familiar from native HTML, `htmlFor` might be new to you.
+There are two differences. First, every tag has to be closed in JSX. In HTML, it's fine to write `<input id="search" type="text">`. If you did the same in JSX, you have just seen your first error message, which covers the whole page:
 
-The `htmlFor` reflects the `for` attribute in vanilla HTML. You may be wondering why this attribute differs from native HTML. JSX replaces a handful of internal HTML attributes caused by internal implementation details of React itself. However, you can find all the [supported HTML attributes](https://bit.ly/2Z42zcK) in React's documentation. Since JSX is closer to JavaScript than to HTML, React uses the [camelCase](https://bit.ly/3jljQFn) naming convention. Expect to come across more JSX-specific attributes like `className` and `onClick` instead of `class` and `onclick`, as you learn more about React.
+{title="Browser",lang="text"}
+~~~~~~~
+[PARSE_ERROR] Expected corresponding JSX closing tag for 'input'.
+~~~~~~~
 
-When using HTML in JSX, React internally translates all HTML attributes to JavaScript where certain words such as `class` or `for` are reserved during the rendering process. Therefore React came up with replacements such as `className` and `htmlFor` for them. However, once the actual HTML is rendered for the browser, the attributes get translated back to their native variant.
+The `/` at the end of the `<input />` tag fixes it. If you haven't made this mistake, remove the `/` for a moment to see the error message, and then put it back. We will talk more about such messages in the next section.
+
+Second, for our input field and label combination, we specified three attributes: `htmlFor`, `id`, and `type`. While `id` and `type` should be familiar from native HTML, `htmlFor` might be new to you. It's the `for` attribute from HTML, which connects the label with the `id` of the input field.
+
+You may be wondering why this attribute has another name. JSX is closer to JavaScript than to HTML, because all the attributes become the properties of a JavaScript object. In JavaScript, there are a few reserved words, for example `for` (known from the for-loop) and `class`, so no variable can have one of these names. That's why React uses `htmlFor` and `className` for them. Once the actual HTML is rendered for the browser, you will see the native attributes again:
 
 ![](images/rendering-jsx.png)
 
-We will revisit the HTML input field and its label for further implementation details with JavaScript later. For now, in order to contrast how HTML and JavaScript are used in JSX, let's use more complex JavaScript data types in JSX. Instead of defining a JavaScript string primitive like `title`, define a JavaScript object called `welcome` which has a `title` (e.g. `'React'`) and a `greeting` (e.g. `'Hey'`) as properties. Afterward, try to render both properties of the object in JSX side by side in the `<h1>` tag.
+If you use `for` anyway, the label still works, but React tells you about the right name with a message in the browser's developer tools. For attributes which consist of more than one word, React uses the [camelCase](https://bit.ly/3jljQFn) naming convention, so expect to come across attributes like `onClick` instead of `onclick` as you learn more about React. You can find all the [supported HTML attributes](https://react.dev/reference/react-dom/components/common) in React's documentation.
 
-The following code snippet will show you the solution to the task. Before we have defined a JavaScript string primitive to be displayed in the App component. Now, the same can be done with a JavaScript object by accessing its properties within JSX:
+We will revisit the HTML input field and its label later. For now, let's use a more complex JavaScript data type in JSX. Instead of the string `title`, define a JavaScript object called `welcome` which has a `greeting` (e.g. `'Hey'`) and a `title` (e.g. `'React'`) as properties. Afterward, try to render both properties of the object in JSX side by side in the `<h1>` tag.
+
+The following code snippet will show you the solution to the task. The `title` variable is gone, because the object replaces it. We can access the properties of the object within the curly braces:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -84,7 +114,9 @@ function App() {
 export default App;
 ~~~~~~~
 
-While HTML can be used almost (except for the attributes) in its native way in JSX, everything in curly braces can be used to interpolate JavaScript in it. For example, you could define a function that returns the title and execute it within the curly braces:
+What happens if you render the whole object by using `{welcome}` in the headline? Try it yourself, but don't be surprised: The page will be blank. React can display strings and numbers, but it doesn't know how to display an object. Undo this change, and "Hey React" should show up again.
+
+So everything in curly braces is JavaScript. To be more precise, you can use everything there that results in a value (read: a JavaScript expression), for example a variable, a calculation like `{1 + 1}`, or a function call. An if-statement, on the other hand, doesn't result in a value, so you cannot use it there. Let's try it with a function. Replace the `welcome` object with a function that returns the title, and call this function within the curly braces:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -110,42 +142,104 @@ function App() {
 export default App;
 ~~~~~~~
 
-JSX is a syntax extension to JavaScript. In the past, JavaScript files which made use of JSX [had to use](https://bit.ly/3tT0DDD) the *.jsx* instead of the *.js* extension. However, these days several build tools (read: compiler/bundler) [can be configured to acknowledge JSX in a .js file](https://www.robinwieruch.de/minimal-react-webpack-babel-setup/). If they are configured this way, they will transpile JSX to JavaScript. Tools like Vite embrace the *.jsx* extension though, because it makes it more explicit for developers.
+The browser itself doesn't understand JSX. That's why Vite translates it to JavaScript before the browser gets to see it. In a simplified version, this is what happens to our headline from the beginning:
 
 {title="Code Playground",lang="javascript"}
 ~~~~~~~
-const title = 'React';
+// the JSX that we write ...
+<h1>Hello {title}</h1>
 
-// JSX ...
-const myElement = <h1>Hello {title}</h1>;
+// ... gets translated to JavaScript by Vite
+jsx('h1', { children: ['Hello ', title] })
 
-// ... gets transpiled to JavaScript
-const myElement = React.createElement('h1', null, `Hello ${title}`);
-
-// ... gets rendered as HTML by React
+// ... and gets rendered as HTML by React
 <h1>Hello React</h1>
 ~~~~~~~
 
-JSX enables developers to express what should be rendered by mixing up HTML with JavaScript. Whereas the previous way of thinking was to decouple markup (read: HTML) from logic (read: JavaScript), React puts all of it together as one unit in a React component. As you can see from the last code snippet, React does not require you to use JSX at all, instead it's possible to use methods like `createElement()`. However, most people find it more intuitive to use JSX for its declarative nature instead of using JavaScript methods (here: methods offered by React) which only allow one to express the UI imperatively.
+The `jsx()` function comes with React and gets imported automatically. You could write your components with such functions yourself, so React does not require you to use JSX at all. However, most people find JSX more intuitive, because it looks like the HTML that shows up in the browser. JSX is also the reason why our file has the *.jsx* extension instead of *.js*: The extension tells Vite and your editor that there is JSX in the file.
 
-Initially invented for React, JSX gained popularity in other modern libraries and frameworks as well. These days, it's not strictly coupled to React, but people are usually connecting it to React. Anyway, [JSX is one of my favorite things when being asked about React](https://bit.ly/3aZbdM0). Without any extra templating syntax (except for the curly braces), we are able to use JavaScript in HTML. Every JavaScript data structure, from primitive to complex, can be used within HTML with the help of JSX.
+Whereas the previous way of thinking was to decouple markup (read: HTML) from logic (read: JavaScript), React puts both together as one unit in a React component. JSX was initially invented for React, but these days other libraries use it as well. Anyway, JSX is one of my favorite things about React. Without any extra templating syntax (except for the curly braces), we are able to use JavaScript in HTML.
 
 ### Exercises:
 
-* Compare your source code against the author's [source code](https://tinyurl.com/apb9nnbj).
-  * Recap all the [source code changes](https://tinyurl.com/v8zcahje) from this section.
-  * Optional: If you are using TypeScript, check out the author's source code [here](https://bit.ly/3SukC3A).
-* Beginner: Read more about [JavaScript Variables](https://www.robinwieruch.de/javascript-variable/).
-  * Beginner: Define more primitive and complex JavaScript data types and render them in JSX.
-  * Advanced: Try to render a JavaScript array in JSX by using the array's built-in `map()` method to return JSX for each item in the list. If it's too complicated, don't worry, because you will learn more about this in the next section.
+* Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_jsx).
+  * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_meet-the-react-component...2026_jsx) from this section.
+  * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_jsx-ts).
+* Read more about [JavaScript variables](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Variables) if you are not sure about the difference between `const` and `let`.
+* Render more JavaScript values in JSX: a number, a boolean, `null`, and an array of strings. Which of them show up in the browser?
+  * Optional: Try to render a JavaScript array in JSX by using the array's built-in `map()` method to return JSX for each item in the list. If it's too complicated, don't worry, because you will learn more about this soon.
 
 ### Interview Questions:
 
-* Question: What is JSX in React?
-  * Answer: JSX is a syntax extension for JavaScript recommended by React for describing what the UI should look like.
-* Question: Can JSX be directly rendered by browsers?
-  * Answer: No, browsers can't understand JSX. It needs to be transpiled to regular JavaScript using tools like Babel.
-* Question: Is JSX mandatory in React?
-  * Answer: No, JSX is not mandatory, but it's a widely used and convenient way to write React components.
-* Question: How do you render a variable in JSX?
-  * Answer: Use curly braces `{}` to embed variables in JSX, like `{myVariable}`.
+* Question: What is JSX?
+  * Answer: A syntax extension for JavaScript which allows us to write HTML in JavaScript and to use JavaScript in this HTML.
+* Question: Does the browser understand JSX?
+  * Answer: No, a tool like Vite translates it to JavaScript before the browser gets to see it.
+* Question: What can you use within the curly braces in JSX?
+  * Answer: Every JavaScript expression (e.g. a variable, a calculation, or a function call), but not a statement like an if-statement.
+* Question: Why is it `htmlFor` and `className` in JSX instead of `for` and `class`?
+  * Answer: Because JSX is closer to JavaScript than to HTML, and `for` and `class` are reserved words in JavaScript.
+
+## When Something Goes Wrong
+
+In the last section, you have seen two mistakes which are part of the daily life of every React developer: an error message that covers the whole page and a page that is blank. Since you are typing all the code yourself, more of them will follow. That's nothing to worry about, because most of the time there is a message which tells you what to do. You just have to know where to look for it.
+
+**There is an error message on the page.** In this case, Vite wasn't able to translate your code, usually because a character is missing or there is one too many. The message comes with the file, the line, and a part of your code. It also shows up on the command line where your development server is running. This is the message for the `<input>` tag without the `/` at the end:
+
+{title="Browser",lang="text"}
+~~~~~~~
+[PARSE_ERROR] Expected corresponding JSX closing tag for 'input'.
+
+[ src/App.jsx:10:7 ]
+
+ 9 |       <input id="search" type="text">
+10 |     </div>
+
+[PARSE_ERROR] Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+
+[ src/App.jsx:12:1 ]
+
+12 | }
+~~~~~~~
+
+I shortened it here, but there are two messages for one mistake, and only the first one helps. So always start with the first message. The numbers tell you where the problem was noticed: line 10, character 7. The mistake itself is often a bit earlier, here in line 9. Once you have fixed it and saved the file, the message disappears on its own.
+
+**The page is blank.** In this case, Vite was able to translate your code, but it failed while it was running in the browser. The message is in the browser's developer tools. Open them with a right-click on the page, select *Inspect*, and go to the *Console* tab. For example, if there is a typo in the name of a variable, let's say `{tilte}` instead of `{title}`, you will find the following message there:
+
+{title="Browser Console",lang="text"}
+~~~~~~~
+Uncaught ReferenceError: tilte is not defined
+~~~~~~~
+
+Next to the message, there is a link to the file and the line of the mistake. Rendering a whole object, like you did in the last section, leads to this message:
+
+{title="Browser Console",lang="text"}
+~~~~~~~
+Uncaught Error: Objects are not valid as a React child
+(found: object with keys {greeting, title}).
+~~~~~~~
+
+Below the red message, there is a yellow one which recommends adding an error boundary. You can ignore it for now.
+
+**The page looks fine, but something is odd.** Have a look at the *Console* tab there as well. React often knows what's wrong without stopping your application. For example, this is what it tells you about the `for` attribute:
+
+{title="Browser Console",lang="text"}
+~~~~~~~
+Invalid DOM property `for`. Did you mean `htmlFor`?
+~~~~~~~
+
+**There is no message at all.** Then go through the following list:
+
+* Did you save the file?
+* Is the development server still running? Check the command line where you started it. If it stopped, start it again with `npm run dev`.
+* Did you reload the page? Sometimes the browser holds on to an old mistake which you have already fixed.
+* Does the linter find something? Run `npm run lint` in a second command line.
+* What's different from the author's version? You will find the link to the source code changes in the exercises at the end of every section with code changes.
+
+If nothing of this helps, copy the message into a search engine or ask an AI what it means. You are most likely not the first person who sees it.
+
+### Exercises:
+
+* Make a few mistakes on purpose and find the message for each of them. Undo every mistake before you continue with the next one:
+  * Remove the closing `</div>` tag. Does the message point to the right line?
+  * Remove the last line with `export default App;`. Does the application show up again when you bring the line back, or do you have to reload the page?
