@@ -2,7 +2,7 @@
 
 We have two interactions in our application: searching the list and removing items from the list. The first one only hides stories for a moment, because they come back when you change the search term. The second one really removes a story from the state. However, the list we are dealing with is still just sample data. What about preparing our application to deal with real data instead?
 
-Usually, the data of a React application comes from a remote server. It takes some time until it arrives, whereas our `stories` are there from the beginning. In this section, we will simulate this delay with our sample data. Later, we will replace the sample data with real data from a remote API (read: a way to ask a server for data).
+Usually, the data of a React application comes from a remote server. It takes some time until it arrives, whereas our `stories` are there from the beginning. In this section, we will simulate this delay with our sample data. Later, we will replace the sample data with real data from a remote API (read: an API on a server).
 
 JavaScript doesn't stop and wait for something that takes time. It starts the task, continues with the next line, and comes back once the task is done. This is called **asynchronous**. The tool for it is a **promise**: an object that stands for a value which will arrive later. If you haven't worked with promises before, take your time for the following example, because all the next sections build on it. You can copy it into the *Console* tab of your browser's developer tools and press enter. The first time, the browser may ask you to allow pasting:
 
