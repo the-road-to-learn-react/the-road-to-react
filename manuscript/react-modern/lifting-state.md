@@ -91,7 +91,7 @@ function App() {
 }
 ~~~~~~~
 
-Here, the [JavaScript array's built-in filter method](https://mzl.la/3BYFAOR) is used to create a new filtered array. The `filter()` method takes a function as an argument, which receives each item in the array and returns `true` or `false`. If the function returns `true`, meaning the condition is met, the item stays in the newly created array. If the function returns `false`, it's left out:
+Here, the [JavaScript array's built-in filter method](https://mzl.la/3BYFAOR) is used to create a new filtered array. The `filter()` method takes a function as an argument, which receives each item in the array and returns `true` or `false`. In our case, the string's built-in `includes()` method checks whether the `searchTerm` is part of the story's `title`. An empty string is part of every string, so you see both stories before you type anything. If the function returns `true`, meaning the condition is met, the item stays in the newly created array. If the function returns `false`, it's left out:
 
 {title="Code Playground",lang="javascript"}
 ~~~~~~~

@@ -53,7 +53,7 @@ function App() {
 }
 ~~~~~~~
 
-You may have noticed that we never call the `App` function ourselves. That's the job of React. When React calls the function of a component to find out what should be displayed in the browser, we say that the component **renders**. This happens for the first time when the application starts (read: initial rendering), but also whenever something changes and the component may have to display something different (read: re-rendering). So keep in mind that everything in the function runs again with every rendering. We will learn more about this later too.
+You may have noticed that we never call the `App` function ourselves. That's the job of React. When React calls the function of a component to find out what should be displayed in the browser, we say that the component **renders**. This happens for the first time when the application starts (read: initial rendering, sometimes called first render), but also whenever something changes and the component may have to display something different (read: re-rendering). So keep in mind that everything in the function runs again with every rendering. We will learn more about this later too.
 
 ### Exercises:
 

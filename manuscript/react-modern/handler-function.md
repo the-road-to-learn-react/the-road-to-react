@@ -4,7 +4,7 @@ We have learned a lot about React components, but there are no interactions yet.
 
 In native HTML, we can [add event handlers](https://mzl.la/2ZbTcYZ) to an element by calling its `addEventListener()` method in JavaScript. In React, we don't have to get hold of the element first, because we can add handlers right where the element is: in JSX.
 
-Between the Search component's function signature and its return statement, where we declared the `stories` in the App component, we can define a function for the change event of the input field. In React, this function is called an **(event) handler**. We'll use an arrow function for it, as for all the other functions that we will define inside of a component. Afterward, the function can be passed to the `onChange` attribute (JSX named attribute) of the HTML input field:
+Between the Search component's function signature and its return statement (the same place where we declared the `stories` in the App component), we can define a function for the change event of the input field. In React, this function is called an **(event) handler**. We'll use an arrow function for it, as for all the other functions that we will define inside of a component. Afterward, the function can be passed to the `onChange` attribute (JSX named attribute) of the HTML input field:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -29,7 +29,7 @@ function Search() {
 }
 ~~~~~~~
 
-Open your application in the browser, open the "Console"-tab in the browser's developer tools, and type into the input field. For every letter, you will see two logs. The first one is a JavaScript object which is called a **synthetic event**. The second one is the current value of the input field. If you have worked with the change event in native HTML before, this may surprise you, because there it only occurs once you leave the input field. In React, it occurs every time the value changes.
+Open your application in the browser, open the *Console* tab in the browser's developer tools, and type into the input field. For every letter, you will see two logs. The first one is a JavaScript object which is called a **synthetic event**. The second one is the current value of the input field. If you have worked with the change event in native HTML before, this may surprise you, because there it only occurs once you leave the input field. In React, it occurs every time the value changes.
 
 React's synthetic event is essentially a wrapper around the [browser's native event](https://mzl.la/30Dk8kt) which makes sure that the event works the same way in every browser. You can use it like a native event, for example to [prevent the native browser behavior](https://www.robinwieruch.de/react-preventdefault/). In native HTML, submitting a form triggers a page refresh. However, in React this page refresh should be prevented, because the developer should take care of what happens next. We will get to it once we have a form in our application. Anyway, if you happen to need access to the native HTML event, you can do so by using `event.nativeEvent`, but after several years of React development, I have never run into this case myself.
 

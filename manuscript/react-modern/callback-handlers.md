@@ -53,7 +53,7 @@ function Search(props) {
 }
 ~~~~~~~
 
-Whenever a user types into the input field now, the function that is passed down from the App component to the Search component runs. You can see it in the browser's developer tools, where the App component logs the value of the input field for every key press. This way, the App component gets to know when a user types into the input field in the Search component. The page itself looks the same as before, because the App component doesn't use this value yet.
+Whenever a user types into the input field now, the function that is passed down from the App component to the Search component runs. You can see it in the browser's developer tools, where the App component logs the value of the input field for every key press. This way, the App component finds out when a user types into the input field in the Search component. The page itself looks the same as before, because the App component doesn't use this value yet.
 
 ![](images/callback-handler-sequence.png)
 

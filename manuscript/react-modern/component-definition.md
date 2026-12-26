@@ -1,6 +1,6 @@
 ## React Component Declaration
 
-We have declared multiple React components so far. Since these components are function components, we can use the different ways of declaring functions in JavaScript for them. So far, we have used a function declaration for each component. However, you have already learned about arrow functions for the array's `map()` method, and a component can be an arrow function too:
+We have declared multiple React components so far. Since these components are function components, we can use the different ways of declaring functions in JavaScript for them. Until now, each component has been a function declaration. However, you have already learned about arrow functions for the array's `map()` method, and a component can be an arrow function too:
 
 {title="Code Playground",lang="javascript"}
 ~~~~~~~

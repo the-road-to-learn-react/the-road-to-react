@@ -1,8 +1,8 @@
 ## React Props
 
-Currently we are using the `list` as a global variable in our project. At the beginning, we used it directly in the App component, and later in the List component. This could work if you only had one global variable, but it isn't maintainable with multiple variables across multiple components (within multiple folders/files). By using so-called props in React, we can pass variables as information from one component to another component. Let's explore how this works.
+Currently, we are using the `list` as a global variable in our project. At the beginning, we used it directly in the App component, and later in the List component. This could work if you only had one global variable, but it isn't maintainable with multiple variables across multiple components (within multiple folders/files). By using so-called props in React, we can pass variables as information from one component to another component. Let's explore how this works.
 
-Before using props for the first time, we'll move the `list` from the global scope into the App component and give it a more self-descriptive name: `stories`. So delete the `list` above the App component and declare the `stories` between the App component's function signature and its return statement. Next, we'll use **React props** to pass the `stories` to the List component:
+Before using props for the first time, we'll move the `list` from the global scope into the App component and give it a more self-descriptive name: `stories`. In the JSX section, we said that a variable which doesn't need anything from within the component should be defined outside of it. We make an exception for the `stories`, because they will change later (e.g. when a user removes one of them), and everything that changes has to be managed in a component. So delete the `list` above the App component and declare the `stories` between the App component's function signature (read: the first line of the function) and its return statement. Next, we'll use **React props** to pass the `stories` to the List component:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -46,7 +46,7 @@ function App() {
 
 The variable is called `stories` in the App component, but we assign it to an attribute called `list` when we use the List component. So the List component will receive it under the name `list`. This looks like an HTML attribute, but because List is our own component, we are free to choose the name.
 
-If you check your browser now, you will see a blank page, and the "Console"-tab in the browser's developer tools says `list is not defined`. That's expected, because the List component still uses the global `list` which isn't there anymore. The next step fixes it: Try to retrieve the `list` in the List component yourself by introducing a parameter in its function signature. If you find the solution yourself, congratulations on passing your first information from one component to another. If not, the following code snippet shows how it works:
+If you check your browser now, you will see a blank page, and the *Console* tab in the browser's developer tools says `list is not defined`. That's expected, because the List component still uses the global `list` which isn't there anymore. The next step fixes it: Try to retrieve the `list` in the List component yourself by introducing a parameter in its function signature. If you find the solution yourself, congratulations on passing your first information from one component to another. If not, the following code snippet shows how it works:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~

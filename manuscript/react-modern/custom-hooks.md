@@ -38,7 +38,7 @@ function App() {
 }
 ~~~~~~~
 
-Nothing has changed in the browser yet, because nobody uses our hook. So next, use it in the App component. The new line replaces the `useState` hook with the `localStorage.getItem()` in it. The whole `useEffect` hook gets deleted in the App component too, because both live in our custom hook now:
+Nothing has changed in the browser, because we don't use our hook yet. So next, use it in the App component. The new line replaces the `useState` hook with the `localStorage.getItem()` in it. The whole `useEffect` hook gets deleted in the App component too, because both live in our custom hook now:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -128,7 +128,7 @@ With the key in place, you can use this new custom hook more than once in your a
 
 ![](images/use-storage-state.png)
 
-If you happen to use the same key more than once, all these hooks share one entry in the local storage. However, they don't share their state. If one of them changes, the others don't notice it before the browser is reloaded. Also keep in mind that the local storage only stores texts. That's fine for our search term, but if you stored a number, you would get a text back after reloading the browser.
+If you happen to use the same key more than once, all these hooks share one entry in the local storage. However, they don't share their state. If one of them changes, the others don't notice it until the page is reloaded. Also keep in mind that the local storage only stores texts. That's fine for our search term, but if you stored a number, you would get a text back after reloading the page.
 
 You've just created your first custom hook. Knowing about custom hooks gives you lots of new options. A custom hook can hide implementation details that should be kept away from a component, can be used in more than one React component, can be a composition of other hooks, and can even be open-sourced as an external library. Using your favorite search engine, you'll notice there are hundreds of React hooks that you could use in your application without worrying about their implementation details.
 

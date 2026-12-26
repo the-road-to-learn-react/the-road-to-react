@@ -182,7 +182,7 @@ Whereas the previous way of thinking was to decouple markup (read: HTML) from lo
 
 ## When Something Goes Wrong
 
-In the last section, you have seen two mistakes which are part of the daily life of every React developer: an error message that covers the whole page and a page that is blank. Since you are typing all the code yourself, more of them will follow. That's nothing to worry about, because most of the time there is a message which tells you what to do. You just have to know where to look for it.
+In the last section, you saw two mistakes which are part of the daily life of every React developer: an error message that covers the whole page and a page that is blank. Since you are typing all the code yourself, more of them will follow. That's nothing to worry about, because most of the time there is a message which tells you what to do. You just have to know where to look for it.
 
 **There is an error message on the page.** In this case, Vite wasn't able to translate your code, usually because a character is missing or there is one too many. The message comes with the file, the line, and a part of your code. It also shows up on the command line where your development server is running. This is the message for the `<input>` tag without the `/` at the end:
 
@@ -236,7 +236,7 @@ Invalid DOM property `for`. Did you mean `htmlFor`?
 * Does the linter find something? Run `npm run lint` in a second command line.
 * What's different from the author's version? You will find the link to the source code changes in the exercises at the end of every section with code changes.
 
-If nothing of this helps, copy the message into a search engine or ask an AI what it means. You are most likely not the first person who sees it.
+If none of this helps, copy the message into a search engine or ask an AI what it means. You are most likely not the first person who sees it.
 
 ### Exercises:
 

@@ -12,7 +12,7 @@ In this section, you will learn about inline handlers as a new fundamental build
 
 Let's implement this feature step by step. At the moment, the `stories` in our App component are just a variable. We can filter the rendered list with the search feature, but the `stories` themselves never change. To be able to change them, we have to make them stateful.
 
-First, move the array out of the App component to the top of the file and rename it to `initialStories`. The old `const stories = [ ... ]` in the App component is gone then. Instead, use the array as the initial state for React's useState Hook, which gives us the current state (`stories`) and the state updater function (`setStories`):
+First, move the array out of the App component to the top of the file and rename it to `initialStories`. It's only the starting point from now on and never changes, so our rule of thumb from the JSX section applies again. The old `const stories = [ ... ]` in the App component is gone then. Instead, use the array as the initial state for React's useState Hook, which gives us the current state (`stories`) and the state updater function (`setStories`):
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -156,7 +156,7 @@ function Item({ item, onRemoveItem }) {
 }
 ~~~~~~~
 
-Clear the input field, so that you can see both stories, and click one of the buttons. The story should disappear from the list. When you reload the browser, it's back, because the stories only live in the state and not in the local storage.
+Clear the input field, so that you can see both stories, and click one of the buttons. The story should disappear from the list. When you reload the page, it's back, because the stories only live in the state and not in the local storage.
 
 The following drawing shows the whole round trip:
 
@@ -166,7 +166,7 @@ When a user clicks the button (1), the Item component calls `onRemoveItem` with 
 
 We didn't need anything new for this feature, only state, props, a handler, and a callback handler. You may have arrived at the same or a similar solution yourself.
 
-Now let's enter the topic of inline handlers. The `handleRemoveItem` handler in the Item component does only one thing: It calls the `onRemoveItem` callback handler with the item. Can we get rid of this extra handler? The first idea could be to pass the callback handler directly to the button, like we did with the `onChange` attribute of the input field:
+Now let's get to the inline handlers. The `handleRemoveItem` handler in the Item component does only one thing: It calls the `onRemoveItem` callback handler with the item. Can we get rid of this extra handler? The first idea could be to pass the callback handler directly to the button, like we did with the `onChange` attribute of the input field:
 
 {title="Code Playground",lang="javascript"}
 ~~~~~~~
@@ -207,7 +207,7 @@ function Item({ item, onRemoveItem }) {
 }
 ~~~~~~~
 
-If your list is still empty from the last try, reload the browser. The button works the same way as with the normal handler, because the code in the arrow function only runs when a user clicks the button. In older code, you may also see `onRemoveItem.bind(null, item)`, which does the same with [JavaScript's bind method](https://mzl.la/3ncEkBu).
+If your list is still empty from the last try, reload the page. The button works the same way as with the normal handler, because the code in the arrow function only runs when a user clicks the button. In older code, you may also see `onRemoveItem.bind(null, item)`, which does the same with [JavaScript's bind method](https://mzl.la/3ncEkBu).
 
 While using an inline handler is more concise than using a normal event handler, it can also be more difficult to debug, because JavaScript logic may be hidden in JSX. It becomes even more verbose if the inline arrow function has more than one line and needs a block body instead of a concise body:
 

@@ -19,7 +19,7 @@ function Search({ search, onSearch }) {
 }
 ~~~~~~~
 
-However, this `<div>` ends up in the HTML of our application, even though nobody needs it there. It's only there to satisfy React. Fortunately, there is another way to return sibling elements side by side. Replace the `<div>` with a **React fragment**, which has to be imported from React:
+However, this `<div>` ends up in the HTML of our application, even though it has no purpose there. Fortunately, there is another way to return sibling elements side by side. Replace the `<div>` with a **React fragment**, which has to be imported from React:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -48,7 +48,7 @@ function Search({ search, onSearch }) {
 }
 ~~~~~~~
 
-A fragment wraps sibling elements into a single top-level element, but the fragment itself doesn't show up in the HTML. See for yourself by inspecting the input field in the "Elements"-tab of your browser's developer tools (in Firefox: "Inspector"-tab). The label and the input field are still there, but the `<div>` around the two of them is gone.
+A fragment wraps sibling elements into a single top-level element, but the fragment itself doesn't show up in the HTML. See for yourself by inspecting the input field in the *Elements* tab of your browser's developer tools (in Firefox: *Inspector* tab). The label and the input field are still there, but the `<div>` around the two of them is gone.
 
 A more popular alternative these days is using fragments in their shorthand version. You may remember the empty tags from the App component that Vite generated for us at the beginning. Since the shorthand version doesn't need an import, remove `Fragment` from the import again:
 
@@ -79,7 +79,7 @@ function Search({ search, onSearch }) {
 }
 ~~~~~~~
 
-So whenever you don't want to introduce an additional element that's only there to satisfy React, you can use fragments as helper "elements". Most of the time, the shorthand version is all you need. Only if you have to give a fragment a `key`, because you are returning more than one element for each item of a list, you need the longer version (e.g. `<Fragment key={item.objectID}>`).
+So whenever you don't want to introduce an additional element that's only there to satisfy React, you can use fragments as helper "elements". Most of the time, the shorthand version is all you need. You only need the longer version (e.g. `<Fragment key={item.objectID}>`) if you have to give a fragment a `key`, because you are returning more than one element for each item of a list.
 
 ### Exercises:
 

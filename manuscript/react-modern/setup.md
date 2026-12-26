@@ -47,7 +47,7 @@ Open the browser with the given URL and verify that you can see the React projec
 
 Note that the command line doesn't accept a new command now, because the development server is still running in there. Keep it running while you are working on your project. If you need to run another command, open a second command line (in VSCode: *Terminal* and then *New Terminal* again) and navigate to your project's folder there. If you want to stop the development server, press `Control + C`. And if you want to start it again the next day, navigate to your project's folder and run `npm run dev`. You don't need the other commands again.
 
-Optionally, you can use TypeScript from the start if you already feel confident with it. In this case, use `--template react-ts` instead of `--template react` for the first command. The book itself uses JavaScript until we get to the TypeScript section, but you will find the same code in TypeScript at the end of each section with code changes.
+Optionally, you can use TypeScript (read: JavaScript extended with types) from the start if you already feel confident with it. In this case, use `--template react-ts` instead of `--template react` for the first command. The book itself uses JavaScript until we get to the TypeScript section, but you will find the same code in TypeScript at the end of each section with code changes.
 
 If you decided to use Git, this is the moment to go back to the previous section and to run the commands for your new project, starting with `git init`.
 
@@ -102,7 +102,7 @@ And this is a breakdown of the other folders and files. You don't need to rememb
 
 ## npm Scripts
 
-After you have learned about the folder and file structure of your React project, let's go through the available commands. All your project-specific commands can be found in your *package.json* file under the `scripts` property. They may look similar to these depending on your Vite version:
+After you have learned about the folder and file structure of your React project, let's go through the available commands. All your project-specific commands can be found in your *package.json* file under the `scripts` property. They may look similar to these depending on your Vite version (the `...` stands for the rest of the file):
 
 {title="package.json",lang="javascript"}
 ~~~~~~~
@@ -143,7 +143,7 @@ The last two commands belong together. While `npm run build` creates the product
 
 * Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_setup).
   * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_setup-ts).
-* Exercise npm scripts:
+* Try the npm scripts yourself:
   * Start your React application with `npm run dev` on the command line and check it out in the browser. Stop it by pressing `Control + C` and see what the browser shows when you reload the page.
   * Run the `npm run build` script and verify that a *dist/* folder was added to your project. Afterward, run `npm run preview` and open the URL from the command line to see the production-ready application in the browser.
 * Optional: Read more about [getting started with Vite](https://bit.ly/3RPAZWz).

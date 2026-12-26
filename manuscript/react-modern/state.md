@@ -1,6 +1,6 @@
 ## React State
 
-While you are not allowed to change React props, because they are only there to pass information from parent to child components, **React state** is there for information that changes over time (read: stateful values). These stateful values are created in a React component as state, can be passed down to child components with props as a vehicle, and can be replaced with a new value by calling a function. When state changes, the component with the state and all its child components will re-render (read: their component functions run again).
+While you are not allowed to change React props, because they are only there to pass information from parent to child components, **React state** is there for information that changes over time (read: stateful values). These stateful values are created in a React component as state, can be passed down to child components with props as a vehicle, and can be replaced with a new value by calling a function. When state changes, the component with the state and all its descendant components will re-render (read: their component functions run again).
 
 ![](images/react-state.png)
 
@@ -34,7 +34,7 @@ function Search() {
 }
 ~~~~~~~
 
-When you try this in the browser, you will see that the text does not appear below the HTML input field after typing into it. The variable changes, but React doesn't know about it, so it has no reason to render the Search component again. And even if it did, the function would run from the top and start with an empty string again. There is no error message in the browser either. Only if you run `npm run lint` on the command line, you will see two warnings, `Cannot reassign variable after render completes` and `Cannot modify local variables after render completes`, with the advice to use state instead.
+When you try this in the browser, you will see that the text does not appear below the HTML input field after typing into it. The variable changes, but React doesn't know about it, so it has no reason to render the Search component again. And even if it did, the function would run from the top and start with an empty string again. There is no error message in the browser either. Only if you run `npm run lint` on the command line will you see two warnings, `Cannot reassign variable after render completes` and `Cannot modify local variables after render completes`, with the advice to use state instead.
 
 However, this approach is not too far away from the actual solution. What's missing is telling React that `searchTerm` is a stateful value. Fortunately, React offers us a function called `useState` for it. We have to import it at the top of the file, and then it replaces the variable from before:
 
@@ -82,11 +82,11 @@ So every component in a React application has one initial rendering followed by 
 
 ![](images/react-lifecycle.png)
 
-Good to know: The current state doesn't change before the next rendering. See for yourself by adding a `console.log(searchTerm)` right after the `setSearchTerm(event.target.value)` in the event handler. When you type "Re" into the input field, you will see an empty line for the first letter and "R" for the second one. The log is always one step behind, because calling the state updater function only tells React to render the component again with a new state. The `searchTerm` variable of the rendering that's already there stays the same. Remove the log afterward.
+Good to know: The current state doesn't change until the next rendering. See for yourself by adding a `console.log(searchTerm)` right after the `setSearchTerm(event.target.value)` in the event handler. When you type "Re" into the input field, you will see an empty line for the first letter and "R" for the second one. The log is always one step behind, because calling the state updater function only tells React to render the component again with a new state. The `searchTerm` variable of the rendering that's already there stays the same. Remove the log afterward.
 
 As an exercise, put a `console.log()` into each of your components, right before the return statement. For example, the App component gets a `console.log('App renders')`, the List component gets a `console.log('List renders')` and so on. When you reload the page in the browser, all the logs should appear, each of them more than once. However, once you type into the HTML input field, only the Search component's log should appear. React only re-renders this component (and all of its potential descendant components) after its state has changed.
 
-So why does every log appear twice, and the one of the Item component even four times? There are four, because there are two items in the list. And the doubling is no mistake in your code. It comes from React's Strict Mode, which is the `<StrictMode>` element around the App component in the *src/main.jsx* file. While you are developing, it lets React run every component function twice, because this makes it easier to find certain bugs. In production, there will be only one log for every rendering. Remove the logs once you are done with the exercise.
+So why does every log appear twice, and the one of the Item component even four times? There are four, because there are two items in the list. And the doubling is no mistake in your code. It comes from Strict Mode, which we have seen around the App component in the *src/main.jsx* file. While you are developing, it lets React run every component function twice, because this makes it easier to find certain bugs. In production, there will be only one log for every rendering. Remove the logs once you are done with the exercise.
 
 The `useState` function is called a **React hook**. A hook is a function whose name starts with `use` and which gives a function component access to a feature of React, in this case to state. It's only one of many hooks provided by React, and this section only scratched the surface of hooks in React. You will learn more about them throughout the next sections. As for now, you should know that you can have as many `useState` hooks as you want in one or multiple components, and that state can be anything from a JavaScript string (like in this case) to a more complex data structure such as an array or object.
 
@@ -99,7 +99,7 @@ There is one last thing that might seem odd: The Search component's function run
   * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_state-ts).
 * Read more about [React's useState Hook](https://www.robinwieruch.de/react-usestate-hook/).
 * Read more about [JavaScript array destructuring](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring#array_destructuring).
-* Install the [React Developer Tools](https://react.dev/learn/react-developer-tools) for your browser. Then open the "Components"-tab in the browser's developer tools, select the Search component, and watch its state while you type into the input field.
+* Install the [React Developer Tools](https://react.dev/learn/react-developer-tools) for your browser. Then open the *Components* tab in the browser's developer tools, select the Search component, and watch its state while you type into the input field.
 * Optional: Read more about [why Strict Mode renders every component twice](https://react.dev/reference/react/StrictMode#fixing-bugs-found-by-double-rendering-in-development).
 
 ### Interview Questions:

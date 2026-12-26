@@ -1,4 +1,4 @@
-## Meet another React Component
+## Meet Another React Component
 
 Components are the foundation of every React application. With a growing React project, you will get more and more components to manage. Each component encapsulates a piece of functionality (e.g. rendering a list of items). So far we've only been using the App component. In the long run, this would end up in one component which is very large and difficult to understand. So instead of making one component larger and more complex over time, we'll split it into multiple components. Therefore, we'll start with a new List component which extracts the list from the App component. Copy the whole `<ul>` element with everything in it from the App component to a new function between the App component and the last line of the file:
 
@@ -52,7 +52,7 @@ function App() {
 }
 ~~~~~~~
 
-The browser should show the same list as before. You've just created your first own React component. It's used like an HTML element, but its name starts with a capital letter. That's how React knows the difference: If you use `<list />` instead, React assumes that it's an HTML element, your list disappears, and there will be a message about it in the browser's developer tools.
+The browser should show the same list as before. You've just created your first React component on your own. It's used like an HTML element, but its name starts with a capital letter. That's how React knows the difference: If you use `<list />` instead, React assumes that it's an HTML element, your list disappears, and there will be a message about it in the browser's developer tools.
 
 With this example in mind, we can see how each component takes care of one task in a larger React project. Extracting a component is something that you will do very often as a React developer, because components tend to grow in size and complexity. Go ahead and extract the label and input elements from the App component into their own Search component. The following code snippet shows how the book would solve this task. Again, the elements are deleted from the App component:
 
@@ -92,7 +92,7 @@ Did you see an error message which says `Adjacent JSX elements must be wrapped i
 
 Also note that the App component uses the Search and List components, although they are defined below it. That's possible because the function of a component only runs when React renders it, and by then the whole file has been read.
 
-Finally, we have three components in our application: App, List, and Search. Generally speaking, a React application consists of many components which are arranged in a hierarchy. The following illustration assumes that we have already extracted an Item component from the List component as well, which helps us to clarify the terms:
+Now we have three components in our application: App, List, and Search. Generally speaking, a React application consists of many components which are arranged in a hierarchy. The following illustration assumes that we have already extracted an Item component from the List component as well, which helps us to clarify the terms:
 
 ![](images/component-tree.png)
 

@@ -29,7 +29,7 @@ function App() {
 }
 ~~~~~~~
 
-The label disappears from the page when you save the file, and there is no error message. That's because the InputWithLabel component doesn't do anything with the text between its tags yet. React passes everything that's between the tags as a prop called `children` to the component. So let's replace the `label` prop with **React's children** prop in the InputWithLabel component:
+The label disappears from the page when you save the file, and there is no error message. That's because the InputWithLabel component doesn't do anything with the text between its tags yet. React passes everything that's between the tags as a prop called `children` to the component. So let's replace the `label` prop with **React's children prop** in the InputWithLabel component:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -59,7 +59,7 @@ function InputWithLabel({
 }
 ~~~~~~~
 
-The label is back, this time with its colon. Now the InputWithLabel element behaves like a native HTML element: Everything that's passed between its tags can be accessed as `children` in the component and be rendered.
+The label is back, this time with its colon. Now the InputWithLabel element behaves like a native HTML element: The component can access everything that's passed between its tags as `children` and render it.
 
 For a text, a `label` prop does the job too. But sometimes you want to have more freedom from the outside regarding what is rendered on the inside of a component. For example, the App component can decide now that the label should be displayed in bold, without any change to the InputWithLabel component:
 

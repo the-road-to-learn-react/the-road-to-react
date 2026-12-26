@@ -163,7 +163,7 @@ Usually it's easy to find a key, because the data comes with an identifier for e
 </ul>
 ~~~~~~~
 
-Usually using an index should be avoided though, because the index is nothing but the position of the item. So it removes the message from the console, but it [comes with the same bugs](https://www.robinwieruch.de/react-list-key/) whenever the order of the items changes (e.g. re-ordering, adding, or removing items). If the list never changes its order in any way, using the index is fine.
+Usually, using an index should be avoided though, because the index is nothing but the position of the item. So it removes the message from the console, but it [comes with the same bugs](https://www.robinwieruch.de/react-list-key/) whenever the order of the items changes (e.g. re-ordering, adding, or removing items). If the list never changes its order in any way, using the index is fine.
 
 So far, we are only displaying the `title` of each item. Go ahead and render the item's `url`, `author`, `num_comments`, and `points` as well. In the special case of the `url`, use an HTML anchor element (read: `<a>` tag) that surrounds the `title`. Try it yourself! The following solution will show you how the book implements this to be prepared for the next sections:
 

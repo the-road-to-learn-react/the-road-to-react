@@ -1,6 +1,6 @@
 ## React DOM
 
-In the last sections, we have defined the List component (e.g. `function List() { ... }`) and used it (e.g. `<List />`). There are different words for both. The function is the **component declaration**, and you write it only *once*. What you use in JSX, `<List />`, is a React **element**. For each element, React creates an **instance** of the component (read: the component gets instantiated). So with *one* declaration you can have *multiple* instances:
+In the last sections, we defined the List component (e.g. `function List() { ... }`) and used it (e.g. `<List />`). There are different words for both. The function is the **component declaration**, and you write it only *once*. What you use in JSX, `<List />`, is a React **element**. For each element, React creates an **instance** of the component (read: the component gets instantiated). So with *one* declaration you can have *multiple* instances:
 
 {title="Code Playground",lang="javascript"}
 ~~~~~~~
@@ -20,7 +20,7 @@ function App() {
 function List() { ... }
 ~~~~~~~
 
-It works the same way for HTML elements: You can use as many `<li>` elements as you want. However, at the very beginning we started with the declaration of the App component, yet never came across its instantiation. It must be somewhere, otherwise the App component and all of its descendant components in the component hierarchy would not render.
+It works the same way for HTML elements: You can use as many `<li>` elements as you want. However, at the very beginning we started with the declaration of the App component, yet never came across its instantiation. It must be somewhere, otherwise the App component and all of its descendant components (read: all the components below it) in the component hierarchy would not render.
 
 Open the *src/main.jsx* file to see the App component's instantiation with the `<App />` element. We don't need to change anything there. The file may differ a bit from your file, but the following snippet shows all the essential aspects of it:
 
@@ -44,7 +44,7 @@ Open the *index.html* file on the side and spot the HTML element whose `id` attr
 
 * First, the browser's built-in `getElementById()` method returns the HTML element that we have seen in the *index.html* file.
 * Second, the `createRoot()` function takes this HTML element and returns a root object. From now on, React is in charge of everything within the HTML element.
-* And third, we call `render()` on the root object with JSX as the argument. Usually that's an instance of the App component.
+* And third, we call `render()` on the root object with JSX as the argument. Usually that's the `<App />` element.
 
 The App component is wrapped in another component called `StrictMode`. It comes from React and doesn't display anything. Instead, **Strict Mode** helps you to find mistakes while you are developing the application. For example, it runs the function of each component twice, so don't be surprised if you see something twice in the browser's developer tools later. This doesn't happen in production.
 
