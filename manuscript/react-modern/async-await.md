@@ -71,7 +71,7 @@ function App() {
 
 If you see "Something went wrong ..." although the request was successful, and the console says `Cannot read properties of undefined (reading 'hits')`, check whether you forgot the `await`. Without it, `result` is the promise itself and not the response.
 
-You may wonder why we didn't make the function of the `useEffect` hook `async`. That's not allowed, because an `async` function always returns a promise, and React doesn't expect a promise from an effect. So whenever you want to use `await` in an effect, put it into a function of its own, like our `handleFetchStories`, and call this function in the effect.
+Why didn't we make the function of the `useEffect` hook `async`? That's not allowed, because an `async` function always returns a promise, and React doesn't expect a promise from an effect. So whenever you want to use `await` in an effect, put it into a function of its own, like our `handleFetchStories`, and call this function in the effect.
 
 Async/await with try/catch is often more readable than then/catch, because there are no callback functions, and the code runs in the order in which you read it. However, using then/catch is fine too. In the end, the whole team working on a project should agree on one syntax.
 

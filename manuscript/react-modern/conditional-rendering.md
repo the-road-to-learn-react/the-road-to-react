@@ -11,7 +11,7 @@ When you reload our application, the page looks as if there were no stories at a
 * Once the data has arrived, set the boolean to `false`.
 * In JSX, show the "Loading ..." text only if `isLoading` is `true`.
 
-In React, we speak of **conditional rendering** whenever we render different JSX based on information (e.g. state, props). Asynchronous data is a good use case for it: At first there is no data, then we are loading it, and in the end we have it at hand to display it. Sometimes loading the data fails, and we receive an error instead. So there are lots of cases to cover for us as developers.
+In React, we speak of **conditional rendering** whenever we render different JSX based on information (e.g. state, props). Asynchronous data is a good use case for it: At first there is no data, then we are loading it, and in the end we have it at hand to display it. Sometimes loading the data fails, and we receive an error instead. So there are lots of cases for us to cover as developers.
 
 Fortunately, one of them is already taken care of. Because the initial state is an empty array, nothing breaks when we filter and map over the list before the data is there. What's missing is the feedback for the user. So let's introduce a new stateful value which tells us whether the data is still loading:
 

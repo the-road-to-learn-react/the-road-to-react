@@ -65,7 +65,7 @@ function App() {
 }
 ~~~~~~~
 
-The `result` is the whole response, and axios puts the JavaScript object with the `hits` into its `data` property. This `data` has nothing to do with the `data` in our `stories` state, they just happen to have the same name. If you forget this change, you will see a blank page, and the console says `Cannot read properties of undefined (reading 'map')`.
+The `result` is the whole response, and axios puts the JavaScript object with the `hits` into its `data` property. This `data` has nothing to do with the `data` in our `stories` state. They just happen to have the same name. If you forget this change, you will see a blank page, and the console says `Cannot read properties of undefined (reading 'map')`.
 
 For a user, the application works the same way. To see that the errors are still covered, add `page=x&` to the `API_ENDPOINT` again, like we did when we used `fetch()` for the first time:
 
@@ -102,7 +102,7 @@ This question is about more than convenience, because every library is code from
   * Answer: By installing it with `npm install` on the command line and importing it in the file where you need it.
 * Question: What is the difference between axios and `fetch()` if the server responds with an error?
   * Answer: The promise from axios rejects, so the error ends up in the `catch()`. The promise from `fetch()` doesn't reject, so you have to check `response.ok` yourself.
-* Question: What speaks for using `fetch()` instead of axios?
+* Question: Why would you use `fetch()` instead of axios?
   * Answer: It comes with the browser, so there is no dependency that you have to install and keep up to date.
 * Question: Why should you add the *package-lock.json* file to your Git repository?
   * Answer: Because it contains the exact versions of all dependencies, so that everybody on the team installs the same ones.

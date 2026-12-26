@@ -214,7 +214,7 @@ function SearchForm({ searchTerm, onSearchInput, searchAction }) {
 
 When a user submits the form, React collects the values of all input fields with a name in a `FormData` object and passes it to our action. This object comes from the browser, and its `get()` method returns the value for a name. If nothing happens when you submit the form, and the console is empty too, compare the `name` of the input field with the one in `formData.get('search')`. If they don't match, there is no value, and our check for an empty term stops the request.
 
-For a user, nothing has changed. You should still be able to search with the button and with the "Enter" key. Note that React resets the input fields of a form after its action has run. Ours keeps its text, because it's a controlled element, so its value comes from React's state.
+The application should behave the same: You can still search with the button and with the "Enter" key. Note that React resets the input fields of a form after its action has run. Ours keeps its text, because it's a controlled element, so its value comes from React's state.
 
 So which version should you use? React recommends the action for new code, but `onSubmit` is not outdated. It gives you access to the event, and you will find it in many existing applications. For the rest of this book, we will continue with the action.
 

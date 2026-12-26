@@ -19,7 +19,7 @@ There are four combinations of the two booleans, but only three of them are vali
 
 You could fix this bug with one more line, a `setIsLoading(false)` in the `catch()` method. Go ahead and try it, but undo it afterward. It works, but you would have to think of it every time you work on this code. It's better if the three states can only change together. So we will let the reducer that we already have manage all of them as one object, which looks like this in the beginning: `{ data: [], isLoading: false, isError: false }`.
 
-The stories will be the `data` property of this object. This means that the reducer has to return such an object for every action. Before we do this, you need to know one JavaScript feature, the [spread operator](https://mzl.la/3jetIkn). It copies all the properties of an object into a new object:
+The stories will be the `data` property of this object. This means that the reducer has to return such an object for every action. Before we do this, you need to know one JavaScript feature, the [spread operator](https://mzl.la/3jetIkn). You have seen it before if you have read the optional part about props handling. It copies all the properties of an object into a new object:
 
 {title="Code Playground",lang="javascript"}
 ~~~~~~~
@@ -147,7 +147,7 @@ function App() {
 
 The name `stories` stands for everything about the stories now, and the list itself is `stories.data`. If you see a blank page and the console says `stories.filter is not a function`, the `.data` is missing in front of the `filter()` method.
 
-You may have noticed that `isLoading` starts with `false` again. Before, it had to start with `true`, because there was no other place that set it when the loading begins. Now there is an action for it, which we dispatch at the beginning of the effect. So the initial state describes the application before anything has happened, and `STORIES_FETCH_INIT` switches the loading indicator on. It also switches off an old error. This will be useful later, when we request stories more than once.
+You may have noticed that `isLoading` starts with `false` now. Before, it had to start with `true`, because there was no other place that set it when the loading begins. Now there is an action for it, which we dispatch at the beginning of the effect. So the initial state describes the application before anything has happened, and `STORIES_FETCH_INIT` switches the loading indicator on. It also switches off an old error. This will be useful later, when we request stories more than once.
 
 Time for the proof. The fake error should still be in place, so reload the page. First you see "Loading ...", and after two seconds you see "Something went wrong ..." and nothing else. The impossible state is gone.
 

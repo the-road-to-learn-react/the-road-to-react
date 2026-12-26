@@ -65,7 +65,7 @@ function storiesReducer(state, action) {
 
 Most reducers use a `switch` statement instead of several if-statements, because it's easier to read once there are more actions. It compares `action.type` with the value after each `case` and runs the code below the one that matches. If there is no match, it runs the code below `default`. If you have used `switch` before, you may miss the `break` at the end of each case. We don't need it, because the `return` already leaves the function.
 
-Nothing has changed in the browser yet, because our reducer isn't used yet. In the App component, replace the `useState` hook for the stories with the `useReducer` hook. This means that the `setStories` function is gone, so we have to replace it in both places where we have used it. Change all of it before you save the file:
+Nothing has changed in the browser, because we don't use the reducer yet. In the App component, replace the `useState` hook for the stories with the `useReducer` hook. This means that the `setStories` function is gone, so we have to replace it in both places where we have used it. Change all of it before you save the file:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -120,7 +120,7 @@ function App() {
 
 The `useReducer` hook looks similar to the `useState` hook. It takes the reducer and the initial state (here: an empty array) as arguments, and returns an array with two entries. The first entry is the current state, which we already know. The second entry is new: Instead of a state updater function, we get a **dispatch function**. To *dispatch* an action means to send it to the reducer.
 
-Did you notice that we never call the `storiesReducer` ourselves? That's the job of React. We only call `dispatchStories` with an action. Then React calls our reducer with the current stories and this action, takes whatever the reducer returns as the new state, and renders the component again. The dispatch function itself returns nothing. As with `useState`, you get the new stories with the next rendering.
+As with the `App` function, we never call the `storiesReducer` ourselves. That's the job of React. We only call `dispatchStories` with an action. Then React calls our reducer with the current stories and this action, takes whatever the reducer returns as the new state, and renders the component again. The dispatch function itself returns nothing. As with `useState`, you get the new stories with the next rendering.
 
 If you see "Something went wrong ..." on the page now, check the console. If it says `setStories is not defined`, there is still an old `setStories` in your effect.
 

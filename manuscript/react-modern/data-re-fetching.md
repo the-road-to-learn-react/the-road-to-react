@@ -145,13 +145,13 @@ function App() {
 }
 ~~~~~~~
 
-The feature works, but it isn't perfect yet. If you type quickly, there are several requests on their way at the same time, and nobody guarantees that their responses arrive in the same order. In the following drawing, a user has already typed "Re" (1) and adds a "d" (2). The response for "Red" is fast and shows up in the list (3). The response for "Re" is slow and arrives afterward (4), so it replaces the newer stories:
+The feature works, but it isn't perfect yet. If you type quickly, there are several requests on their way at the same time, and there is no guarantee that their responses arrive in the same order. In the following drawing, a user has already typed "Re" (1) and adds a "d" (2). The response for "Red" is fast and shows up in the list (3). The response for "Re" is slow and arrives afterward (4), so it replaces the newer stories:
 
 ![](images/race-condition.png)
 
 Now the input field says "Red", but the list shows the stories for "Re". This is called a **race condition**, and it's a common bug in applications which fetch data. We will not fix it here, but you should know about it. Near the end of the book, there is an optional section about TanStack Query, a library for fetching data which takes care of this problem for you.
 
-There is also a second problem: We are sending a request with every keystroke. If you search for "redux", that's five requests, even though you are only interested in the last one. Many APIs protect themselves against too many requests. They only allow a certain number of them in a certain time, and respond with an error if you send more. This is called [rate limiting](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429). We will take care of this problem soon.
+There is also a second problem: We are sending a request with every key press. If you search for "redux", that's five requests, even though you are only interested in the last one. Many APIs protect themselves against too many requests. They only allow a certain number of them in a certain time, and respond with an error if you send more. This is called [rate limiting](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429). We will take care of this problem soon.
 
 ### Exercises:
 

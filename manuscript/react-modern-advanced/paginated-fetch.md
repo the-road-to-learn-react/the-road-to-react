@@ -168,7 +168,7 @@ function App() {
 
 Now the list grows with every click on the button. If you have sorted the list before, don't look for the new stories at the end, because they are sorted into the list too.
 
-A word of warning before you change the next line of code: When you save the *src/App.jsx* file after you have clicked "More", the last page is suddenly in the list twice, and the console says `Encountered two children with the same key`. This is not a mistake in your code. The development server replaces the file while the application is running, and React runs all effects again. So the last page is fetched again and added to the list again. Reload the page whenever this happens. Your users will never see it, because nobody changes the code of an application in production.
+A word of warning before you change the next line of code: When you save the *src/App.jsx* file after you have clicked "More", the last page is suddenly in the list twice, and the console says `Encountered two children with the same key`. This is not a mistake in your code. The development server replaces the file while the application is running, and React runs all effects again. So the last page is fetched again and added to the list again. Reload the page whenever this happens. Your users will never see it, because it only happens in development.
 
 However, there is a flicker which your users will see. When fetching the next page, the whole list disappears for a moment, because we display "Loading ..." instead of it. Once the request is done, the list comes back, and the user has to scroll down to find the new stories:
 
@@ -290,7 +290,7 @@ function App() {
 }
 ~~~~~~~
 
-Now users can fetch one page after another until there is nothing left. When working with third-party APIs, it's always a good idea to explore what they have to offer. Every API returns different data structures and comes with different features.
+Now users can fetch one page after another until there is nothing left. If the request for the next page fails, `hasMore` stays `false`, so the "More" button is gone until the user submits the search again. When working with third-party APIs, it's always a good idea to explore what they have to offer. Every API returns different data structures and comes with different features.
 
 Our implementation isn't perfect though. Do you remember the race condition, where a slow answer arrives after a newer one? With pages, it gets a bit worse. If a user clicks "More" and searches for something else before the next page has arrived, this page is added to the stories of the new search. And if a user submits the same search term again in this moment, a page can end up in the list twice after the next click on "More". It needs a slow connection and a quick user, but it can happen in production too. We will leave it like this, because taking care of all these cases is what libraries for data fetching are made for. You will see one of them in the TanStack Query section.
 

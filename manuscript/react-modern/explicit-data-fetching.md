@@ -11,7 +11,7 @@ Fetching the data each time someone types into the input field isn't optimal. Mo
 * The button's event handler sets the submitted search by using the current search term.
 * The side-effect should only fetch the data when the submitted search changes.
 
-What's important for this feature is that we need two states: one for the `searchTerm`, which changes with every keystroke, and one for the `search` that a user has submitted. Until now, the `searchTerm` had both jobs. Let's start with the new state. In the beginning, there should be a search for the term from the local storage as before, so we use the `searchTerm` for its initial state. Since there will be two handlers soon, rename `handleSearch` to `handleSearchInput`, also in the JSX, and add a `handleSearchSubmit` handler, which sets the submitted search:
+What's important for this feature is that we need two states: one for the `searchTerm`, which changes with every key press, and one for the `search` that a user has submitted. Until now, the `searchTerm` had both jobs. Let's start with the new state. In the beginning, there should be a search for the term from the local storage as before, so we use the `searchTerm` for its initial state. Since there will be two handlers soon, rename `handleSearch` to `handleSearchInput`, also in the JSX, and add a `handleSearchSubmit` handler, which sets the submitted search:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -60,7 +60,7 @@ function App() {
 }
 ~~~~~~~
 
-You may wonder why the search is an object with a `term` and not just a string. We will get to it at the end of this section. Second, create a new button element below the input field which submits the search. If there is no search term, the button is disabled, so that nobody can submit an empty search:
+You may wonder why the search is an object with a `term` and not just a string. We will get to it at the end of this section. Second, create a new button element below the input field which submits the search. If there is no search term, the button is disabled, so that users cannot submit an empty search:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -93,7 +93,7 @@ function App() {
 }
 ~~~~~~~
 
-The button is there, but it doesn't make a difference yet, because typing into the input field still sends the requests. So third, the data fetching has to use the submitted `search` instead of the `searchTerm`. The URL gets longer with every section, therefore we move it to a function called `getUrl` outside of the App component. All three places with the `searchTerm` in `handleFetchStories` change:
+The button is there, but it doesn't make a difference yet, because typing into the input field still sends the requests. So third, the data fetching has to use the submitted `search` instead of the `searchTerm`. The URL gets longer with every section, so we move it to a function called `getUrl` outside of the App component. All three places with the `searchTerm` in `handleFetchStories` change:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -172,7 +172,7 @@ One thing is still inconvenient: When you press the "Enter" key in the input fie
 ### Interview Questions:
 
 * Question: Why do we need two states, `searchTerm` and `search`?
-  * Answer: The `searchTerm` is the text in the input field and changes with every keystroke. The `search` is what a user has submitted, and only this one leads to a request.
+  * Answer: The `searchTerm` is the text in the input field and changes with every key press. The `search` is what a user has submitted, and only this one leads to a request.
 * Question: Why is the `search` an object and not a string?
   * Answer: Every click on the button creates a new object, which is a new state for React. With a string, submitting the same term again (e.g. after an error) wouldn't do anything.
 * Question: Why does `useState` manage the `search` and not our custom hook `useStorageState`?
