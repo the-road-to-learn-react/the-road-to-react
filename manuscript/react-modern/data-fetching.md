@@ -43,7 +43,7 @@ If you are familiar with how to fetch data in JavaScript, you can try to accompl
 * Remove the `initialStories` variable and the `getAsyncStories` function, because the data will come from the API.
 * The reducer with its actions stays the same.
 
-We start with a great foundation for fetching asynchronous data, because everything is already in place. We only have to replace the fake API with the real one. So delete the `initialStories` array and the `getAsyncStories` function at the top of the file. In the effect, `fetch()` and a new `then()` take the place of the `getAsyncStories()` call, and the payload changes. The comments with the letters are only there for the explanation, so you don't need to type them:
+We start with a great foundation for fetching asynchronous data, because everything is already in place. We only have to replace the fake API with the real one. So delete the `initialStories` array and the `getAsyncStories` function at the top of the file, and define the `API_ENDPOINT` right above the App component. In the effect, `fetch()` and a new `then()` take the place of the `getAsyncStories()` call, and the payload changes. The comments with the letters are only there for the explanation, so you don't need to type them:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -91,7 +91,7 @@ Check your browser to see real stories from Hacker News. Let's go through the st
 * (C) Third, the promise resolves with the response. The data in there is still a JSON text, so `response.json()` reads it and turns it into a JavaScript object. This takes a moment as well, hence it returns another promise, and we need a second `then()` for its result.
 * (D) And fourth, this result is the object that you have seen in the browser. Its `hits` are the stories that we send as payload to our reducer.
 
-In step B, we used [JavaScript's template literals](https://mzl.la/3jlcVfn) to put two strings together. Instead of quotes, there are backticks around the string, and every JavaScript expression in `${}` gets replaced by its value. It's an alternative to the `+` operator:
+In step B, we used [JavaScript's template literals](https://mzl.la/3jlcVfn) to put two strings together. Instead of quotes, there are backticks around the string, and every JavaScript expression in `${}` gets replaced by its value. If you use normal quotes by mistake, nothing gets replaced. Then the page says "Something went wrong ...", and the console `Unexpected token '<', "<!doctype "... is not valid JSON`. Template literals are an alternative to the `+` operator:
 
 {title="Code Playground",lang="javascript"}
 ~~~~~~~
@@ -110,7 +110,7 @@ console.log(anotherWelcome);
 
 Since our sample stories had the same properties as the real ones, we didn't need to change anything in the Item component. You can also still filter the stories with the search feature. If your list is empty, there is probably an old search term in the input field, so clear it. Don't be surprised if you find a story about a nuclear reactor in there. The API doesn't know that we mean the library.
 
-Do you remember that Strict Mode runs every effect twice while you are developing? That's why you will find two requests if you open the *Network* tab in the browser's developer tools and reload the page. It's not a mistake in your code, and there is only one request in production.
+If you open the *Network* tab in the browser's developer tools and reload the page, you will find two requests. That's Strict Mode again, and there is only one request in production.
 
 There is one thing that you should *not* try out this time: removing the empty dependency array. Without it, the effect would run after every rendering. The effect updates the state, the new state leads to the next rendering, and the next rendering runs the effect again. Within a few seconds, your browser would send thousands of requests to an API which others offer to us for free. So always double-check the dependency array when there is a request in your effect.
 
@@ -158,7 +158,7 @@ function App() {
 }
 ~~~~~~~
 
-Don't forget the `return`, because the arrow function has a block body now. After reloading the page, you should see "Something went wrong ..." on the page and `Error: Request failed with status code 400` in the console. That's what we want to see for a failed request. Remove `page=x&` from the endpoint again, and the stories are back.
+After reloading the page, you should see "Something went wrong ..." on the page and `Error: Request failed with status code 400` in the console. That's what we want to see for a failed request. Remove `page=x&` from the endpoint again, and the stories are back. If they aren't, and the console says `Cannot read properties of undefined (reading 'hits')`, the `return` in front of `response.json()` is missing. The arrow function needs it, because it has a block body now.
 
 By the way, `tags=story` is there for a reason. Without it, the API returns comments as well, and they don't have a title. You wouldn't notice it for `react`, but for other search terms there would be empty rows in our list. And that's what we will do next: search for other terms.
 

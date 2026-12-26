@@ -11,7 +11,7 @@ function getAsyncStories() {
 }
 ~~~~~~~
 
-Reload the page. After two seconds, "Something went wrong ..." shows up, but "Loading ..." doesn't go away. When the promise rejects, the `catch()` method sets `isError` to `true`, but `isLoading` is never set back to `false`. For the user this makes no sense, because something can't have failed and still be loading. That's why it is called an **impossible state**:
+Reload the page. After two seconds, "Something went wrong ..." shows up, but "Loading ..." doesn't go away. When the promise rejects, the `catch()` method sets `isError` to `true`, but `isLoading` is never set back to `false`. For the user this makes no sense: Either the request has failed or it's still loading, but not both. That's why it is called an **impossible state**:
 
 ![](images/impossible-state.png)
 
@@ -147,9 +147,9 @@ function App() {
 
 The name `stories` stands for everything about the stories now, and the list itself is `stories.data`. If you see a blank page and the console says `stories.filter is not a function`, the `.data` is missing in front of the `filter()` method.
 
-You may have noticed that `isLoading` starts with `false` now. Before, it had to start with `true`, because there was no other place that set it when the loading begins. Now there is an action for it, which we dispatch at the beginning of the effect. So the initial state describes the application before anything has happened, and `STORIES_FETCH_INIT` switches the loading indicator on. It also switches off an old error. This will be useful later, when we request stories more than once.
+You may have noticed that `isLoading` starts with `false` now, and that `STORIES_FETCH_INIT` sets it to `true` in the effect. Isn't this what we wanted to avoid in the section about conditional rendering? Yes, and it still costs one additional rendering at the beginning. We accept it, because soon we will request stories more than once, and then every request has to start with this action: It switches the loading indicator on and an old error off.
 
-Time for the proof. The fake error should still be in place, so reload the page. First you see "Loading ...", and after two seconds you see "Something went wrong ..." and nothing else. The impossible state is gone.
+Let's see whether it works. The fake error should still be in place, so reload the page. First you see "Loading ...", and after two seconds you see "Something went wrong ..." and nothing else. The impossible state is gone.
 
 Now undo the fake error for the last time, so that the `getAsyncStories` function resolves with the stories again:
 
@@ -167,7 +167,7 @@ function getAsyncStories() {
 
 Reload the page once more and check that everything works: "Loading ..." shows up first, then the list, and you can still search for a story and dismiss it. If the page turns blank when the application starts, check whether you forgot a `...state` in the reducer. Without it, the new state has no `data` anymore, and the console says `Cannot read properties of undefined (reading 'filter')`.
 
-That's the gain which I promised in the last section. The state object managed by the reducer holds everything related to loading the stories, including the loading and error states, and the App component only says what happened. We didn't get rid of impossible states entirely, because you could still write a case in the reducer which sets both booleans to `true`. However, there is only one place left where this mistake can happen, and all the cases are next to each other there.
+That's what we have gained: The state object managed by the reducer holds everything related to loading the stories, including the loading and error states, and the App component only says what happened. We didn't get rid of impossible states entirely, because you could still write a case in the reducer which sets both booleans to `true`. However, there is only one place left where this mistake can happen, and all the cases are next to each other there.
 
 ### Exercises:
 
@@ -188,4 +188,4 @@ That's the gain which I promised in the last section. The state object managed b
 * Question: What does `{ ...state, isLoading: false }` do?
   * Answer: It creates a new object with all the properties of `state`, but with `false` for `isLoading`. The old object doesn't change.
 * Question: Why does `isLoading` start with `false` in the reducer's initial state?
-  * Answer: Because the `STORIES_FETCH_INIT` action sets it to `true` when the request starts.
+  * Answer: Because nothing is loading before the first request. The `STORIES_FETCH_INIT` action sets it to `true`. This costs one additional rendering, but every later request needs the action too.

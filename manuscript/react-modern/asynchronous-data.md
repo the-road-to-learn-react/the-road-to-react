@@ -2,7 +2,7 @@
 
 We have two interactions in our application: searching the list and removing items from the list. The first one only hides stories for a moment, because they come back when you change the search term. The second one really removes a story from the state. However, the list we are dealing with is still just sample data. What about preparing our application to deal with real data instead?
 
-Usually, the data of a React application comes from a remote server. It takes some time until it arrives, whereas our `stories` are there from the beginning. In this section, we will simulate this delay with our sample data. Later, we will replace the sample data with real data from a remote API (read: a server that we can ask for data).
+Usually, the data of a React application comes from a remote server. It takes some time until it arrives, whereas our `stories` are there from the beginning. In this section, we will simulate this delay with our sample data. Later, we will replace the sample data with real data from a remote API (read: a way to ask a server for data).
 
 JavaScript doesn't stop and wait for something that takes time. It starts the task, continues with the next line, and comes back once the task is done. This is called **asynchronous**. The tool for it is a **promise**: an object that stands for a value which will arrive later. If you haven't worked with promises before, take your time for the following example, because all the next sections build on it. You can copy it into the *Console* tab of your browser's developer tools and press enter. The first time, the browser may ask you to allow pasting:
 
@@ -22,7 +22,7 @@ console.log('I am first');
 // (two seconds later) Hello
 ~~~~~~~
 
-There are two sides to a promise. The first part creates it: `new Promise()` takes a function, and JavaScript hands this function another function called `resolve`. We call `resolve` with the value as soon as we have it. Here this happens after two seconds, because `setTimeout()` calls a function after the given number of milliseconds. We say that the promise **resolves** then.
+There are two sides to a promise. The first part creates it: We pass a function to `new Promise()`. JavaScript runs this function right away and hands it one argument called `resolve`. This is a function too, and we call it with the value as soon as we have it. Here this happens after two seconds, because `setTimeout()` calls a function after the given number of milliseconds. We say that the promise **resolves** then.
 
 The second part uses the promise: The `then()` method takes a function which runs once the promise has resolved, and this function receives the value. That's why "I am first" comes first, even though it's the last line of the code. Everything that needs the value has to happen in the function that we pass to `then()`.
 

@@ -37,7 +37,7 @@ Read the first call like a sentence: The state is 10, please increase it by 5. A
 * The **action** is an object which says what should happen. You can think of it as a message to the reducer.
 * The **type** of the action is its name. It's a string that you come up with yourself, usually written in capital letters.
 * The **payload** of the action is the information that the reducer needs to do its job, here the number to add or to subtract. Some actions don't need one. For example, a `'RESET'` action could always return 0.
-* The **reducer** is the function which knows what to do for each type of action.
+* The **reducer** is the function which knows what to do for each type of action. The name comes from the array's `reduce()` method, which also computes a new value from the current value and the next entry of the array. You don't need to know this method here.
 
 If somebody sends an action with an unknown type, for example because of a typo, our reducer throws an error. This stops the code, and you will see the message in the console. Otherwise nothing would happen, and we would have a hard time finding the typo.
 
@@ -122,7 +122,7 @@ The `useReducer` hook looks similar to the `useState` hook. It takes the reducer
 
 As with the `App` function, we never call the `storiesReducer` ourselves. That's the job of React. We only call `dispatchStories` with an action. Then React calls our reducer with the current stories and this action, takes whatever the reducer returns as the new state, and renders the component again. The dispatch function itself returns nothing. As with `useState`, you get the new stories with the next rendering.
 
-If you see "Something went wrong ..." on the page now, check the console. If it says `setStories is not defined`, there is still an old `setStories` in your effect.
+If you see "Something went wrong ..." now, there may still be an old `setStories` in your effect. If nothing happens when you dismiss a story, there may be one in the handler. In both cases, the console says `setStories is not defined`.
 
 The application works the same way, but we haven't gained anything yet. A reducer which only sets the stories does the same as the state updater function from `useState`, just with more code. It gets interesting with the second action. At the moment, the `handleRemoveStory` handler computes the new stories itself. This is something the reducer can do for us, because it knows the current stories already. So let's add another case to it:
 
@@ -174,7 +174,7 @@ Do you remember the difference between imperative and declarative programming? B
 
 Let's see what happens if there is a typo in the type. Change `'REMOVE_STORY'` in the handler to `'REMOVE_STORIES'` and dismiss a story. The page will be blank, and the console tells you the reason: `Unknown action: REMOVE_STORIES`. That's what the error in the `default` case is good for. Undo the typo, and everything should work again.
 
-The page looks the same as at the beginning of this section, but there are a few more lines of code than before. So was it worth it? For a simple list like ours, `useState` would have been fine as well. However, there are two things that we have gained:
+The page looks the same, but there are more lines of code than before. So was it worth it? For a simple list like ours, `useState` would have been fine as well. However, there are two things that we have gained:
 
 * All the ways in which the stories can change are in one place, and each of them has a name. If there is ever something wrong with the stories, you know where to look for it.
 * The reducer is a plain function. You can understand it and try it out without React, like we did with the counter.

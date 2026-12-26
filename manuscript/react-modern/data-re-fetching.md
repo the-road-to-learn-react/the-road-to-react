@@ -104,6 +104,8 @@ If React logs an error about the size of this array after you have saved the fil
 
 What happens if you clear the input field? The effect runs, but it returns before there is a request, so the last stories stay on the page. If you reload the page with an empty input field, there are no stories at all, because nothing has been requested. That's fine for us.
 
+And what happens if a request fails? You will see "Something went wrong ...", but the stories from the last successful request are still there below it, because the `STORIES_FETCH_FAILURE` action doesn't touch the `data`. That's fine too. Later, users will be able to load more stories, and if this fails, the ones that they already have shouldn't disappear.
+
 There is one more thing that you will only notice with certain search terms. Search for `C#` and have a look at the stories. They don't have anything to do with C#. The problem is the `#`, because some characters have a special meaning in a URL. Everything after a `#` never reaches the server, so the API only receives the `C`. The same goes for the `&`, which separates two parameters like `tags` and `query`. JavaScript's built-in [encodeURIComponent()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent) function replaces such characters with a code that is allowed in a URL:
 
 {title="Code Playground",lang="javascript"}

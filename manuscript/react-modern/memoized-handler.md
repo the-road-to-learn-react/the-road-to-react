@@ -4,7 +4,7 @@ Functions that are defined in a React component are event handlers most of the t
 
 Let's start with what we want to achieve. All the logic for the data fetching is in our effect, and it doesn't have a name. If you wanted to run it from somewhere else, for example with a button that reloads the stories, you couldn't, because only the effect has access to it. If it were a function of its own, everything in the App component could call it. The benefit: reusability.
 
-It sounds like an easy refactoring: Move the code from the effect to a function called `handleFetchStories`, and call this function in the effect. Since the effect uses the function now, the function belongs in the dependency array. However, the following version is broken. Only read it and *don't* put it into your application, because it sends requests endlessly:
+It sounds like an easy refactoring: Move the code from the effect to a function called `handleFetchStories`, and call this function in the effect. The effect uses the function now, so the function belongs in the dependency array. However, the following version is broken. Only read it and *don't* put it into your application, because it sends requests endlessly:
 
 {title="Code Playground",lang="javascript"}
 ~~~~~~~
@@ -124,9 +124,32 @@ For a user, nothing has changed: There is one request whenever you change the se
 3. run: side-effect (cause: changed handleFetchStories)
 ~~~~~~~
 
-The dependency array of `useCallback` follows the same rule as the one of `useEffect`: If the function uses a variable from props or state, the variable belongs in there. If you left out the `searchTerm`, React would always return the function from the initial rendering. This function only knows the initial `searchTerm`, so typing into the input field wouldn't have any effect. The linter reminds you if you forget it.
+The dependency array of `useCallback` follows the same rule as the one of `useEffect`: If the function uses a variable from props or state, the variable belongs in there. If you left out the `searchTerm`, React would always return the function from the initial rendering, so typing into the input field wouldn't have any effect. And even if you called this old function yourself, it would request the stories for the old `searchTerm`.
 
-Do we need this refactoring? Not yet, because the effect is still the only one that calls our function. If this were a real project, I would leave the code in the effect until something else needs it. That's the simplest way to avoid a function in a dependency array. We did it here because sooner or later you will come across such a function, and then you should know why your application doesn't stop sending requests. So keep the version with `useCallback`, because we will continue with it.
+Why is that? You may expect that a function finds the latest `searchTerm` whenever it runs. But as you know from the section about state, the `searchTerm` variable of a rendering stays the same. The next rendering doesn't change it, but creates a new variable with the same name. And a function always uses the variable from the rendering in which it was defined. You can see this without React, if you think of each call of `render` as one rendering:
+
+{title="Code Playground",lang="javascript"}
+~~~~~~~
+function render(searchTerm) {
+  const handleFetchStories = () => {
+    console.log(searchTerm);
+  };
+
+  return handleFetchStories;
+}
+
+const oldFunction = render('Re');
+const newFunction = render('Red');
+
+oldFunction();
+// Re
+newFunction();
+// Red
+~~~~~~~
+
+There are two `searchTerm` variables, one for each rendering, and the old function still uses the old one. That's why the `searchTerm` belongs in the dependency array: A new search term needs a new function. The linter reminds you if you forget it.
+
+Do we need this refactoring? Not yet, because the effect is still the only one that calls our function. If this were a real project, I would leave the code in the effect until something else needs it. That's the simplest way to avoid a function in a dependency array. We did it here because sooner or later you will come across such a function, and then you should know why your application doesn't stop sending requests, and why the console says `Maximum update depth exceeded`. So keep the version with `useCallback`, because we will continue with it.
 
 There is also a tool called React Compiler, which takes over much of this work by remembering functions and other values for you. We will come back to it in the section about performance.
 

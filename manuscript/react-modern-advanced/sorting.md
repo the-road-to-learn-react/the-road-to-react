@@ -198,7 +198,7 @@ Try it in the browser and start with the "Title" button. If you start with "Poin
 
 If the application disappears after you have clicked one of the buttons, have a look at the console again. The message `sortFunction is not a function` tells you that there is no function in `SORTS` for the key. For example, that's the case if the button passes `'POINTS'`, but the dictionary only knows `POINT`. Compare the spelling of the keys in both places.
 
-Task's done and here comes the recap: First, we rendered a header with a button for each property. Then, we gave each button a handler which stores its key in the sort state. And finally, we used this key to pick a sort function from the dictionary, and applied the function to the list before rendering the items. Note that we don't store the sorted list in a state, because we can compute it from the `list` and the `sort` state with every rendering, the same way as we filtered the stories in the beginning.
+That's it for sorting, so here is a short recap: First, we rendered a header with a button for each property. Then, we gave each button a handler which stores its key in the sort state. And finally, we used this key to pick a sort function from the dictionary, and applied the function to the list before rendering the items. Note that we don't store the sorted list in a state, because we can compute it from the `list` and the `sort` state with every rendering, the same way as we filtered the stories in the beginning.
 
 ### Exercises:
 

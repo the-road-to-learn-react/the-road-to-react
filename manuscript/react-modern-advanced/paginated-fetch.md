@@ -290,7 +290,7 @@ function App() {
 }
 ~~~~~~~
 
-Now users can fetch one page after another until there is nothing left. If the request for the next page fails, `hasMore` stays `false`, so the "More" button is gone until the user submits the search again. When working with third-party APIs, it's always a good idea to explore what they have to offer. Every API returns different data structures and comes with different features.
+Now users can fetch one page after another until there is nothing left. If the request for the next page fails, the stories stay, and the error message is above the list, so you may have to scroll up to see it. The "More" button is gone until the user submits the search again, because `hasMore` stays `false`. When working with third-party APIs, it's always a good idea to explore what they have to offer. Every API returns different data structures and comes with different features.
 
 Our implementation isn't perfect though. Do you remember the race condition, where a slow answer arrives after a newer one? With pages, it gets a bit worse. If a user clicks "More" and searches for something else before the next page has arrived, this page is added to the stories of the new search. And if a user submits the same search term again in this moment, a page can end up in the list twice after the next click on "More". It needs a slow connection and a quick user, but it can happen in production too. We will leave it like this, because taking care of all these cases is what libraries for data fetching are made for. You will see one of them in the TanStack Query section.
 

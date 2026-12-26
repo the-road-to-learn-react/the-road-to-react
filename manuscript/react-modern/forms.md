@@ -164,7 +164,7 @@ function InputWithLabel({ ... }) {
 }
 ~~~~~~~
 
-Second, replace the whole `handleSearchSubmit` handler in the App component with a function called `searchAction`, and pass it to the SearchForm component instead of the `onSearchSubmit` prop. Continue with the SearchForm component below before you save the file, because both components have to match:
+Second, replace the whole `handleSearchSubmit` handler in the App component with a function called `searchAction`, and pass it to the SearchForm component instead of the `onSearchSubmit` prop. There is no `handle` or `on` in the names this time, because actions usually end with "Action", the function as well as the prop. Continue with the SearchForm component below before you save the file, because both components have to match:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -220,7 +220,7 @@ So which version should you use? React recommends the action for new code, but `
 
 ### Checkpoint
 
-A lot has happened since the last checkpoint, so here is the complete *src/App.jsx* file again. If your application doesn't work as expected, compare your file with it before you continue with the next section:
+A lot has happened since the last checkpoint, so here is the complete *src/App.jsx* file again. Your functions may be in a different order, which is fine. But if your application doesn't work as expected, compare your file with it before you continue with the next section:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~

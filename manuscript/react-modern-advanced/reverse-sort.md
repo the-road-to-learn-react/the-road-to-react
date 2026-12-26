@@ -8,7 +8,7 @@
 * Set the new state in the `handleSort` handler based on the previous sort.
 * Use `isReverse` to decide whether to reverse the sorted list. JavaScript arrays have a built-in method for it.
 
-Let's get to the task. The normal order is the one that we implemented in the previous section: The titles and authors start with A, while the comments and points start with the highest number. Now we need to track whether this order is reversed as well. Since the key and the direction belong together, we turn the sort state from a string into an object.
+The normal order is the one that we implemented in the previous section: The titles and authors start with A, while the comments and points start with the highest number. Now we need to track whether this order is reversed as well. Since the key and the direction belong together, we turn the sort state from a string into an object.
 
 This means that we have to change three places: the initial state, the state updater function in the handler, and the line which picks the sort function from the dictionary. Change all of them before you save the file. Otherwise the page is blank in between, because an object is not one of the keys in our dictionary (`sortFunction is not a function`):
 
@@ -105,7 +105,7 @@ function List({ list, onRemoveItem }) {
 
 Like `toSorted()`, the `toReversed()` method returns a new array. There is also an older `reverse()` method, which changes the original array.
 
-The reverse sort is now operational, so you have a fully sortable list! Click each button twice and check the first story in the list. For example, "Points" starts with the most popular story, and with the second click it starts with the least popular one.
+The reverse sort works now, so you have a fully sortable list! Click each button twice and check the first story in the list. For example, "Points" starts with the most popular story, and with the second click it starts with the least popular one.
 
 ### Exercises:
 

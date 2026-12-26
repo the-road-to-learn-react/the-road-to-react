@@ -12,7 +12,7 @@ The following drawing shows the relation between the array and the buttons after
 
 ![](images/last-searches.png)
 
-Let's get to it. First, we replace the `search` state with the `searches` state. It's an array with the initial search as its only entry. The `search` itself becomes a normal variable, which is always the last entry of the array. In the `searchAction` function, we don't set a new search anymore, but add it to the end of the array. Change both places before you save the file, because the `setSearch` function doesn't exist anymore:
+First, we replace the `search` state with the `searches` state. It's an array with the initial search as its only entry. The `search` itself becomes a normal variable. The names are easy to mix up: The `searchTerm` is still the text in the input field, the `searches` are all the searches so far, and the `search` is always the last one of them. In the `searchAction` function, we don't set a new search anymore, but add it to the end of the array. Change both places before you save the file, because the `setSearch` function doesn't exist anymore:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -40,7 +40,7 @@ The array's built-in `concat()` method returns a new array with the new entry at
 
 If you try a few searches in the browser, nothing seems to have changed. The data fetching didn't notice our change, because there is still a `search` variable with the current search. However, all the searches before it are remembered in the state now.
 
-Next, we want to display them. The new buttons will trigger a search as well, so let's extract the common functionality from the `searchAction` function into its own handler. The name `handleSearch` may look familiar, but it's not in use anymore since the handler of the input field is called `handleSearchInput`:
+Next, we want to display them. The new buttons will trigger a search as well, so let's extract the common functionality from the `searchAction` function into its own handler. The name `handleSearch` is free again, because we renamed the handler of the input field to `handleSearchInput`:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~
@@ -150,7 +150,7 @@ function App() {
 }
 ~~~~~~~
 
-If there are fewer than six searches, the `slice()` method just returns the ones that are there. So when you reload the page, there is no button until you search for something else.
+If there are fewer than six searches, the `slice()` method just returns the ones that are there. So when you reload the page, there is no button until you search for something else. If you search for the same term more than once, you may still see more than five buttons. That's not a mistake in the new line. React can't tell buttons with the same key apart, so it leaves old ones on the page, and the second task will fix this.
 
 For the second task, we make sure that a search term is never in the array twice. If a user searches for a term again, we remove the old entry with the `filter()` method before we add the new one with `concat()`:
 
