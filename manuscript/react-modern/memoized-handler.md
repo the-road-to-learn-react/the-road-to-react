@@ -60,7 +60,9 @@ This doesn't matter for an event handler. But it matters for a dependency array,
 ...
 ~~~~~~~
 
-What we need is a way to tell React: Give me the same function as last time, unless there is a reason for a new one. That's what **React's useCallback Hook** does. It takes a function and a dependency array. As long as nothing in the dependency array changes, it returns the function that it remembers from an earlier rendering. "Memoized" is just another word for remembered, and no, there is no "r" missing.
+What we need is a way to tell React: Give me the same function as last time, unless there is a reason for a new one. That's what **React's useCallback Hook** does. It takes a function and a dependency array. As long as nothing in the dependency array changes, it returns the function that it remembers from an earlier rendering. "Memoized" is just another word for remembered, and no, there is no "r" missing. The following drawing shows the difference. Without `useCallback`, every rendering defines a new function, so the loop never ends (1 to 4). With `useCallback`, the function stays the same until the `searchTerm` changes:
+
+![](images/memoized-function.png)
 
 Now we can do the refactoring in our application. First, import `useCallback`. The import has become too long for one line, so each hook gets its own. Second, go to the effect with the data fetching and replace its first line, `useEffect(() => {`, with the one from the following snippet (A). The code in between and the last line (B) stay as they are, but they belong to `useCallback` now. And third, add a new effect below, which calls the function (C) and has it in its dependency array (D). Again, you don't need to type the comments with the letters:
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 420" role="img" aria-labelledby="pagination-types-title pagination-types-desc">
   <title id="pagination-types-title">Two ways to page through a list</title>
-  <desc id="pagination-types-desc">On the left, pagination: the app shows one page at a time, here page 3, with buttons for the pages 1 to 10. On the right, infinite pagination: the app shows page 0, page 1 and page 2 as one growing list, with one button More at the end. The book builds the second one.</desc>
+  <desc id="pagination-types-desc">On the left, pagination: the app shows one page at a time, here page 2, with buttons from 1 to 10. Button 3 shows page 2, because the buttons start at 1 and the pages at 0. On the right, infinite pagination: the app shows page 0, page 1 and page 2 as one growing list, with one button More at the end. The book builds the second one.</desc>
 
   <!-- shared: start (copy unchanged into every figure) -->
   <style>
@@ -33,7 +33,7 @@
   <text class="name" x="135" y="44">Pagination</text>
   <path class="box" d="M20 66 Q135 62 250 65 Q252 183 249 302 Q135 305 21 301 Q18 183 20 66Z"/>
   <path class="box small" d="M50 84 Q135 80 220 83 Q222 102 219 122 Q135 125 51 121 Q48 102 50 84Z"/>
-  <text x="135" y="108">stories of page 3</text>
+  <text x="135" y="108">stories of page 2</text>
   <path class="box small" d="M31 250 Q49 246 67 249 Q69 266 66 284 Q49 287 32 283 Q29 266 31 250Z"/>
   <text x="49" y="272">1</text>
   <text x="89" y="272">…</text>
@@ -44,6 +44,7 @@
   <path class="box small" d="M191 250 Q214 246 237 249 Q239 266 236 284 Q214 287 192 283 Q189 266 191 250Z"/>
   <text x="214" y="272">10</text>
   <text x="135" y="340">one page at a time</text>
+  <text x="135" y="380">button 3 shows page 2</text>
 
   <!-- infinite pagination -->
   <text class="name" x="405" y="44">Infinite pagination</text>

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 574" role="img" aria-labelledby="memoized-function-title memoized-function-desc">
+  <title id="memoized-function-title">useCallback keeps the same function until searchTerm changes</title>
+  <desc id="memoized-function-desc">Top, without useCallback, an endless loop. 1: there is a new handleFetchStories. 2: the effect runs. 3: the state changes. 4: App renders again, which defines a new handleFetchStories, and the loop starts over. Bottom, with useCallback, three renders in a row. The first render and the render after the stories changed share the same handleFetchStories, so the effect runs only after the first one. When searchTerm changed, there is a new handleFetchStories, and the effect runs again.</desc>
+
+  <!-- shared: start (copy unchanged into every figure) -->
+  <style>
+    text { font-family: "Road Notebook", "Shantell Sans", "Comic Sans MS", cursive; font-weight: 500; font-size: 18px; fill: #1c1c1c; text-anchor: middle; }
+    .name { font-weight: 700; font-size: 24px; }
+    .strong { font-weight: 700; }
+    .left { text-anchor: start; }
+    .right { text-anchor: end; }
+    .paper { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #1c1c1c; stroke-width: 2.5; stroke-linejoin: round; }
+    .small { stroke-width: 1.8; }
+    .marker { fill: #ffd84d; }
+    .line { fill: none; stroke: #1c1c1c; stroke-width: 1.8; stroke-linecap: round; }
+    .arrow { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; marker-end: url(#head); }
+    .call { fill: none; stroke: #1c1c1c; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 9 7; marker-end: url(#head); }
+    .num circle { fill: #1c1c1c; }
+    .num text { fill: #ffffff; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto">
+      <path d="M3 2 Q9 6 14 9 Q9 11 3 16" fill="none" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- shared: end -->
+
+  <rect class="paper" width="540" height="574"/>
+
+  <!-- without useCallback: the loop -->
+  <text class="name" x="270" y="44">without useCallback</text>
+  <path class="box" d="M20 68 Q132 64 244 67 Q246 102 243 138 Q132 141 21 137 Q18 102 20 68Z"/>
+  <text x="132" y="97">new</text>
+  <text class="strong" x="132" y="123">handleFetchStories</text>
+  <g class="num" transform="translate(20 102)"><circle r="13"/><text y="6">1</text></g>
+  <path class="arrow" d="M250 102 Q275 99 298 102"/>
+  <path class="box" d="M304 68 Q412 64 520 67 Q522 102 519 138 Q412 141 305 137 Q302 102 304 68Z"/>
+  <text class="strong" x="412" y="108">the effect runs</text>
+  <g class="num" transform="translate(520 102)"><circle r="13"/><text y="6">2</text></g>
+  <path class="arrow" d="M412 142 L412 198"/>
+  <path class="box" d="M304 206 Q412 202 520 205 Q522 240 519 276 Q412 279 305 275 Q302 240 304 206Z"/>
+  <text class="strong" x="412" y="246">the state changes</text>
+  <g class="num" transform="translate(520 240)"><circle r="13"/><text y="6">3</text></g>
+  <path class="arrow" d="M298 240 Q275 243 250 240"/>
+  <path class="box" d="M20 206 Q132 202 244 205 Q246 240 243 276 Q132 279 21 275 Q18 240 20 206Z"/>
+  <text class="strong" x="132" y="246">App renders again</text>
+  <g class="num" transform="translate(20 240)"><circle r="13"/><text y="6">4</text></g>
+  <path class="arrow" d="M132 198 L132 142"/>
+  <path class="marker" d="M202 158 L342 154 L339 183 L205 186Z"/>
+  <text x="272" y="176">endless loop</text>
+  <path class="line" d="M20 306 Q270 309 520 306"/>
+
+  <!-- with useCallback: three renders in a row -->
+  <text class="name" x="270" y="348">with useCallback</text>
+  <text x="84" y="386">first</text>
+  <text x="84" y="410">render</text>
+  <path class="arrow" d="M126 392 Q148 390 170 392"/>
+  <text x="222" y="386">stories</text>
+  <text x="222" y="410">changed</text>
+  <path class="arrow" d="M274 392 Q310 390 346 392"/>
+  <text x="413" y="386">searchTerm</text>
+  <text x="413" y="410">changed</text>
+
+  <!-- one function for two renders, then a new one -->
+  <path class="box" d="M20 430 Q155 426 290 429 Q292 464 289 500 Q155 503 21 499 Q18 464 20 430Z"/>
+  <path class="marker" d="M102 442 L210 438 L207 466 L105 469Z"/>
+  <text x="155" y="459">the same</text>
+  <text class="strong" x="155" y="487">handleFetchStories</text>
+  <path class="box" d="M306 430 Q413 426 520 429 Q522 464 519 500 Q413 503 307 499 Q304 464 306 430Z"/>
+  <text x="413" y="459">new</text>
+  <text class="strong" x="413" y="487">handleFetchStories</text>
+
+  <!-- only a new function runs the effect -->
+  <path class="arrow" d="M84 504 L84 526"/>
+  <text x="84" y="550">effect runs</text>
+  <text x="222" y="550">does not run</text>
+  <path class="arrow" d="M413 504 L413 526"/>
+  <text x="413" y="550">effect runs</text>
+</svg>
