@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 470" role="img" aria-labelledby="testing-pyramid-title testing-pyramid-desc">
   <title id="testing-pyramid-title">The testing pyramid</title>
-  <desc id="testing-pyramid-desc">A pyramid with three levels. At the bottom, unit tests: many, fast, each one tests a small part alone. In the middle, integration tests: some, they test parts together. On top, end-to-end tests: few and slow, they test the whole app like a user. This chapter writes unit and integration tests, end-to-end tests are an exercise.</desc>
+  <desc id="testing-pyramid-desc">A pyramid with three levels. At the bottom, unit tests: many, fast, each one tests a small part alone. In the middle, integration tests: some, they test parts together. On top, end-to-end tests: few and slow, they test the whole app like a user. This section writes unit and integration tests, end-to-end tests are an exercise.</desc>
 
   <!-- shared: start (copy unchanged into every figure) -->
   <style>
@@ -56,5 +56,5 @@
   <path class="arrow" d="M500 316 L500 54"/>
   <text x="500" y="346">fast</text>
   <path class="marker" d="M31 426 L362 422 L359 451 L34 454Z"/>
-  <text x="196" y="444">this chapter: unit and integration</text>
+  <text x="196" y="444">this section: unit and integration</text>
 </svg>
