@@ -20,7 +20,7 @@ To use CSS Modules in Vite, the name of the CSS file has to end with *.module.cs
 mv src/App.css src/App.module.css
 ~~~~~~~
 
-There is no need to change anything in the file. However, your page is blank now, because the App component still imports the old file, which the browser cannot find anymore. So let's change the import. This time, we give it a name, because we get a JavaScript object from a CSS Module. The name (here: `styles`) is up to you:
+There is no need to change anything in the file. However, if you reload the page, it is blank now, because the App component still imports the old file, which the browser cannot find anymore. So let's change the import. This time, we give it a name, because we get a JavaScript object from a CSS Module. The name (here: `styles`) is up to you:
 
 {title="src/App.jsx",lang="javascript"}
 ~~~~~~~

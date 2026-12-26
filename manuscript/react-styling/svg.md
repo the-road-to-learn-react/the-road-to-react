@@ -1,6 +1,6 @@
 ## SVGs in React
 
-In a modern React application, we'll likely need to use SVGs. Instead of giving every button element text, for example, we might want to make it lightweight with an icon. In this section, we'll use a scalable vector graphic (SVG) as an icon in one of our React components. We continue with the code from the previous section, because the styled buttons give the icon a good look and feel right away.
+In a modern React application, we'll likely need to use SVGs. Instead of giving every button element text, for example, we might want to make it lightweight with an icon. In this section, we'll use a scalable vector graphic (SVG) as an icon in one of our React components. We continue with the styled buttons from the previous section.
 
 The "Dismiss" button is a good candidate for it, because it shows up next to every story. We will use a cross (here: `x-mark`) from [Heroicons](https://heroicons.com/), which offers lots of free icons. Create a new file called *src/x-mark.svg* for it:
 
@@ -107,7 +107,18 @@ function Item({ item, onRemoveItem }) {
 
 Move the mouse over the button again: Now the cross turns white like every other text in our buttons. If the page is blank instead, and the console of the browser's developer tools says `Failed to execute 'createElement'`, the plugin is missing in your *vite.config.js* file.
 
-There is one more new line, which you cannot see on the page. The image had the text "Dismiss" as its `alt` attribute, but the new component has no text at all. People who cannot see the icon use a screen reader, which reads the page to them, and it wouldn't know what the button is for. The `aria-label` attribute gives the button a name again. Add it to every button that has only an icon.
+However, the cross sits a bit too high in its button, because the browser treats an SVG like a letter and leaves some space below it. Fix it with a new rule at the end of the *src/App.css* file:
+
+{title="src/App.css",lang="css"}
+~~~~~~~
+# leanpub-start-insert
+.button_small > svg {
+  display: block;
+}
+# leanpub-end-insert
+~~~~~~~
+
+There is one more new line in the component, which you cannot see on the page. The image had the text "Dismiss" as its `alt` attribute, but the new component has no text at all. People who cannot see the icon use a screen reader, which reads the page to them, and it wouldn't know what the button is for. The `aria-label` attribute gives the button a name again. Add it to every button that has only an icon.
 
 If you are using TypeScript, it doesn't know yet that you can import a component from an SVG file. Add `"vite-plugin-svgr/client"` to the `types` in your *tsconfig.app.json* file to fix it.
 
@@ -117,7 +128,7 @@ If you are using TypeScript, it doesn't know yet that you can import a component
   * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_css...2026_svg) from this section.
   * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_svg-ts).
 * Pick another icon from [Heroicons](https://heroicons.com/), and show it next to the text of the "Submit" button. Does this button need an `aria-label` too?
-* Install the library [react-icons](https://github.com/react-icons/react-icons), which comes with thousands of icons as React components, and use one of them for the "Dismiss" button. You don't need the Vite plugin for it. Undo your changes afterward.
+* Install the library [react-icons](https://github.com/react-icons/react-icons), which comes with thousands of icons as React components, and use one of them for the "Dismiss" button. You don't need the Vite plugin for it. Undo your changes afterward, and remove the library with `npm uninstall react-icons`.
 
 ### Interview Questions:
 

@@ -2,7 +2,7 @@
 
 With the previous approaches, you come up with a name for a class, write the style for it in a CSS file, and use the name in your component. **Utility-first CSS** skips the first two steps. There are lots of small ready-made classes, and each of them does only one thing: `flex` stands for `display: flex`, and `p-5` for a bit of padding. You put them together directly in your JSX. The most popular library for this approach is [Tailwind CSS](https://tailwindcss.com/).
 
-This section doesn't build on the previous ones. It starts with the unstyled application from the React Project Structure section. If you use Git, commit your changes, go back to the branch from before the styling, and create a new branch from there. If you are already back on this branch, or if you haven't styled anything yet, you only need the last command:
+This section doesn't build on the previous ones. It starts with the unstyled application from the React Project Structure section. If you use Git, commit your changes, go back to the branch from before the styling, and create a new branch from there. If you are already back on this branch, or if you haven't styled anything yet, commit your changes as usual. Then you only need the last command:
 
 {title="Command Line",lang="text"}
 ~~~~~~~
@@ -13,7 +13,7 @@ npm install
 git switch -c tailwind
 ~~~~~~~
 
-If you don't use Git, continue with the copy of your project, or remove the style yourself: Delete the *src/App.css* or *src/App.module.css* file and all of its imports, remove *every* `className` attribute, and delete everything in the *src/index.css* file. If you leave the old class names in there, they don't do anything, but you will soon lose track of which class belongs to what.
+If you don't use Git, continue with the copy of your project, or remove the style yourself: Delete the *src/App.css* or *src/App.module.css* file and all of its imports, remove *every* `className` attribute, and delete everything in the *src/index.css* file. If you have added the SVG icon, replace it with the text "Dismiss" again, and remove its `aria-label`, its file, its import, and its plugin in the *vite.config.js* file. If you leave the old class names in there, they don't do anything, but you will soon lose track of which class belongs to what.
 
 Tailwind comes with a plugin for Vite, so we have to install two packages:
 
@@ -192,7 +192,10 @@ function Item({ item, onRemoveItem }) {
 # leanpub-start-insert
     <li className="grid grid-cols-4 items-center gap-2 py-1 sm:grid-cols-[4fr_3fr_80px_80px_80px]">
       <span className="col-span-full truncate sm:col-auto">
-        <a className="underline" href={item.url}>
+        <a
+          className="underline focus-visible:-outline-offset-2"
+          href={item.url}
+        >
           {item.title}
         </a>
       </span>
@@ -216,7 +219,7 @@ function Item({ item, onRemoveItem }) {
 }
 ~~~~~~~
 
-The classes without a prefix apply to every screen: `grid-cols-4` creates the four columns, and `col-span-full` lets the title take all of them. The prefix `sm:` is Tailwind's way to write a media query. It doesn't mean "on small screens", but "on screens which are at least 640 pixels wide". So you start with the style for the phone and add what's different on a larger screen. If there is no ready-made class for a value, you can put it in square brackets, with an underscore instead of each space, like we did for the five columns. And `truncate` ends a long text with three dots.
+The classes without a prefix apply to every screen: `grid-cols-4` creates the four columns, and `col-span-full` lets the title take all of them. The prefix `sm:` is Tailwind's way to write a media query. It doesn't mean "on small screens", but "on screens which are at least 640 pixels wide". So you start with the style for the phone and add what's different on a larger screen. If there is no ready-made class for a value, you can put it in square brackets, with an underscore instead of each space, like we did for the five columns. And `truncate` ends a long text with three dots, but it would also cut off the outline around a focused link, so `focus-visible:-outline-offset-2` moves the outline inside.
 
 The header of the list uses the same columns, and all of its buttons have the same classes as the "Dismiss" button:
 
@@ -301,7 +304,7 @@ className={isActive ? 'text-red-600' : 'text-gray-600'}
 * Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_tailwind).
   * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_project-structure...2026_tailwind) from this section.
   * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_tailwind-ts).
-* Extract a Button component with the classes that all the small buttons have in common, and use it in the *src/list.jsx* and *src/last-searches.jsx* files.
+* Extract a Button component with the classes that all the small buttons have in common, and use it in the *src/list.jsx* and *src/last-searches.jsx* files. Don't forget the margin between the last searches.
 * Some stories don't have a `url`, but their title is underlined like a link. Fix it by using the `underline` class only if there is a URL.
 * Read more about [responsive design in Tailwind](https://tailwindcss.com/docs/responsive-design).
 
@@ -336,9 +339,11 @@ Earlier editions of this book had a section about it, because it was a popular w
 This leaves us with the three approaches that you have seen in this part:
 
 * **CSS:** There is nothing to install, and everything you learn about it is useful for every website, with or without React. However, the names of the classes are global, so you need to be careful with them in a larger project.
-* **CSS Modules:** It's the same CSS, but the names cannot get in each other's way. In return, there is more to type for each class, and you won't get a message if you misspell one.
+* **CSS Modules:** It's the same CSS, but the names cannot get in each other's way. In return, there is more to type for each class.
 * **Tailwind CSS:** You don't need any names, you see the style right next to the element, and the ready-made sizes and colors go well together. On the other hand, the JSX gets longer, and you have to learn the names of the classes. It's also not a replacement for knowing CSS: If you don't know what a grid is, `grid-cols-4` won't help you.
+
+With all three of them, you won't get a message if you misspell a class.
 
 If you work in a team, the decision has usually been made already, so go with it. If you can choose, here is my rule of thumb: Start with common CSS if you are not confident with CSS yet. Move on to CSS Modules once your project has more than a few CSS files. And if you know CSS well, try out Tailwind for your next project, because this is what you will find in many new React applications. None of them is wrong, and React doesn't care which one you use. Just don't mix them in one project without a reason.
 
-This is the end of the side path. The next section continues with the application without styling. Commit your changes, and go back to it as described in the Side Paths section of the roadmap. If you like your styled application better, you can keep it, because the following sections work with it too.
+This is the end of the side path. The next section continues with the application without styling. Commit your changes, and go back to it as described in the Side Paths section of the roadmap. If you like your styled application better, you can keep it: After you have gone back, run `git merge styling` or `git merge tailwind`, and then `npm install`. Merge only one of the two branches, because they change the same lines, and Git doesn't know which version you want.

@@ -48,7 +48,7 @@ Next, reload the page and try the other problem: Click "More", and then "Submit"
 
 Why does this happen? So far, we have treated the stories like any other state. However, there is a difference between the stories and, let's say, the text in the input field. The text belongs to our application. The stories belong to a server, and what we have in the browser is only a copy of them. It takes some time to arrive, and it can be outdated at any moment. Our reducer doesn't know anything about that. It takes every page that arrives and puts it into the one list that it has, no matter which search the page was requested for.
 
-TanStack Query stores such copies in a **cache** (read: a place in the memory of the browser tab), and every copy gets its own name there. Let's see how this works. First, install the library:
+TanStack Query stores such copies in a **cache** (read: a place in the memory of the browser tab), and every copy gets its own name there. Let's see how this works. First, stop the development server and install the library:
 
 {title="Command Line",lang="text"}
 ~~~~~~~
@@ -82,7 +82,7 @@ createRoot(document.getElementById('root')!).render(
 )
 ~~~~~~~
 
-Nothing has changed for the user yet. From here, every component can ask for remote data with a hook from the library. In its simplest form, it looks like this (you don't need to type it):
+Start the development server again. Nothing has changed for the user yet. From here, every component can ask for remote data with a hook from the library. In its simplest form, it looks like this (you don't need to type it):
 
 {title="Code Playground",lang="javascript"}
 ~~~~~~~
@@ -291,9 +291,135 @@ export type Search = {
 
 Reload the page, and you should see your stories again. If the page is blank, and the console says `No QueryClient set, use QueryClientProvider to set one`, go back to the *src/main.tsx* file and check the provider.
 
+### Checkpoint
+
+We have changed a lot at once, so here is the complete *src/App.tsx* file. Your editor shouldn't complain about it anymore. If your application doesn't work as expected, compare your file with it before you continue:
+
+{title="src/App.tsx",lang="javascript"}
+~~~~~~~
+import { useState } from 'react';
+import type { ChangeEvent } from 'react';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import axios from 'axios';
+
+import { LastSearches } from './last-searches';
+import { List } from './list';
+import { SearchForm } from './search-form';
+import type { Story } from './types';
+import { useStorageState } from './use-storage-state';
+
+type StoriesResponse = {
+  hits: Story[];
+  page: number;
+  nbPages: number;
+};
+
+const API_ENDPOINT =
+  'https://hn.algolia.com/api/v1/search?tags=story&query=';
+
+function getUrl(term: string, page: number) {
+  return `${API_ENDPOINT}${encodeURIComponent(term)}&page=${page}`;
+}
+
+async function getStories(term: string, page: number) {
+  const result = await axios.get<StoriesResponse>(getUrl(term, page));
+  return result.data;
+}
+
+function App() {
+  const [searchTerm, setSearchTerm] = useStorageState(
+    'search',
+    'React'
+  );
+
+  const [searches, setSearches] = useState([{ term: searchTerm }]);
+  const search = searches[searches.length - 1];
+  const lastSearches = searches
+    .filter((entry) => entry.term)
+    .slice(-6, -1);
+
+  const stories = useInfiniteQuery({
+    queryKey: ['stories', search.term],
+    queryFn: ({ pageParam }) => getStories(search.term, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: ({ page, nbPages }) =>
+      page + 1 < nbPages ? page + 1 : undefined,
+    enabled: search.term !== '',
+  });
+
+  const [dismissedIds, setDismissedIds] = useState<string[]>([]);
+
+  const list = (stories.data?.pages ?? [])
+    .flatMap((page) => page.hits)
+    .filter((story) => !dismissedIds.includes(story.objectID));
+
+  const handleRemoveStory = (item: Story) => {
+    setDismissedIds([...dismissedIds, item.objectID]);
+  };
+
+  const handleSearchInput = (
+    event: ChangeEvent<HTMLInputElement>
+  ) => {
+    setSearchTerm(event.target.value);
+  };
+
+  const handleSearch = (term: string) => {
+    setDismissedIds([]);
+    setSearches(
+      searches.filter((entry) => entry.term !== term).concat({ term })
+    );
+  };
+
+  const searchAction = (formData: FormData) => {
+    handleSearch(formData.get('search') as string);
+  };
+
+  const handleLastSearch = (term: string) => {
+    setSearchTerm(term);
+
+    handleSearch(term);
+  };
+
+  return (
+    <div>
+      <h1>My Hacker Stories</h1>
+
+      <SearchForm
+        searchTerm={searchTerm}
+        onSearchInput={handleSearchInput}
+        searchAction={searchAction}
+      />
+
+      <LastSearches
+        lastSearches={lastSearches}
+        onLastSearch={handleLastSearch}
+      />
+
+      <hr />
+
+      {stories.isError && <p>Something went wrong ...</p>}
+
+      <List list={list} onRemoveItem={handleRemoveStory} />
+
+      {stories.isFetching && <p>Loading ...</p>}
+
+      {stories.hasNextPage && !stories.isFetching && (
+        <button type="button" onClick={() => stories.fetchNextPage()}>
+          More
+        </button>
+      )}
+    </div>
+  );
+}
+
+export default App;
+~~~~~~~
+
+### The Cache at Work
+
 Play around with the application, and you will notice what the cache does. If you search for something new, the list is empty until the first stories arrive, because there is nothing under this key yet. If you go back to one of your last searches, its stories are there at once, including all the pages that you have loaded before. Meanwhile, the library requests them again in the background, because they may be outdated.
 
-However, one thing doesn't work anymore: Click "Submit" without changing the search term. Nothing happens. The key is still the same, so there is no reason for a new request. We need to tell the library that the user wants to have fresh data for this key:
+However, one thing doesn't work anymore: Click "Submit" without changing the search term. There is no request, because the key is still the same. We need to tell the library that the user wants to have fresh data for this key:
 
 {title="src/App.tsx",lang="javascript"}
 ~~~~~~~
@@ -377,7 +503,11 @@ TanStack Query does a few things without being asked. That's convenient, but it 
 ~~~~~~~
 ...
 # leanpub-start-insert
-import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query'
 # leanpub-end-insert
 
 ...
@@ -414,7 +544,7 @@ To try it, load the page, select *Offline* in the *Network* tab (you will find i
 
 ### Testing with TanStack Query
 
-Our tests should confirm that the application still does what it did before. Run them with `npm test`. All eight tests for the App component fail with a message that you may know by now: `No QueryClient set, use QueryClientProvider to set one`. The tests render the App component without the *src/main.tsx* file, so there is no provider.
+Our tests should confirm that the application still does what it did before. Run them with `npm test`. All the tests for the App component fail with a message that you may know by now: `No QueryClient set, use QueryClientProvider to set one`. The tests render the App component without the *src/main.tsx* file, so there is no provider.
 
 We could put a provider into every test. It's less work to write a function which renders the App component with a provider around it:
 
@@ -459,7 +589,7 @@ describe('App', () => {
 });
 ~~~~~~~
 
-Replace `render(<App />)` with `renderApp()` in the other seven tests too. There are two details in this function. Every test gets its own client, because otherwise the stories of one test would still be in the cache of the next one. And we switch off the retries with `retry: false`. Otherwise the test for the error message would fail, because it only waits one second for the message.
+Replace `render(<App />)` with `renderApp()` in all the other tests of this file too. There are two details in this function. Every test gets its own client, because otherwise the stories of one test would still be in the cache of the next one. And we switch off the retries with `retry: false`. Otherwise the test for the error message would fail, because it only waits one second for the message.
 
 This test needs another change. It checks whether the error is logged, but the log has moved to the *src/main.tsx* file, which is not a part of our tests. So remove the `consoleError` with its `spyOn`, the line at the end which uses it, and the variable for the error:
 
@@ -523,7 +653,7 @@ We got rid of the reducer with its tests, the effect, and the memoized function,
 
 Either way, it was not a waste of time to do it by hand first. Now you know what the library does for you, because you have written most of it yourself.
 
-The next section continues with the code from before this side path. So commit your changes, go back to the branch that you came from, and let npm remove the library again:
+The next section continues with the code from before this side path. So stop the development server, commit your changes, go back to the branch that you came from, and let npm remove the library again:
 
 {title="Command Line",lang="text"}
 ~~~~~~~
@@ -533,7 +663,7 @@ git switch -
 npm install
 ~~~~~~~
 
-Restart the development server afterward. If you don't use Git, continue with the copy of your project from before this section. If you prefer the version with TanStack Query, you can keep it, because the remaining sections work with it too. In this case, run `git merge tanstack-query` and `npm install` after the commands from above. The first one brings the changes from the side path to your own branch.
+Start the development server again afterward. If you don't use Git, continue with the copy of your project from before this section. If you prefer the version with TanStack Query, you can keep it, because the remaining sections work with it too. In this case, run `git merge tanstack-query` and `npm install` after the commands from above. The first one brings the changes from the side path to your own branch.
 
 ### Exercises:
 

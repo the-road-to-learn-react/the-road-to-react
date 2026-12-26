@@ -275,7 +275,7 @@ function App() {
 
 The array's built-in [reduce() method](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce) goes through all stories and adds the comments of each story to the `sum`, which starts with 0. The function doesn't need anything from within the App component besides its argument, so we define it outside.
 
-When you type into the input field, you will see a `C` for every key press, even though the sum stays the same. For 20 stories this is no problem at all. But imagine a computation which takes half a second. The user would have to wait for it after every key press. **React's useMemo Hook** remembers the result of a computation, and only runs it again if something in its dependency array has changed. The import gets too long for one line again:
+When you type into the input field, you will see a `C` for every key press (twice, because of Strict Mode), even though the sum stays the same. For 20 stories this is no problem at all. But imagine a computation which takes half a second. The user would have to wait for it after every key press. **React's useMemo Hook** remembers the result of a computation, and only runs it again if something in its dependency array has changed. The import gets too long for one line again:
 
 {title="src/App.tsx",lang="javascript"}
 ~~~~~~~
@@ -305,13 +305,13 @@ function App() {
 }
 ~~~~~~~
 
-Now there is no `C` anymore when you type, but there is one when you dismiss a story:
+Now there is no `C` anymore when you type, but it still shows up when you dismiss a story:
 
 ![](images/usememo.png)
 
 It's important that the dependency is `stories.data` and not `stories`. The reducer returns a new `stories` object for every action, for example when a request starts, but the list in it is often still the same.
 
-We have changed the headline, so run `npm test`. One of the tests fails, because it's looking for the old headline. In the *src/App.test.tsx* file, remove the assertion for the headline before "Loading ...", and add a new one below the assertion for "Redux". It has to wait for the stories, because the sum is 0 until they arrive:
+We have changed the headline, so remove all three logs and run `npm test`. One of the tests fails, because it's looking for the old headline. In the *src/App.test.tsx* file, remove the assertion for the headline before "Loading ...", and add a new one below the assertion for "Redux". It has to wait for the stories, because the sum is 0 until they arrive:
 
 {title="src/App.test.tsx",lang="javascript"}
 ~~~~~~~
@@ -335,11 +335,11 @@ We have changed the headline, so run `npm test`. One of the tests fails, because
   });
 ~~~~~~~
 
-Finally, remove all three logs. That's memoization by hand: `memo` for a component, `useCallback` for a function, and `useMemo` for a value. Don't use them by default though. They make the code harder to read, and it's easy to forget one of the pieces, as we have seen with `memo`. Apply them only if there is no React Compiler in the project *and* if you have a performance problem.
+That's memoization by hand: `memo` for a component, `useCallback` for a function, and `useMemo` for a value. Don't use them by default though. They make the code harder to read, and it's easy to forget one of the pieces, as we have seen with `memo`. Apply them only if there is no React Compiler in the project *and* if you have a performance problem.
 
 ### Back to React Compiler
 
-The next sections continue with React Compiler and without the sum in the headline. So commit your changes, go back to the branch that you came from, and let npm install React Compiler again:
+The next sections continue with React Compiler and without the sum in the headline. So stop the development server, commit your changes, go back to the branch that you came from, and let npm install React Compiler again:
 
 {title="Command Line",lang="text"}
 ~~~~~~~
@@ -349,14 +349,14 @@ git switch -
 npm install
 ~~~~~~~
 
-Restart the development server afterward. If you worked in a new folder, go back to your own one.
+Start the development server again afterward. If you worked in a new folder, go back to your own one.
 
 ### Exercises:
 
 * Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_performance-memo).
   * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_typescript...2026_performance-memo) from this section.
 * When you dismiss a story, all the other Item components render again. Use `memo` to prevent it.
-* The SearchForm component renders again when you dismiss a story too. Memoize it, and don't forget its callback handlers. How many functions do you have to wrap in `useCallback`?
+* The SearchForm component renders again when you dismiss a story too. Memoize it, and wrap its callback handlers in `useCallback`. You have to wrap three functions, because one of the handlers calls another one. Run `npm run lint` to check your dependency arrays.
 * Read more about [React's memo API](https://www.robinwieruch.de/react-memo/), [React's useCallback Hook](https://www.robinwieruch.de/react-usecallback-hook/), and [React's useMemo Hook](https://www.robinwieruch.de/react-usememo-hook/).
 * Optional: Read more about [premature optimization](https://en.wikipedia.org/wiki/Program_optimization#When_to_optimize).
 

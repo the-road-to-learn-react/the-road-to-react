@@ -169,7 +169,11 @@ The first command creates a Git repository for your project. You need it only on
 git diff HEAD~1 HEAD
 ~~~~~~~
 
-If the output fills the whole command line, you can leave it by pressing `q`. If you want to learn more about Git and how to use it with GitHub, I've written a [short guide](https://www.robinwieruch.de/git-essential-commands/) about it.
+If the output fills the whole command line, you can leave it by pressing `q`.
+
+If you commit before you start with the exercises of a section, you can throw away your changes afterward: `git restore .` brings every file that you have changed back to your last commit. New files stay there, so delete them by hand. Be careful with this command, because you cannot undo it.
+
+If you want to learn more about Git and how to use it with GitHub, I've written a [short guide](https://www.robinwieruch.de/git-essential-commands/) about it.
 
 ### Exercises:
 
