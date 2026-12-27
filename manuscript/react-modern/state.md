@@ -101,7 +101,7 @@ There is one last thing that might seem odd: The Search component's function run
   * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_state-ts).
 * Read more about [React's useState Hook](https://www.robinwieruch.de/react-usestate-hook/).
 * Read more about [JavaScript array destructuring](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring#array_destructuring).
-* Install the [React Developer Tools](https://react.dev/learn/react-developer-tools) for your browser. Then open the *Components* tab in the browser's developer tools, select the Search component, and watch its state while you type into the input field.
+* Install the [React Developer Tools](https://react.dev/learn/react-developer-tools) for your browser (there is an extension for Chrome, Firefox, and Edge, but not for Safari). Then open the *Components* tab in the browser's developer tools, select the Search component, and watch its state while you type into the input field.
 * Optional: Read more about [why Strict Mode renders every component twice](https://react.dev/reference/react/StrictMode#fixing-bugs-found-by-double-rendering-in-development).
 
 ### Interview Questions:

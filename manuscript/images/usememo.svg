@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 402" role="img" aria-labelledby="usememo-title usememo-desc">
   <title id="usememo-title">Compute again only when the stories change</title>
-  <desc id="usememo-desc">Four renders in a row: the stories arrive, you type, you type again, you click Dismiss. Without useMemo, getSumComments(stories) runs in all four renders. With useMemo or React Compiler it runs only when the stories arrive and when you dismiss one, because only then stories has changed. In the two renders between, React uses the remembered sum.</desc>
+  <desc id="usememo-desc">Four renders in a row: the stories arrive, you type, you type again, you click Dismiss. Without useMemo, getSumComments(stories.data) runs in all four renders. With useMemo or React Compiler it runs only when the stories arrive and when you dismiss one, because only then stories.data has changed. In the two renders between, React uses the remembered sum.</desc>
 
   <!-- shared: start (copy unchanged into every figure) -->
   <style>
@@ -64,6 +64,6 @@
   <path class="marker" d="M448 256 L512 252 L509 281 L451 284Z"/>
   <text x="480" y="274">runs</text>
   <path class="line" d="M20 314 Q270 317 520 314"/>
-  <text class="strong" x="270" y="350">runs: getSumComments(stories)</text>
-  <text x="270" y="380">it only depends on stories</text>
+  <text class="strong" x="270" y="350">runs: getSumComments(stories.data)</text>
+  <text x="270" y="380">it only depends on stories.data</text>
 </svg>

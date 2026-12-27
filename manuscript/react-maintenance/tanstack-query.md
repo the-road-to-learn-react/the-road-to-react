@@ -8,7 +8,7 @@ Our application does everything that we wanted, but on the way there we have lef
 
 You could solve all of this yourself, but then you would write more and more code which has nothing to do with your actual features. That's why many projects use a library for remote data. In this section, we will use a very popular one for React, which is called **TanStack Query**. You may also come across its old name, React Query.
 
-This section is a side path. The sections after it continue with the code from the performance section, so commit your changes if you haven't done it yet, and create a branch before you start, like you have learned in the roadmap:
+This section is a side path. The sections after it continue with the code from the performance section, so commit your changes if you haven't done it yet, and create a branch (or work in a copy of your project's folder) before you start, like you have learned in the roadmap:
 
 {title="Command Line",lang="text"}
 ~~~~~~~
@@ -663,7 +663,7 @@ git switch -
 npm install
 ~~~~~~~
 
-Start the development server again afterward. If you don't use Git, continue with the copy of your project from before this section. If you prefer the version with TanStack Query, you can keep it, because the remaining sections work with it too. In this case, run `git merge tanstack-query` and `npm install` after the commands from above. The first one brings the changes from the side path to your own branch.
+Start the development server again afterward. If you prefer the version with TanStack Query, you can keep it, because the remaining sections work with it too. In this case, run `git merge tanstack-query` and `npm install` after the commands from above. The first one brings the changes from the side path to your own branch. If you don't use Git, go back to your original folder, or just stay in the copy if you want to keep TanStack Query.
 
 ### Exercises:
 

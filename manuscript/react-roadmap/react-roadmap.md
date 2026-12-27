@@ -43,9 +43,9 @@ npm install
 
 The dash in `git switch -` stands for the previous branch, so your files look the same as before the side path. The last command is only necessary if you have installed a library on the way. Nothing is lost: With `git switch styling` followed by `npm install`, you can go back to the other version whenever you want.
 
-If you don't use Git, make a copy of your project's folder before you start with a side path. Or continue with my source code afterward. For example, the styling part starts after the section about the project structure, so you would open the source code link at the end of that section. On GitHub, click on *Code* and then on *Download ZIP*, unzip the file, and run `npm install` and `npm run dev` in the new folder.
+If you don't use Git, work in a copy of your project's folder instead: Stop the development server, copy the folder, open the copy in your editor, and start the server there. You don't need to run `npm install`, because the *node_modules* folder is copied too. When you are done with the side path, go back to your original folder in the same way. Or continue with my source code. For example, the styling part starts after the section about the project structure, so you would open the source code link at the end of that section. On GitHub, click on *Code* and then on *Download ZIP*, unzip the file, and run `npm install` and `npm run dev` in the new folder.
 
-By the way, if you like the styled application better, you can keep it, because the following sections work with it too. Your components will just have a few more attributes than the ones in the book. If you use Git, bring the changes from the side path to your own branch: Commit them, go back with `git switch -`, run `git merge styling`, and then `npm install`. If you have two styled versions on two branches, merge only one of them.
+By the way, if you like the styled application better, you can keep it, because the following sections work with it too. Your components will just have a few more attributes than the ones in the book. If you use Git, bring the changes from the side path to your own branch: Commit them, go back with `git switch -`, run `git merge styling`, and then `npm install`. If you have two styled versions on two branches, merge only one of them. If you don't use Git, just stay in the copy.
 
 ## Beyond This Book
 

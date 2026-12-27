@@ -211,7 +211,11 @@ I shortened it here, but there are two messages for one mistake, and only the fi
 Uncaught ReferenceError: tilte is not defined
 ~~~~~~~
 
-Next to the message, there is a link to the file and the line of the mistake. Rendering a whole object, like you did in the last section, leads to this message:
+Next to the message, there is a link to the file and the line of the mistake.
+
+If you are using Safari, open its settings and select *Show features for web developers* in the *Advanced* tab first. Afterward, the menu item is called *Inspect Element*. The messages in this book are the ones from Chrome. Firefox and Safari word some of them differently, but they mean the same. For example, Safari says `Can't find variable: tilte` here.
+
+Rendering a whole object, like you did in the last section, leads to this message:
 
 {title="Browser Console",lang="text"}
 ~~~~~~~

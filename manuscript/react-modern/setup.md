@@ -51,9 +51,9 @@ Open the browser with the given URL and verify that you can see the React projec
 
 Note that the command line doesn't accept a new command now, because the development server is still running in there. Keep it running while you are working on your project. If you need to run another command, open a second command line (in VSCode: *Terminal* and then *New Terminal* again) and navigate to your project's folder there. If you want to stop the development server, press `Control + C`. And if you want to start it again the next day, navigate to your project's folder and run `npm run dev`. You don't need the other commands again.
 
-Optionally, you can use TypeScript (read: JavaScript extended with types) from the start if you already feel confident with it. In this case, use `--template react-ts` instead of `--template react` for the first command. The book itself uses JavaScript until we get to the TypeScript section, but you will find the same code in TypeScript at the end of each section with code changes.
+Optionally, you can use TypeScript (read: JavaScript extended with types) from the start if you already feel confident with it. In this case, use `--template react-ts` instead of `--template react` for the first command. Keep in mind that only your editor and `npm run build` report type errors, not the development server. The book itself uses JavaScript until we get to the TypeScript section, but you will find the same code in TypeScript at the end of each section with code changes.
 
-We will continue developing this project in the next sections. For the rest of this section, we will go through the project structure and the scripts (e.g. `npm run dev`). At the end, you can save the project with Git.
+We will continue developing this project in the next sections. For the rest of this section, we will go through the project structure and the scripts (e.g. `npm run dev`). At the end, you can save the project with Git. If you don't use it, the undo function of your editor is enough whenever the book asks you to undo a change.
 
 ## Project Structure
 

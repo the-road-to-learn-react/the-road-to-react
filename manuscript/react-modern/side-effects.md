@@ -23,7 +23,7 @@ function App() {
 }
 ~~~~~~~
 
-If you type something into the input field and reload the page, the field still shows "React", because we only write to the local storage so far. But your search term is already there. You can find it in the browser's developer tools (in Chrome in the *Application* tab under *Local storage*, in Firefox in the *Storage* tab under *Local Storage*).
+If you type something into the input field and reload the page, the field still shows "React", because we only write to the local storage so far. But your search term is already there. You can find it in the browser's developer tools (in Chrome in the *Application* tab under *Local storage*, in Firefox and Safari in the *Storage* tab under *Local Storage*).
 
 Second, use the stored value, if there is one, as the initial state of the `searchTerm`. Otherwise, default to our initial state (here: "React") as before:
 

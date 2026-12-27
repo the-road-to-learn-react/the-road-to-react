@@ -177,7 +177,9 @@ git switch -c performance-by-hand HEAD~1
 npm install
 ~~~~~~~
 
-The last command removes the packages of React Compiler again. All of this only works if the commit before "Performance" is the one from the TypeScript section. You can check it with `git log --oneline`. If it's a different one, or if you don't use Git, continue with my [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_typescript) of the TypeScript section in a new folder.
+The last command removes the packages of React Compiler again. All of this only works if the commit before "Performance" is the one from the TypeScript section (or from the testing section, if you have used TypeScript from the start). You can check it with `git log --oneline`. If it's a different one, continue with my [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_typescript) of the TypeScript section in a new folder.
+
+If you don't use Git, work in a copy of your project's folder, and remove React Compiler there: Undo the changes from the last section in the *vite.config.ts* file, and run `npm uninstall @rolldown/plugin-babel @babel/core babel-plugin-react-compiler`.
 
 ### Memoized Components
 
@@ -349,7 +351,7 @@ git switch -
 npm install
 ~~~~~~~
 
-Start the development server again afterward. If you worked in a new folder, go back to your own one.
+Start the development server again afterward. If you worked in another folder, go back to your original one.
 
 ### Exercises:
 

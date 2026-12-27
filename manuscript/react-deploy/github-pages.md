@@ -13,7 +13,7 @@ We will get there in three steps: push the project to GitHub, prepare it for its
 
 ### Push the Project to GitHub
 
-If you haven't used Git so far, go back to the end of the setup section now. It explains how to install Git, tell it your name, and save your project with a first commit. If you have been using it all along, make sure that your latest changes are committed, and that you are not on the branch of a side path anymore. You can see it with `git branch`, where a star marks the current branch. If your latest code is still on such a branch, for example because you kept the styled application, bring it to your own branch first: Run `git switch main` (or `master`), and then `git merge` with the name of the one branch that you want to keep (e.g. `git merge styling`).
+If you haven't used Git so far, go back to the end of the requirements section now, which explains how to install it. Afterward, the end of the setup section shows you how to tell Git your name and save your project with a first commit. If you have been using it all along, make sure that your latest changes are committed, and that you are not on the branch of a side path anymore. You can see it with `git branch`, where a star marks the current branch. If your latest code is still on such a branch, for example because you kept the styled application, bring it to your own branch first: Run `git switch main` (or `master`), and then `git merge` with the name of the one branch that you want to keep (e.g. `git merge styling`).
 
 Next, you need an account on [GitHub](https://github.com/). Once you are signed in, click the plus icon in the upper-right corner and select *New repository*. Then fill out the form:
 

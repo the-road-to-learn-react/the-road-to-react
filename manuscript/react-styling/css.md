@@ -2,7 +2,7 @@
 
 There are many ways to style a React application, and there are lengthy debates about the best **styling strategy** and **styling approach**. We'll go over a few of them without giving any of them too much weight. Each one comes with its pros and cons, but it's mostly a matter of what fits best for developers and their teams.
 
-This part of the book is a side path, so you can skip it and continue with the Testing section. If you want to come along, commit your changes and create a new branch (or make a copy of your project's folder) before you start. The Side Paths section in the roadmap explains how to do it, and how you get back to the application without styling afterward.
+This part of the book is a side path, so you can skip it and continue with the Testing section. If you want to come along, commit your changes and create a new branch (or work in a copy of your project's folder) before you start. The Side Paths section in the roadmap explains how to do it, and how you get back to the application without styling afterward.
 
 We will begin with common CSS in React. Then we will explore two alternatives: CSS Modules, which is a more advanced approach for **CSS-in-CSS**, and Tailwind CSS, which is the most popular approach for **utility-first CSS**. There is a third strategy called **CSS-in-JS**. We will not use it, but you will learn at the end of this part what it's about:
 

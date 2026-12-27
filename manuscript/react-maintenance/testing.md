@@ -351,7 +351,7 @@ All five tests should pass. What they don't tell us is whether the application u
   * Recap all the [source code changes](https://github.com/the-road-to-learn-react/hacker-stories/compare/2026_testing...2026_testing-unit-functions) from this section.
   * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_testing-unit-functions-ts).
 * Read more about [Vitest's matchers](https://vitest.dev/api/expect.html). You don't need to read all of it. Have a look at `toBe`, `toEqual`, and `toStrictEqual`.
-* The reducer throws an error if it doesn't know the type of an action. Write a test for it with the `toThrow` matcher. Hint: Pass a function to `expect`, for example `expect(() => storiesReducer(state, action)).toThrow('Unknown action')`. Undo your change afterward.
+* The reducer throws an error if it doesn't know the type of an action. Write a test for it with the `toThrow` matcher. Hint: Pass a function to `expect`, for example `expect(() => storiesReducer(state, action)).toThrow('Unknown action')`. Undo your change afterward. If you are using TypeScript already, skip this exercise, because your reducer has no `default` case which throws the error.
 
 ### Unit Testing: Components
 

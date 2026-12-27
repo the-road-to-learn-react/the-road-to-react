@@ -174,6 +174,8 @@ Do you remember the difference between imperative and declarative programming? B
 
 Let's see what happens if there is a typo in the type. Change `'REMOVE_STORY'` in the handler to `'REMOVE_STORIES'` and dismiss a story. The page will be blank, and the console tells you the reason: `Unknown action: REMOVE_STORIES`. That's what the error in the `default` case is good for. Undo the typo, and everything should work again.
 
+If you are using TypeScript, leave out the `default` case, like the author's version does. TypeScript knows all the actions, so it reports such a typo itself, and it complains about `action.type` in the `default` case. The TypeScript section explains why.
+
 The page looks the same, but there are more lines of code than before. So was it worth it? For a simple list like ours, `useState` would have been fine as well. However, there are two things that we have gained:
 
 * All the ways in which the stories can change are in one place, and each of them has a name. If there is ever something wrong with the stories, you know where to look for it.
