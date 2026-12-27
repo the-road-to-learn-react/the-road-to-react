@@ -447,6 +447,8 @@ export default App;
 
 This is the end of the fundamentals. Take a moment to scroll through the file. In the beginning, there was only a component with a headline. By now, it's an application which gets real data from a remote API, and you have typed every line of it yourself. It doesn't look like much yet, and there are still a few features missing, for example sorting the stories or getting more than 20 of them. The next section shows you where the road goes from here.
 
+{pagebreak}
+
 ### Exercises:
 
 * Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_forms-actions).

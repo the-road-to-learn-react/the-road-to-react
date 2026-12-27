@@ -100,7 +100,7 @@ If you know CSS, you can guess the meaning of most classes. Here are some of the
 
 You don't need to learn them by heart. There is a search in the [documentation](https://tailwindcss.com/docs/styling-with-utility-classes), and if you are using VSCode, there is an [extension](https://tailwindcss.com/docs/editor-setup) which completes the names while you are typing and shows you the CSS behind them.
 
-Let's continue with the SearchForm component. In addition to the classes from above, there is the prefix `disabled:` for classes which should only apply while the button is disabled:
+Let's continue with the SearchForm component. In addition to the classes from above, there is the prefix `disabled:` for classes which should only apply while the button is disabled. The lines are getting long now. If one of them ends with a `\` in your version of the book, leave the backslash out and keep typing on the same line:
 
 {title="src/search-form.jsx",lang="javascript"}
 ~~~~~~~

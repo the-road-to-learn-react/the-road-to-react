@@ -13,6 +13,8 @@ The "Dismiss" button is a good candidate for it, because it shows up next to eve
 # leanpub-end-insert
 ~~~~~~~
 
+If a line of code is too long for the page, some versions of the book break it and put a `\` at the end. This backslash isn't part of the code, so leave it out and keep typing on the same line.
+
 You can import an SVG file in Vite without any configuration. What you get is the URL of the image, which you can pass to an `<img>` tag like in HTML. In the Item component, let the image take the place of the text "Dismiss":
 
 {title="src/list.jsx",lang="javascript"}

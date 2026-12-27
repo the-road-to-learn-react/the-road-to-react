@@ -139,6 +139,8 @@ Now you should be able to search for "eact", "React", or "react" and see one of 
 
 Knowing where to put state turns out to be an important skill in every React developer's career, so come back to the rule of thumb from above whenever you are not sure.
 
+{pagebreak}
+
 ### Exercises:
 
 * Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_lifting-state).

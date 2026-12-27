@@ -81,6 +81,8 @@ function Search({ search, onSearch }) {
 
 So whenever you don't want to introduce an additional element that's only there to satisfy React, you can use fragments as helper "elements". Most of the time, the shorthand version is all you need. You only need the longer version (e.g. `<Fragment key={item.objectID}>`) if you have to give a fragment a `key`, because you are returning more than one element for each item of a list.
 
+{pagebreak}
+
 ### Exercises:
 
 * Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_fragments).

@@ -55,6 +55,8 @@ Now both states are synchronized. Instead of giving the HTML element the freedom
 
 Earlier the HTML element did its own thing, but now we are in control of it by feeding React's state into it. The input field became a **controlled element**, and the Search component, which renders it, became a **controlled component**. Many developers use both terms for the same thing, so don't worry too much about the difference. As a React beginner, using controlled components is important, because you want to have a predictable behavior: What you see in the input field is always what is in the state. Later, there may be cases for uncontrolled components too (read: the HTML element keeps track of its own state, like it did before).
 
+{pagebreak}
+
 ### Exercises:
 
 * Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_controlled-components).

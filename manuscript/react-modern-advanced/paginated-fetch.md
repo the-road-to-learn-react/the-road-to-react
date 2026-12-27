@@ -633,6 +633,8 @@ export default App;
 
 The file has become quite long, hasn't it? In the next section, we will do something about it.
 
+{pagebreak}
+
 ### Exercises:
 
 * Compare your source code against the author's [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_paginated-fetch).
