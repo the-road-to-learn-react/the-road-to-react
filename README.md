@@ -5,7 +5,7 @@ Official repository for [The Road to React](http://roadtoreact.com/). If you wan
 ## Updates, Help and Support
 
 * Get book updates via [E-Mail](https://rwieruch.substack.com/) or [Twitter](https://twitter.com/rwieruch)
-* Get help, while learning with the book or teach others, in the official [Slack Channel](https://courses.robinwieruch.de/community-join)
+* Get help, while learning with the book or teach others, in the official [Discord community](https://discord.gg/ssE5VMSPkV)
 * Find out how you can [support the Book](https://www.robinwieruch.de/about/)
 
 ## PDF and EPUB
