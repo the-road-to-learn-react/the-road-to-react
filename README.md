@@ -8,6 +8,10 @@ Official repository for [The Road to React](http://roadtoreact.com/). If you wan
 * Get help, while learning with the book or teach others, in the official [Slack Channel](https://courses.robinwieruch.de/community-join)
 * Find out how you can [support the Book](https://www.robinwieruch.de/about/)
 
+## Online Version
+
+The *manuscript/* folder is written for Leanpub. Run `node scripts/generate-online.mjs` to generate the *online/* folder with plain Markdown from it. This replaces the whole folder, so never edit the files in there.
+
 ## Contribute
 
 You can help to improve the book by opening Issues and Pull Requests (PR).
