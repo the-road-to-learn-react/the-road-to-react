@@ -1,0 +1,45 @@
+/* The layout of the EPUB. Text keeps the font, the size and the colors that a
+   reader has chosen, so that dark mode works too. */
+h1, h2, h3 { text-align: left; page-break-after: avoid; break-after: avoid; }
+h3 { margin-top: 1.5em; }
+
+/* The title page and the table of contents */
+section.titlepage { text-align: center; }
+section.titlepage h1 { text-align: center; }
+nav ol { list-style-type: none; padding-left: 0; }
+nav ol ol { padding-left: 5%; }
+nav a { text-decoration: none; }
+
+figure { margin: 1em 0; text-align: center; }
+img { max-width: 100%; }
+
+code { font-family: monospace; font-size: 0.9em; overflow-wrap: break-word; }
+
+/* Code blocks */
+.code-title {
+  margin: 1.5em 0 0.3em;
+  font-size: 0.8em;
+  font-weight: bold;
+  page-break-after: avoid;
+  break-after: avoid;
+}
+pre {
+  margin: 0 0 1.5em;
+  padding: 0.5em 0;
+  border-top: 1px solid;
+  border-bottom: 1px solid;
+  font-size: 0.8em;
+  text-align: left;
+  white-space: pre-wrap;
+}
+pre code { font-size: 1em; }
+.line { display: block; border-left: 3px solid transparent; }
+
+/* New lines: bold and a bar for e-readers without colors. The background is
+   transparent, so that it fits a light and a dark page. */
+mark.line {
+  color: inherit;
+  font-weight: bold;
+  background-color: rgba(255, 200, 0, 0.25);
+  border-left-color: currentColor;
+}

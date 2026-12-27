@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2550 4080">
+  <rect width="2550" height="4080" fill="#17140b"/>
+  <rect width="2550" height="46" fill="#edce71"/>
+  <g fill="none" stroke="#edce71" stroke-width="67" transform="translate(1274 2090)">
+    <ellipse rx="702.5" ry="273"/>
+    <ellipse rx="702.5" ry="273" transform="rotate(60)"/>
+    <ellipse rx="702.5" ry="273" transform="rotate(120)"/>
+    <circle r="137" fill="#edce71" stroke="none"/>
+  </g>
+  <rect x="1018" y="3390" width="514" height="9" fill="#edce71"/>
+  <rect x="1018" y="4025" width="514" height="120" rx="38" fill="#edce71"/>
+  <g font-family="Calibri">
+    <text x="780" y="622" font-size="199" font-weight="700" font-style="normal" fill="#ffffff">The Road to</text>
+    <text x="439" y="1107" font-size="723.2" font-weight="700" font-style="normal" fill="#ffffff">React</text>
+    <text x="1106" y="3057" font-size="66.9" font-weight="400" font-style="italic" fill="#ffffff">2027 Edition</text>
+    <text x="856" y="3140" font-size="67.1" font-weight="400" font-style="italic" fill="#ffffff">with React 19 and React Hooks</text>
+    <text x="830" y="3222" font-size="67.1" font-weight="700" font-style="italic" fill="#ff7900">Required Knowledge: JavaScript</text>
+    <text x="609" y="3692" font-size="159.4" font-weight="700" font-style="normal" letter-spacing="23.7" fill="#ffffff">Robin Wieruch</text>
+  </g>
+</svg>
