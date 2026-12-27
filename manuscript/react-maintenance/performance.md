@@ -179,7 +179,7 @@ npm install
 
 The last command removes the packages of React Compiler again. All of this only works if the commit before "Performance" is the one from the TypeScript section (or from the testing section, if you have used TypeScript from the start). You can check it with `git log --oneline`. If it's a different one, continue with my [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_typescript) of the TypeScript section in a new folder.
 
-If you don't use Git, work in a copy of your project's folder, and remove React Compiler there: Undo the changes from the last section in the *vite.config.ts* file, and run `npm uninstall @rolldown/plugin-babel @babel/core babel-plugin-react-compiler`.
+If you don't use Git, work in a copy of your project's folder, like you have learned in the roadmap, and remove React Compiler there: In the *vite.config.ts* file, delete the import of `babel`, remove `reactCompilerPreset` from the import below it, and remove `babel(...)` from the `plugins`. Then run `npm uninstall @rolldown/plugin-babel @babel/core babel-plugin-react-compiler`.
 
 ### Memoized Components
 

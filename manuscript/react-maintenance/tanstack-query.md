@@ -540,7 +540,7 @@ function App() {
 }
 ~~~~~~~
 
-To try it, load the page, select *Offline* in the *Network* tab (you will find it in the menu which says *No throttling*), and search for something new. Once you select *No throttling* again, the stories arrive on their own.
+To try it, load the page, select *Offline* in the *Network* tab (you will find it in the menu which says *No throttling*), and search for something new. Once you select *No throttling* again, the stories arrive on their own. If your browser doesn't have this menu, turn your internet connection off and on instead.
 
 ### Testing with TanStack Query
 
