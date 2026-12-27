@@ -17,6 +17,7 @@ If you haven't used Git so far, go back to the end of the requirements section n
 
 Next, you need an account on [GitHub](https://github.com/). Once you are signed in, click the plus icon in the upper-right corner and select *New repository*. Then fill out the form:
 
+* **Owner:** Your own name, in case it isn't selected already.
 * **Repository name:** `hacker-stories`. You can choose another name, but remember it, because we will need it twice.
 * **Visibility:** *Public*. With a free account, GitHub Pages only works for public repositories.
 * Leave everything else as it is. In particular, don't add a README, a *.gitignore* file, or a license, because your project already has its own files.
@@ -161,14 +162,15 @@ git push
 
 On GitHub, open the *Actions* tab of your repository. There should be a run with the message of your commit. Click it, and then click the job to watch the steps. This may take a few minutes. Once there is a green check mark, go to *Settings* and then to *Pages* again, where you will find the address of your application. It can take up to ten minutes until the page is there.
 
-That was the last step, and your React application is online! Send the link to your friends, or open it on your phone. From now on, every push to the `main` branch updates it. And if you ever break something, the tests will most likely stop it before your users see it.
+That was the last step, and your React application is online! Send the link to your friends, or open it on your phone. From now on, every push to the `main` branch updates it. If you still see the old version after the run is done, reload the page, because the browser may keep it for a few minutes. And if you ever break something, the tests will most likely stop it before your users see it.
 
 ### When the Deployment Goes Wrong
 
+* **The push gets rejected with a message about the `workflow` scope:** Your computer uses an older login for GitHub, which isn't allowed to change workflows. Install the [GitHub CLI](https://cli.github.com/), run `gh auth login` as described above, and push again.
 * **There is no run in the *Actions* tab:** Check the path of the file, *.github/workflows/deploy.yml*. Also, the name of your branch has to be the one in the file. You can see it with `git branch`.
-* **The run has a red cross:** Click it to see which step failed. If it's one of our scripts, run the same command on your machine. If it's `configure-pages`, the *Source* isn't set to *GitHub Actions* yet. Do it now, and then use *Re-run jobs* in the upper-right corner of the run.
+* **The run has a red cross:** Click it to see which step failed. If it's one of our scripts, run the same command on your machine. If it's `configure-pages`, the *Source* isn't set to *GitHub Actions* yet. Do it now, and then select *Re-run jobs* and *Re-run all jobs* in the upper-right corner of the run.
 * **The page is blank:** Compare the `base` in your *vite.config.ts* file with the name of your repository. You will find a 404 for the JavaScript file in the console of the browser's developer tools.
-* **The page says 404:** Check the address, which has to end with the name of your repository. Otherwise, give it a few more minutes.
+* **The page says 404:** Check the address, which has to end with the name of your repository, spelled exactly the same. Otherwise, give it a few more minutes.
 
 GitHub Pages is a good fit for learning projects and demos, but GitHub doesn't allow using it for an online business. There are many other providers for a React application, for example Netlify, Vercel, and Cloudflare. You will find instructions for them in [Vite's documentation](https://vite.dev/guide/static-deploy). Most of them give your application an address of its own without a folder at the end. If you go there, remove the `base` again.
 
