@@ -2,8 +2,8 @@
 
 You may have noticed that all of our React components return JSX with one top-level HTML element. When we introduced the Search component a while ago, we had to add a `<div>` tag (read: container element), because otherwise the label and input elements couldn't be returned side by side without a wrapping top-level element:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript
+// src/App.jsx
 function Search({ search, onSearch }) {
   return (
     <div>
@@ -17,23 +17,19 @@ function Search({ search, onSearch }) {
     </div>
   );
 }
-~~~~~~~
+```
 
 However, this `<div>` ends up in the HTML of our application, even though it has no purpose there. Fortunately, there is another way to return sibling elements side by side. Replace the `<div>` with a **React fragment**, which has to be imported from React:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2,8,16}
+// src/App.jsx
 import { Fragment, useEffect, useState } from 'react';
-# leanpub-end-insert
 
 ...
 
 function Search({ search, onSearch }) {
   return (
-# leanpub-start-insert
     <Fragment>
-# leanpub-end-insert
       <label htmlFor="search">Search: </label>
       <input
         id="search"
@@ -41,30 +37,24 @@ function Search({ search, onSearch }) {
         value={search}
         onChange={onSearch}
       />
-# leanpub-start-insert
     </Fragment>
-# leanpub-end-insert
   );
 }
-~~~~~~~
+```
 
 A fragment wraps sibling elements into a single top-level element, but the fragment itself doesn't show up in the HTML. See for yourself by inspecting the input field in the *Elements* tab of your browser's developer tools. The label and the input field are still there, but the `<div>` around the two of them is gone.
 
 A more popular alternative these days is using fragments in their shorthand version. Since the shorthand version doesn't need an import, remove `Fragment` from the import again:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2,8,16}
+// src/App.jsx
 import { useEffect, useState } from 'react';
-# leanpub-end-insert
 
 ...
 
 function Search({ search, onSearch }) {
   return (
-# leanpub-start-insert
     <>
-# leanpub-end-insert
       <label htmlFor="search">Search: </label>
       <input
         id="search"
@@ -72,16 +62,12 @@ function Search({ search, onSearch }) {
         value={search}
         onChange={onSearch}
       />
-# leanpub-start-insert
     </>
-# leanpub-end-insert
   );
 }
-~~~~~~~
+```
 
 So whenever you don't want to introduce an additional element that's only there to satisfy React, you can use fragments as helper "elements". Most of the time, the shorthand version is all you need. You only need the longer version (e.g. `<Fragment key={item.objectID}>`) if you have to give a fragment a `key`, because you are returning more than one element for each item of a list.
-
-{pagebreak}
 
 ### Exercises:
 

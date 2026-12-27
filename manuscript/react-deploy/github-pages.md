@@ -4,10 +4,10 @@ After we've built a full-fledged application in React, the final step is deploym
 
 In the end, your application will have an address like this one, where `<username>` is your name on GitHub:
 
-{title="Browser",lang="text"}
-~~~~~~~
+```text
+// Browser
 https://<username>.github.io/hacker-stories/
-~~~~~~~
+```
 
 We will get there in three steps: push the project to GitHub, prepare it for its new address, and let GitHub build and deploy it with every push.
 
@@ -24,12 +24,12 @@ Next, you need an account on [GitHub](https://github.com/). Once you are signed 
 
 Click *Create repository*. GitHub shows you a page with a few commands for your new and still empty repository. The ones we need are for pushing an existing repository. Run them in your project's folder, but replace `<username>` with your name on GitHub, and `hacker-stories` in case you have chosen another name. If GitHub shows you an address which starts with `git@`, use the one from the book:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 git remote add origin https://github.com/<username>/hacker-stories.git
 git branch -m main
 git push -u origin main
-~~~~~~~
+```
 
 The first command tells Git where the repository on GitHub is, and gives this place the short name `origin`. The second one names your current branch `main`. Depending on your version of Git, it may have had this name already, or it was called `master`. GitHub writes the command with a capital `-M`, which would replace another branch with this name without asking, so the small one is safer. And the third one uploads all your commits. You only need the `-u` for the first time. It connects your branch with the one on GitHub, so from now on `git push` is enough.
 
@@ -37,11 +37,11 @@ With the first push, GitHub wants to know who you are. If you are on Windows, a 
 
 If the push says `Repository not found`, there is most likely a typo in the address. Running the first command again doesn't help, because it only says `error: remote origin already exists.` Copy the address from the page on GitHub, change it with the following command, and push again:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 git remote set-url origin https://github.com/<username>/hacker-stories.git
 git push -u origin main
-~~~~~~~
+```
 
 Reload the page on GitHub. You should see the files of your project there, except for the *node_modules/* and *dist/* folders, because they are listed in the *.gitignore* file.
 
@@ -49,26 +49,24 @@ Reload the page on GitHub. You should see the files of your project there, excep
 
 If we deployed the *dist/* folder as it is, we would see a blank page. Have a look at the *dist/index.html* file from the last section to find out why:
 
-{title="dist/index.html",lang="html"}
-~~~~~~~
+```html
+// dist/index.html
 <script type="module" crossorigin src="/assets/index-DBDEeNiB.js"></script>
-~~~~~~~
+```
 
 The path starts with a `/`, so the browser looks for the file directly after the domain, here `https://<username>.github.io/assets/...`. But our application isn't there. It's one level deeper, in `/hacker-stories/`, because every one of your repositories can have its own page. The browser gets a 404 for the JavaScript file, and without JavaScript there is no React.
 
 Vite has an option for this case, which is called `base`. It's the path where the application lives, and Vite puts it in front of all the paths in the *dist/* folder:
 
-{title="vite.config.ts",lang="javascript"}
-~~~~~~~
+```javascript{5}
+// vite.config.ts
 ...
 
 export default defineConfig({
-# leanpub-start-insert
   base: '/hacker-stories/',
-# leanpub-end-insert
   ...
 })
-~~~~~~~
+```
 
 The `base` has to be the name of your repository, spelled exactly the same, with a slash on both sides. If you have chosen another name on GitHub, use this one.
 
@@ -82,9 +80,8 @@ First, tell GitHub Pages that the files will come from a workflow. Open your rep
 
 Second, create a new file in your project. GitHub only finds it if it's in the *.github/workflows/* folder, so mind the dot and the spelling. In VSCode, you can type the whole path as the name of a new file next to your *package.json* file, and the folders are created for you. The name of the file itself is up to you:
 
-{title=".github/workflows/deploy.yml",lang="yaml"}
-~~~~~~~
-# leanpub-start-insert
+```yaml{2-39}
+// .github/workflows/deploy.yml
 name: Deploy to GitHub Pages
 
 on:
@@ -123,8 +120,7 @@ jobs:
           path: dist
       - uses: actions/deploy-pages@v5
         id: deployment
-# leanpub-end-insert
-~~~~~~~
+```
 
 This isn't JavaScript, but a format called **YAML**, which is often used for configuration. If you have never seen it before, think of it as a JavaScript object without the curly braces. Each line has a name and a value with a colon in between. The indentation tells what belongs to what, so the number of spaces matters, and tabs are not allowed. Lines which start with a dash are the items of a list.
 
@@ -153,12 +149,12 @@ Remember what you have read about third-party libraries, because an action is co
 
 Third, commit the two changed files and push them:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 git add .
 git commit -m "GitHub Pages"
 git push
-~~~~~~~
+```
 
 On GitHub, open the *Actions* tab of your repository. There should be a run with the message of your commit. Click it, and then click the job to watch the steps. This may take a few minutes. Once there is a green check mark, go to *Settings* and then to *Pages* again, where you will find the address of your application. It can take up to ten minutes until the page is there.
 

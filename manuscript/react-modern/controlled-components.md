@@ -6,14 +6,12 @@ Now try the following: When initializing the `searchTerm` state in the App compo
 
 While the list is already filtered by the new initial `searchTerm`, the HTML input field is empty. They only match again once we start typing into the input field. That's because the input field doesn't know anything about React's state (here: `searchTerm`). It only uses its handler (here: `handleSearch`) to communicate its internal state to React's state. And once a user starts typing into the input field, the HTML element keeps track of these changes itself. However, if we want to get things right, the HTML element should know about React's state. Therefore, we need to provide the current state as `value` to it. Because the element is getting longer, each of its attributes gets its own line:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5,13,24-29}
+// src/App.jsx
 function App() {
   const stories = [ ... ];
 
-# leanpub-start-insert
   const [searchTerm, setSearchTerm] = useState('React');
-# leanpub-end-insert
 
   ...
 
@@ -21,9 +19,7 @@ function App() {
     <div>
       <h1>My Hacker Stories</h1>
 
-# leanpub-start-insert
       <Search search={searchTerm} onSearch={handleSearch} />
-# leanpub-end-insert
 
       ...
     </div>
@@ -34,18 +30,16 @@ function Search(props) {
   return (
     <div>
       <label htmlFor="search">Search: </label>
-# leanpub-start-insert
       <input
         id="search"
         type="text"
         value={props.search}
         onChange={props.onSearch}
       />
-# leanpub-end-insert
     </div>
   );
 }
-~~~~~~~
+```
 
 After saving the file, you may see the message `A component is changing an uncontrolled input to be controlled` in the browser's developer tools. There is no mistake in your code. The input field on the page was already there without a `value`, and now it got one. Reload the page once and the message is gone.
 
@@ -54,8 +48,6 @@ Now both states are synchronized. Instead of giving the HTML element the freedom
 ![](images/controlled-component.png)
 
 Earlier the HTML element did its own thing, but now we are in control of it by feeding React's state into it. The input field became a **controlled element**, and the Search component, which renders it, became a **controlled component**. Many developers use both terms for the same thing, so don't worry too much about the difference. As a React beginner, using controlled components is important, because you want to have a predictable behavior: What you see in the input field is always what is in the state. Later, there may be cases for uncontrolled components too (read: the HTML element keeps track of its own state, like it did before).
-
-{pagebreak}
 
 ### Exercises:
 

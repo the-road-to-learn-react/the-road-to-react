@@ -4,8 +4,8 @@ In the last section, we passed the label as a prop to our InputWithLabel compone
 
 Let's try it with our label. Instead of passing the text with the `label` prop, we want to put it between the tags of the InputWithLabel component. Remove the `label` prop and replace the self-closing tag with an opening and a closing tag:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{13-15}
+// src/App.jsx
 function App() {
   ...
 
@@ -17,36 +17,30 @@ function App() {
         id="search"
         value={searchTerm}
         onInputChange={handleSearch}
-# leanpub-start-insert
       >
         Search:
       </InputWithLabel>
-# leanpub-end-insert
 
       ...
     </div>
   );
 }
-~~~~~~~
+```
 
 The label disappears from the page when you save the file, and there is no error message. That's because the InputWithLabel component doesn't do anything with the text between its tags yet. React passes everything that's between the tags as a prop called `children` to the component. So let's replace the `label` prop with **React's children prop** in the InputWithLabel component:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{7,11}
+// src/App.jsx
 function InputWithLabel({
   id,
   value,
   type = 'text',
   onInputChange,
-# leanpub-start-insert
   children,
-# leanpub-end-insert
 }) {
   return (
     <>
-# leanpub-start-insert
       <label htmlFor={id}>{children}</label>
-# leanpub-end-insert
       &nbsp;
       <input
         id={id}
@@ -57,14 +51,14 @@ function InputWithLabel({
     </>
   );
 }
-~~~~~~~
+```
 
 The label is back, this time with its colon. Now the InputWithLabel element behaves like a native HTML element: The component can access everything that's passed between its tags as `children` and render it.
 
 For a text, a `label` prop does the job too. But sometimes you want to decide from the outside what is rendered on the inside of a component. For example, the App component can decide now that the label should be displayed in bold, without any change to the InputWithLabel component:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{14}
+// src/App.jsx
 function App() {
   ...
 
@@ -77,16 +71,14 @@ function App() {
         value={searchTerm}
         onInputChange={handleSearch}
       >
-# leanpub-start-insert
         <strong>Search:</strong>
-# leanpub-end-insert
       </InputWithLabel>
 
       ...
     </div>
   );
 }
-~~~~~~~
+```
 
 This is called **component composition**, and it's one of React's more powerful features. With the `children` prop, we can compose React components into each other. We've used it with a string and with a string wrapped in an HTML `<strong>` element, but it doesn't end here. You can put several elements between the tags, and other React components as well, which you should definitely explore as an exercise. And if a component has more than one place that should be filled from the outside, you can pass JSX with any other prop too (e.g. `label={<strong>Search:</strong>}`).
 

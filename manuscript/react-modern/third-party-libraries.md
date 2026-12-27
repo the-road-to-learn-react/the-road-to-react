@@ -6,15 +6,15 @@ Why would anyone use a library if the browser can do it too? There are two reaso
 
 If you know how to install axios via npm and how to use it as a replacement for `fetch()`, go ahead and implement it yourself. Otherwise, the book will guide you through the implementation. First, install axios from the command line. If your development server is running there, open a second command line and navigate to your project's folder:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 npm install axios
-~~~~~~~
+```
 
 Afterward, you will find axios in the `dependencies` of your *package.json* file next to React. Second, import axios in the file of your App component:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{9}
+// src/App.jsx
 import {
   useCallback,
   useEffect,
@@ -22,19 +22,17 @@ import {
   useRef,
   useState,
 } from 'react';
-# leanpub-start-insert
 import axios from 'axios';
-# leanpub-end-insert
 
 ...
-~~~~~~~
+```
 
 If the message `Failed to resolve import "axios" from "src/App.jsx"` covers the page, axios isn't installed yet. The message may stay there after the installation, so reload the page in this case.
 
 Third, use `axios.get()` instead of `fetch()`. It takes the URL as an argument and returns a promise as well. Delete the whole first `then()` with the check for `response.ok` and the `response.json()`, because axios does both for us. Only the payload needs a small change:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{10-11,15}
+// src/App.jsx
 function App() {
   ...
 
@@ -43,16 +41,12 @@ function App() {
 
     dispatchStories({ type: 'STORIES_FETCH_INIT' });
 
-# leanpub-start-insert
     axios
       .get(getUrl(search))
-# leanpub-end-insert
       .then((result) => {
         dispatchStories({
           type: 'STORIES_FETCH_SUCCESS',
-# leanpub-start-insert
           payload: result.data.hits,
-# leanpub-end-insert
         });
       })
       .catch((error) => {
@@ -63,17 +57,17 @@ function App() {
 
   ...
 }
-~~~~~~~
+```
 
 The `result` is the whole response, and axios puts the JavaScript object with the `hits` into its `data` property. This `data` has nothing to do with the `data` in our `stories` state. They just happen to have the same name. If you forget this change, you will see a blank page, and the console says `Cannot read properties of undefined (reading 'map')`.
 
 For a user, the application works the same way. To see that the errors are still covered, add `page=x&` to the `API_ENDPOINT` again, like we did when we used `fetch()` for the first time:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const API_ENDPOINT =
   'https://hn.algolia.com/api/v1/search?page=x&tags=story&query=';
-~~~~~~~
+```
 
 The page shows "Something went wrong ...", and there is an `AxiosError: Request failed with status code 400` in the console, this time without a check of our own. Undo this change afterward. Keep in mind that axios cannot know about every failure though. For example, if a server sends a maintenance page with a status code for success, there is no error for axios, but there are no `hits` either.
 

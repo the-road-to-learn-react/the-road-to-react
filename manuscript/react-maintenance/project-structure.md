@@ -8,8 +8,8 @@ There is no right way to structure a React application, because the structure ev
 
 Everything that you define in a JavaScript file can only be used in this file, unless you export it. Such a file is also called a **module**. You already know both kinds of exports from the other side. The last line of our *src/App.jsx* file is a default export, and hooks like `useState` are named exports of React. For our own files, we will use named exports:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 // default export and import
 export default App;
 import App from './App.jsx';
@@ -17,7 +17,7 @@ import App from './App.jsx';
 // named export and import
 export { List };
 import { List } from './list';
-~~~~~~~
+```
 
 There can only be one default export in a file, but as many named exports as you like. With a named export, the name in the curly braces has to be the same in both files. That's why I prefer it: The List component is called `List` everywhere.
 
@@ -25,11 +25,9 @@ The `./` at the start of the path stands for the current folder. Without it, Jav
 
 Let's start with the List component. Create a new file called *src/list.jsx* in your editor, and copy the `SORTS` dictionary, the List component, and the Item component from the *src/App.jsx* file into it. You have already typed all of it once, so copy and paste is fine this time. Then add two new lines: At the top, import the `useState` hook, because the List component uses it. At the bottom, export the List component:
 
-{title="src/list.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2,14}
+// src/list.jsx
 import { useState } from 'react';
-# leanpub-end-insert
 
 const SORTS = { ... };
 
@@ -41,25 +39,21 @@ function Item({ item, onRemoveItem }) {
   ...
 }
 
-# leanpub-start-insert
 export { List };
-# leanpub-end-insert
-~~~~~~~
+```
 
 Nothing has changed in the browser yet, because the App component still uses the List component from its own file. So next, delete `SORTS`, `List`, and `Item` from the *src/App.jsx* file, and import the List component from the new file instead. Do both before you save the file. If the import is missing, the page is blank, and the console of the browser's developer tools says `List is not defined`:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{4}
+// src/App.jsx
 import axios from 'axios';
 
-# leanpub-start-insert
 import { List } from './list';
-# leanpub-end-insert
 
 function storiesReducer(state, action) {
   ...
 }
-~~~~~~~
+```
 
 Reload the page and check whether everything still works, for example by sorting the list and by dismissing a story. If the page is blank, have a look at the two new lines in the *src/list.jsx* file. Without the export, the console says that the file `does not provide an export named 'List'`. Without the import, it says `useState is not defined`. The linter doesn't find the latter mistake, so keep it in mind whenever you move a component which uses a hook.
 
@@ -69,129 +63,105 @@ The name of the file is written in lowercase letters, even though the component 
 
 Next are the SearchForm and InputWithLabel components. The former needs the latter, so we move both of them in one step. The InputWithLabel component can be used for every kind of input field, not only for our search, so it gets its own file. It uses two hooks, which we have to import:
 
-{title="src/input-with-label.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2,8}
+// src/input-with-label.jsx
 import { useEffect, useRef } from 'react';
-# leanpub-end-insert
 
 function InputWithLabel({ ... }) {
   ...
 }
 
-# leanpub-start-insert
 export { InputWithLabel };
-# leanpub-end-insert
-~~~~~~~
+```
 
 The SearchForm component doesn't use any hook, but it has to import the InputWithLabel component:
 
-{title="src/search-form.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2,8}
+// src/search-form.jsx
 import { InputWithLabel } from './input-with-label';
-# leanpub-end-insert
 
 function SearchForm({ searchTerm, onSearchInput, searchAction }) {
   ...
 }
 
-# leanpub-start-insert
 export { SearchForm };
-# leanpub-end-insert
-~~~~~~~
+```
 
 Then delete both components from the *src/App.jsx* file and import the SearchForm component there. The App component doesn't need to import the InputWithLabel component, because it doesn't render it itself. It also doesn't need the `useRef` hook anymore, so remove it from the first import. The four hooks that are left fit on one line:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2,6}
+// src/App.jsx
 import { useCallback, useEffect, useReducer, useState } from 'react';
-# leanpub-end-insert
 import axios from 'axios';
 
 import { List } from './list';
-# leanpub-start-insert
 import { SearchForm } from './search-form';
-# leanpub-end-insert
 
 ...
-~~~~~~~
+```
 
 If you are not sure whether you still need an import, run `npm run lint` on the command line. It tells you about everything that is imported but never used.
 
 One component is left, which is the LastSearches component. Try it yourself: Which hooks or components does it need, and what does it have to export? This is the result:
 
-{title="src/last-searches.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6}
+// src/last-searches.jsx
 function LastSearches({ lastSearches, onLastSearch }) {
   ...
 }
 
-# leanpub-start-insert
 export { LastSearches };
-# leanpub-end-insert
-~~~~~~~
+```
 
 It doesn't import anything, because it only uses its props. In the *src/App.jsx* file, delete the component and add the import. The order of the imports doesn't matter to JavaScript. I sort them by the name of the file, so that they are easier to find:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{4}
+// src/App.jsx
 import axios from 'axios';
 
-# leanpub-start-insert
 import { LastSearches } from './last-searches';
-# leanpub-end-insert
 import { List } from './list';
 import { SearchForm } from './search-form';
 
 ...
-~~~~~~~
+```
 
 Files are not only there for components. The custom hook and the reducer don't belong to the App component in particular, so they can have their own files too. There is no JSX in them, so their files end with *.js* instead of *.jsx*. The hook uses two other hooks, which it has to import:
 
-{title="src/use-storage-state.js",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2,8}
+// src/use-storage-state.js
 import { useEffect, useState } from 'react';
-# leanpub-end-insert
 
 function useStorageState(key, initialState) {
   ...
 }
 
-# leanpub-start-insert
 export { useStorageState };
-# leanpub-end-insert
-~~~~~~~
+```
 
 The reducer is just a JavaScript function, so it doesn't need anything from React:
 
-{title="src/stories-reducer.js",lang="javascript"}
-~~~~~~~
+```javascript{6}
+// src/stories-reducer.js
 function storiesReducer(state, action) {
   ...
 }
 
-# leanpub-start-insert
 export { storiesReducer };
-# leanpub-end-insert
-~~~~~~~
+```
 
 Delete both functions from the *src/App.jsx* file and import them. This is what's left in there:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{8-9}
+// src/App.jsx
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import axios from 'axios';
 
 import { LastSearches } from './last-searches';
 import { List } from './list';
 import { SearchForm } from './search-form';
-# leanpub-start-insert
 import { storiesReducer } from './stories-reducer';
 import { useStorageState } from './use-storage-state';
-# leanpub-end-insert
 
 const API_ENDPOINT =
   'https://hn.algolia.com/api/v1/search?tags=story&query=';
@@ -205,12 +175,12 @@ function App() {
 }
 
 export default App;
-~~~~~~~
+```
 
 Now the file has only about 130 lines, and most of them are about one thing: how the App component brings everything together. Our *src/* folder looks like this:
 
-{title="Project Structure",lang="text"}
-~~~~~~~
+```text
+// Project Structure
 src/
 --App.jsx
 --index.css
@@ -221,7 +191,7 @@ src/
 --search-form.jsx
 --stories-reducer.js
 --use-storage-state.js
-~~~~~~~
+```
 
 As a rule of thumb: If a component is used by different components, or if it could be reused somewhere else (e.g. InputWithLabel), give it its own file. If it only belongs to one other component (e.g. Item), keep both in the same file until you have a reason to split them.
 
@@ -229,8 +199,8 @@ As a rule of thumb: If a component is used by different components, or if it cou
 
 For our application, a flat list of files is all we need, and we will keep it like this for the rest of the book. However, imagine a project with a hundred components. At some point, you will want to group them in folders. There are two popular ways to do it. The first one is a **technical-oriented folder structure**, which groups the files by what they are:
 
-{title="Project Structure",lang="text"}
-~~~~~~~
+```text
+// Project Structure
 src/
 --App.jsx
 --components/
@@ -242,12 +212,12 @@ src/
 ----use-storage-state.js
 --reducers/
 ----stories-reducer.js
-~~~~~~~
+```
 
 It's easy to understand, but once the project grows, the *components/* folder becomes the next place where you have to search for a while. In addition, if you want to change something about the search, you have to jump between different folders. That's when many projects move on to a **domain-oriented folder structure**, which groups the files by what they are used for:
 
-{title="Project Structure",lang="text"}
-~~~~~~~
+```text
+// Project Structure
 src/
 --App.jsx
 --search/
@@ -259,24 +229,24 @@ src/
 --stories/
 ----list.jsx
 ----stories-reducer.js
-~~~~~~~
+```
 
 Everything about the search is in one folder now, and everything about the stories is in another one. The *shared/* folder holds what can be used by all of them. If you move files like this, you have to adapt the paths of the imports. For example, the SearchForm component would have to go one folder up with `../` to find the InputWithLabel component:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 import { InputWithLabel } from '../shared/input-with-label';
-~~~~~~~
+```
 
 A component can also have its own folder. This makes sense once there is more than one file for it, for example for its style and its tests:
 
-{title="Project Structure",lang="text"}
-~~~~~~~
+```text
+// Project Structure
 list/
 --index.jsx
 --list.module.css
 --list.test.jsx
-~~~~~~~
+```
 
 If you import a folder like `'./list'`, Vite looks for a file called *index.jsx* in it. So the other files wouldn't even notice that the *list.jsx* file has become a folder. You only have to restart the development server, because otherwise the page is blank.
 

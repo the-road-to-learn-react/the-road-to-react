@@ -10,8 +10,8 @@ This is one of the more difficult topics in this book, because there are a few n
 
 A reducer has nothing to do with React itself. It's a plain JavaScript function which takes two things, the current state and an action, and which returns a new state. Let's take a look at the smallest example that I can think of, where the state is just a number:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 function counterReducer(state, action) {
   if (action.type === 'INCREASE') {
     return state + action.payload;
@@ -29,7 +29,7 @@ console.log(counterReducer(10, { type: 'INCREASE', payload: 5 }));
 
 console.log(counterReducer(15, { type: 'DECREASE', payload: 1 }));
 // 14
-~~~~~~~
+```
 
 Read the first call like a sentence: The state is 10, please increase it by 5. And the reducer answers: Then the new state is 15. You can try it in the *Console* tab of your browser's developer tools and make up a few calls yourself. These are the words that you need to know:
 
@@ -47,11 +47,10 @@ There is one rule for every reducer: It only computes the new state from the sta
 
 Now let's write a reducer for our stories. In the beginning, it knows only one action, which replaces all stories with the ones from the payload. Define it below the `getAsyncStories` function, outside of the components:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{4-11}
+// src/App.jsx
 function getAsyncStories() { ... }
 
-# leanpub-start-insert
 function storiesReducer(state, action) {
   switch (action.type) {
     case 'SET_STORIES':
@@ -60,39 +59,32 @@ function storiesReducer(state, action) {
       throw new Error('Unknown action: ' + action.type);
   }
 }
-# leanpub-end-insert
-~~~~~~~
+```
 
 Most reducers use a `switch` statement instead of several if-statements, because it's easier to read once there are more actions. It compares `action.type` with the value after each `case` and runs the code below the one that matches. If there is no match, it runs the code below `default`. If you have used `switch` before, you may miss the `break` at the end of each case. We don't need it, because the `return` already leaves the function.
 
 Nothing has changed in the browser, because we don't use the reducer yet. In the App component, replace the `useState` hook for the stories with the `useReducer` hook. This means that the `setStories` function is gone, so we have to replace it in both places where we have used it. Change all of it before you save the file:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2,9,16-19,33-36}
+// src/App.jsx
 import { useEffect, useReducer, useRef, useState } from 'react';
-# leanpub-end-insert
 
 ...
 
 function App() {
   ...
 
-# leanpub-start-insert
   const [stories, dispatchStories] = useReducer(storiesReducer, []);
-# leanpub-end-insert
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
 
   useEffect(() => {
     getAsyncStories()
       .then((result) => {
-# leanpub-start-insert
         dispatchStories({
           type: 'SET_STORIES',
           payload: result.data.stories,
         });
-# leanpub-end-insert
         setIsLoading(false);
       })
       .catch((error) => {
@@ -106,17 +98,15 @@ function App() {
       (story) => item.objectID !== story.objectID
     );
 
-# leanpub-start-insert
     dispatchStories({
       type: 'SET_STORIES',
       payload: newStories,
     });
-# leanpub-end-insert
   };
 
   ...
 }
-~~~~~~~
+```
 
 The `useReducer` hook looks similar to the `useState` hook. It takes the reducer and the initial state (here: an empty array) as arguments, and returns an array with two entries. The first entry is the current state, which we already know. The second entry is new: Instead of a state updater function, we get a **dispatch function**. To *dispatch* an action means to send it to the reducer.
 
@@ -126,43 +116,39 @@ If you see "Something went wrong ..." now, there may still be an old `setStories
 
 The application works the same way, but we haven't gained anything yet. A reducer which only sets the stories does the same as the state updater function from `useState`, just with more code. It gets interesting with the second action. At the moment, the `handleRemoveStory` handler computes the new stories itself. This is something the reducer can do for us, because it knows the current stories already. So let's add another case to it:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6-9}
+// src/App.jsx
 function storiesReducer(state, action) {
   switch (action.type) {
     case 'SET_STORIES':
       return action.payload;
-# leanpub-start-insert
     case 'REMOVE_STORY':
       return state.filter(
         (story) => action.payload.objectID !== story.objectID
       );
-# leanpub-end-insert
     default:
       throw new Error('Unknown action: ' + action.type);
   }
 }
-~~~~~~~
+```
 
 It's the same `filter()` as in the handler. Only the names are different: The current stories are called `state` in the reducer, and the item that should be removed is the `payload` of the action. In the handler, we can delete the `newStories` with the `filter()` now and dispatch the new action with the item instead:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6-9}
+// src/App.jsx
 function App() {
   ...
 
   const handleRemoveStory = (item) => {
-# leanpub-start-insert
     dispatchStories({
       type: 'REMOVE_STORY',
       payload: item,
     });
-# leanpub-end-insert
   };
 
   ...
 }
-~~~~~~~
+```
 
 Clear the input field and dismiss the "Redux" story. The following drawing shows what happens after the click:
 

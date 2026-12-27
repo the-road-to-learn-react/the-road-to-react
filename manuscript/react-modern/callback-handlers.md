@@ -8,27 +8,23 @@ There is no way to pass props up the component tree. However, props can be anyth
 
 The solid arrow is a prop that is passed down, and the dashed arrow is a call of a function. You will see both arrows again in the drawings of the next sections. The comments in the next code snippet have the same letters, so follow them from A to D. They are only there for this explanation, so you don't need to type them:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5-9,15-16,25,31-32}
+// src/App.jsx
 function App() {
   const stories = [ ... ];
 
-# leanpub-start-insert
   // A
   const handleSearch = (event) => {
     // D
     console.log(event.target.value);
   };
-# leanpub-end-insert
 
   return (
     <div>
       <h1>My Hacker Stories</h1>
 
-# leanpub-start-insert
       {/* B */}
       <Search onSearch={handleSearch} />
-# leanpub-end-insert
 
       <hr />
 
@@ -37,23 +33,19 @@ function App() {
   );
 }
 
-# leanpub-start-insert
 function Search(props) {
-# leanpub-end-insert
   const [searchTerm, setSearchTerm] = useState('');
 
   const handleChange = (event) => {
     setSearchTerm(event.target.value);
 
-# leanpub-start-insert
     // C
     props.onSearch(event);
-# leanpub-end-insert
   };
 
   return ( ... );
 }
-~~~~~~~
+```
 
 Whenever a user types into the input field now, the function that is passed down from the App component to the Search component runs. You can see it in the browser's developer tools, where the App component logs the value of the input field for every key press. This way, the App component finds out when a user types into the input field in the Search component. The page itself looks the same as before, because the App component doesn't use this value yet.
 

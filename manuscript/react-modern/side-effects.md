@@ -6,41 +6,37 @@ At the moment, whenever you search for a term in our application, you will get t
 
 Let's implement this feature by using the browser's local storage. It's a small storage where a website can save texts which are still there after the browser has been closed. Every text gets an identifier (read: a key), so that we can find it again later. First, store the search term under the key `'search'` whenever a user types into the HTML input field:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{8}
+// src/App.jsx
 function App() {
   ...
 
   const handleSearch = (event) => {
     setSearchTerm(event.target.value);
 
-# leanpub-start-insert
     localStorage.setItem('search', event.target.value);
-# leanpub-end-insert
   };
 
   ...
 }
-~~~~~~~
+```
 
 If you type something into the input field and reload the page, the field still shows "React", because we only write to the local storage so far. But your search term is already there. You can find it in the browser's developer tools (in Chrome in the *Application* tab under *Local storage*, in Firefox and Safari in the *Storage* tab under *Local Storage*).
 
 Second, use the stored value, if there is one, as the initial state of the `searchTerm`. Otherwise, default to our initial state (here: "React") as before:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5-7}
+// src/App.jsx
 function App() {
   ...
 
-# leanpub-start-insert
   const [searchTerm, setSearchTerm] = useState(
     localStorage.getItem('search') || 'React'
   );
-# leanpub-end-insert
 
   ...
 }
-~~~~~~~
+```
 
 Good to know: The `getItem()` method returns the stored text, or `null` if there is nothing stored under this key. [JavaScript's logical OR operator](https://mzl.la/3aXxryd) `||` returns the value on its left side if JavaScript treats this value as true. Otherwise it returns the value on its right side. Since `null` is treated as false, we get "React" as the default value when a user opens the application for the first time.
 
@@ -50,41 +46,37 @@ However, there is a bug hiding in the last snippet. Try it yourself: Backspace t
 
 What we want is the default value only if there is no stored value at all. This is what [JavaScript's nullish coalescing operator](https://mzl.la/2Z4bsU4) `??` does. It returns the right side only if the left side is `null` or `undefined`:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 console.log(null || 'React'); // 'React'
 console.log(null ?? 'React'); // 'React'
 
 console.log('' || 'React'); // 'React'
 console.log('' ?? 'React'); // ''
-~~~~~~~
+```
 
 So let's replace the `||` operator with the `??` operator:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6}
+// src/App.jsx
 function App() {
   ...
 
   const [searchTerm, setSearchTerm] = useState(
-# leanpub-start-insert
     localStorage.getItem('search') ?? 'React'
-# leanpub-end-insert
   );
 
   ...
 }
-~~~~~~~
+```
 
 Reload the page again: An empty input field stays empty now.
 
 The feature is complete, but there is one flaw that may introduce bugs in the long run: The handler function should mostly be concerned with updating the state, but now it has a side-effect too. If we used the `setSearchTerm` state updater function somewhere else in our application (e.g. for a button that resets the search), we would have to update the local storage there too, and it's easy to forget it. Let's fix this by handling the side-effect in one central place and not in a specific handler. We'll use **React's useEffect Hook** to run the side-effect each time the `searchTerm` changes. Import `useEffect` next to `useState`, and remove the line with `localStorage.setItem()` from the `handleSearch` function, because the effect does this job from now on:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2,11-13}
+// src/App.jsx
 import { useEffect, useState } from 'react';
-# leanpub-end-insert
 
 function App() {
   ...
@@ -93,11 +85,9 @@ function App() {
     localStorage.getItem('search') ?? 'React'
   );
 
-# leanpub-start-insert
   useEffect(() => {
     localStorage.setItem('search', searchTerm);
   }, [searchTerm]);
-# leanpub-end-insert
 
   const handleSearch = (event) => {
     setSearchTerm(event.target.value);
@@ -105,7 +95,7 @@ function App() {
 
   ...
 }
-~~~~~~~
+```
 
 React's useEffect Hook takes two arguments: The first argument is a function that runs our side-effect. In our case, the side-effect stores the `searchTerm` in the browser's local storage. The second argument is a **dependency array** of variables. React always renders the component first and runs the function afterward. After the initial rendering, the function always runs. After every re-rendering, it only runs if one of the variables in the dependency array has changed. In our case, that's every time the `searchTerm` changes (e.g. when a user types into the HTML input field).
 

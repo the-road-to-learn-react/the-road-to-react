@@ -4,65 +4,59 @@ CSS Modules are an advanced **CSS-in-CSS** approach. The CSS file stays the same
 
 But first, why should we change something that works? Remember that CSS is global. Our application has only one CSS file, but in a larger project, there are many of them. Let's say one of your colleagues creates a login form with its own CSS file and doesn't know that there is already a class called `button`:
 
-{title="Code Playground",lang="css"}
-~~~~~~~
+```css
+// Code Playground
 .button {
   font-weight: bold;
 }
-~~~~~~~
+```
 
 As soon as this file is imported somewhere, the text of *all* the buttons in our application is bold, even though you haven't changed anything about them. If both files define the same property, it gets even more confusing, because then the file which is loaded last wins. CSS Modules solve this problem by giving every class a unique name.
 
 To use CSS Modules in Vite, the name of the CSS file has to end with *.module.css*. So rename the *src/App.css* file to *src/App.module.css*, either in your editor or on the command line:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 mv src/App.css src/App.module.css
-~~~~~~~
+```
 
 There is no need to change anything in the file. However, if you reload the page, it is blank now, because the App component still imports the old file, which the browser cannot find anymore. So let's change the import. This time, we give it a name, because we get a JavaScript object from a CSS Module. The name (here: `styles`) is up to you:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{3}
+// src/App.jsx
 import { useStorageState } from './use-storage-state';
-# leanpub-start-insert
 import styles from './App.module.css';
-# leanpub-end-insert
-~~~~~~~
+```
 
 Reload the page. The application is back, but it has lost most of its style. Let's see why. Add a `console.log(styles)` below the imports for a moment, and have a look at the console of the browser's developer tools:
 
-{title="Browser Console",lang="text"}
-~~~~~~~
+```text
+// Browser Console
 {
   container: "_container_1qhog_1",
   headline: "_headline_1qhog_9",
   form: "_form_1qhog_15",
   ...
 }
-~~~~~~~
+```
 
 For every class in the CSS file, there is a property in the object. Its value is the actual name of the class in the browser, which is different for every CSS file. The letters and numbers may be different on your machine. So there is no class called `container` anymore, but we can access its new name with `styles.container`. Remove the log again and use the object for the elements of the App component:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6-7,14}
+// src/App.jsx
 function App() {
   ...
 
   return (
-# leanpub-start-insert
     <div className={styles.container}>
       <h1 className={styles.headline}>My Hacker Stories</h1>
-# leanpub-end-insert
 
       ...
 
       {stories.hasMore && (
         <button
           type="button"
-# leanpub-start-insert
           className={`${styles.button} ${styles.button_large}`}
-# leanpub-end-insert
           onClick={handleMore}
         >
           More
@@ -71,31 +65,25 @@ function App() {
     </div>
   );
 }
-~~~~~~~
+```
 
 The `className` attribute is still a string. If there is only one class, we can use the property as it is. For the "More" button, which has two classes, we put both names together with a template literal. Don't forget the space between them.
 
 All the other components need the object as well. A class is not available everywhere anymore, so every file has to import the CSS file itself. Start with the SearchForm component:
 
-{title="src/search-form.jsx",lang="javascript"}
-~~~~~~~
+```javascript{3,7,12}
+// src/search-form.jsx
 import { InputWithLabel } from './input-with-label';
-# leanpub-start-insert
 import styles from './App.module.css';
-# leanpub-end-insert
 
 function SearchForm({ searchTerm, onSearchInput, searchAction }) {
   return (
-# leanpub-start-insert
     <form className={styles.form} action={searchAction}>
-# leanpub-end-insert
       ...
 
       <button
         type="submit"
-# leanpub-start-insert
         className={`${styles.button} ${styles.button_large}`}
-# leanpub-end-insert
         disabled={!searchTerm}
       >
         Submit
@@ -103,34 +91,28 @@ function SearchForm({ searchTerm, onSearchInput, searchAction }) {
     </form>
   );
 }
-~~~~~~~
+```
 
 Continue with the InputWithLabel component:
 
-{title="src/input-with-label.jsx",lang="javascript"}
-~~~~~~~
+```javascript{4,11,17}
+// src/input-with-label.jsx
 import { useEffect, useRef } from 'react';
 
-# leanpub-start-insert
 import styles from './App.module.css';
-# leanpub-end-insert
 
 function InputWithLabel({ ... }) {
   ...
 
   return (
     <>
-# leanpub-start-insert
       <label className={styles.label} htmlFor={id}>
-# leanpub-end-insert
         {children}
       </label>
       &nbsp;
       <input
         ref={inputRef}
-# leanpub-start-insert
         className={styles.input}
-# leanpub-end-insert
         id={id}
         name={id}
         type={type}
@@ -140,16 +122,14 @@ function InputWithLabel({ ... }) {
     </>
   );
 }
-~~~~~~~
+```
 
 Then the LastSearches component:
 
-{title="src/last-searches.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-3,11}
+// src/last-searches.jsx
 import styles from './App.module.css';
 
-# leanpub-end-insert
 function LastSearches({ lastSearches, onLastSearch }) {
   return (
     <>
@@ -157,9 +137,7 @@ function LastSearches({ lastSearches, onLastSearch }) {
         <button
           key={search.term}
           type="button"
-# leanpub-start-insert
           className={`${styles.button} ${styles.button_small}`}
-# leanpub-end-insert
           onClick={() => onLastSearch(search.term)}
         >
           {search.term}
@@ -168,17 +146,15 @@ function LastSearches({ lastSearches, onLastSearch }) {
     </>
   );
 }
-~~~~~~~
+```
 
 And finally, the *src/list.jsx* file. Here is the import, the start of the header, and the Item component. The buttons for "Author", "Comments", and "Points" get the same two classes as the one for "Title":
 
-{title="src/list.jsx",lang="javascript"}
-~~~~~~~
+```javascript{4,12-13,17,33,37}
+// src/list.jsx
 import { useState } from 'react';
 
-# leanpub-start-insert
 import styles from './App.module.css';
-# leanpub-end-insert
 
 ...
 
@@ -186,16 +162,12 @@ function List({ list, onRemoveItem }) {
   ...
 
   return (
-# leanpub-start-insert
     <ul className={styles.list}>
       <li className={styles.item}>
-# leanpub-end-insert
         <span>
           <button
             type="button"
-# leanpub-start-insert
             className={`${styles.button} ${styles.button_small}`}
-# leanpub-end-insert
             onClick={() => handleSort('TITLE')}
           >
             Title
@@ -211,15 +183,11 @@ function List({ list, onRemoveItem }) {
 
 function Item({ item, onRemoveItem }) {
   return (
-# leanpub-start-insert
     <li className={styles.item}>
-# leanpub-end-insert
       ...
         <button
           type="button"
-# leanpub-start-insert
           className={`${styles.button} ${styles.button_small}`}
-# leanpub-end-insert
           onClick={() => onRemoveItem(item)}
         >
           Dismiss
@@ -228,7 +196,7 @@ function Item({ item, onRemoveItem }) {
     </li>
   );
 }
-~~~~~~~
+```
 
 The application has its style back. If you inspect one of the buttons in the *Elements* tab, you will find the new names there. The class `button` from your colleague's login form cannot do any harm now, because none of our buttons has a class with this name anymore.
 
@@ -238,8 +206,8 @@ You can access all of our classes with a dot, because JavaScript allows undersco
 
 If the template literals become too verbose for you, have a look at the small library [clsx](https://github.com/lukeed/clsx), which you will find in many React projects. After installing it with `npm install clsx`, you can pass the classes to it one by one. It ignores everything that is treated as false, so it's also a good fit for a class that depends on a condition:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 import clsx from 'clsx';
 
 ...
@@ -249,7 +217,7 @@ className={clsx(
   styles.button_small,
   sort.sortKey === 'TITLE' && styles.button_active
 )}
-~~~~~~~
+```
 
 In our application, all the components share one CSS file, because this way we only had to rename it. In a larger project, a component usually has its own CSS Module next to it, for example a *list.module.css* file next to the *list.jsx* file. Then the question is where to put the style that many components need, like our `button` class. In React, the answer is often not a shared CSS file, but a shared component: If there is one Button component with its own CSS Module, all the other components can use it without knowing anything about its style.
 

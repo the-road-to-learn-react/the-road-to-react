@@ -4,91 +4,79 @@ With the previous approaches, you come up with a name for a class, write the sty
 
 This section doesn't build on the previous ones. It starts with the unstyled application from the React Project Structure section. If you use Git, commit your changes, go back to the branch from before the styling, and create a new branch from there. If you are already back on this branch, or if you haven't styled anything yet, commit your changes as usual. Then you only need the last command:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 git add .
 git commit -m "CSS Modules"
 git switch -
 npm install
 git switch -c tailwind
-~~~~~~~
+```
 
 If you don't use Git, go back to your unstyled folder, make another copy of it, and continue there. If you don't have an unstyled folder anymore, remove the style yourself: Delete the *src/App.css* or *src/App.module.css* file and all of its imports, remove *every* `className` attribute, and delete everything in the *src/index.css* file. If you have added the SVG icon, replace it with the text "Dismiss" again, and remove its `aria-label`, its file, its import, and its plugin in the *vite.config.js* file. If you leave the old class names in there, they don't do anything, but you will soon lose track of which class belongs to what.
 
 Tailwind comes with a plugin for Vite, so we have to install two packages:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 npm install tailwindcss @tailwindcss/vite --save-dev
-~~~~~~~
+```
 
 Then use the plugin in Vite's configuration:
 
-{title="vite.config.js",lang="javascript"}
-~~~~~~~
+```javascript{3,8}
+// vite.config.js
 import react from '@vitejs/plugin-react'
-# leanpub-start-insert
 import tailwindcss from '@tailwindcss/vite'
-# leanpub-end-insert
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-# leanpub-start-insert
   plugins: [react(), tailwindcss()],
-# leanpub-end-insert
 })
-~~~~~~~
+```
 
 And finally, delete the rule for the `<span>` tags in the *src/index.css* file, and import Tailwind there instead. It's the only line of CSS that we need in this section:
 
-{title="src/index.css",lang="css"}
-~~~~~~~
-# leanpub-start-insert
+```css{2}
+// src/index.css
 @import 'tailwindcss';
-# leanpub-end-insert
-~~~~~~~
+```
 
 Check the result in the browser: The application looks even plainer than before. The headline is as small as the rest of the text, and the buttons have lost their border. That's intended. Tailwind removes the browser's default styles first, so that you can start from scratch. If none of the classes in the following steps has an effect, check whether you have added the plugin to the *vite.config.js* file. You won't get a message if it's missing.
 
 Now we can style the App component. The `<hr />` tag gets a class too, because it has lost its margin:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6-9,13,18-22}
+// src/App.jsx
 function App() {
   ...
 
   return (
-# leanpub-start-insert
     <div className="min-h-screen bg-linear-to-l from-cyan-100 to-blue-300 p-5">
       <h1 className="my-8 text-5xl font-light tracking-wide">
         My Hacker Stories
       </h1>
-# leanpub-end-insert
 
       ...
 
-# leanpub-start-insert
       <hr className="my-2" />
-# leanpub-end-insert
 
       ...
 
       {stories.hasMore && (
-# leanpub-start-insert
         <button
           type="button"
           className="cursor-pointer border p-2 hover:bg-black hover:text-white"
           onClick={handleMore}
         >
-# leanpub-end-insert
           More
         </button>
       )}
     </div>
   );
 }
-~~~~~~~
+```
 
 If you know CSS, you can guess the meaning of most classes. Here are some of them:
 
@@ -100,54 +88,46 @@ If you know CSS, you can guess the meaning of most classes. Here are some of the
 
 You don't need to learn them by heart. There is a search in the [documentation](https://tailwindcss.com/docs/styling-with-utility-classes), and if you are using VSCode, there is an [extension](https://tailwindcss.com/docs/editor-setup) which completes the names while you are typing and shows you the CSS behind them.
 
-Let's continue with the SearchForm component. In addition to the classes from above, there is the prefix `disabled:` for classes which should only apply while the button is disabled. The lines are getting long now. If one of them ends with a `\` in your version of the book, leave the backslash out and keep typing on the same line:
+Let's continue with the SearchForm component. In addition to the classes from above, there is the prefix `disabled:` for classes which should only apply while the button is disabled. The lines are getting long now. If one of them continues in the next line of the book, keep typing on the same line in your editor:
 
-{title="src/search-form.jsx",lang="javascript"}
-~~~~~~~
+```javascript{4-7,10-14}
+// src/search-form.jsx
 function SearchForm({ searchTerm, onSearchInput, searchAction }) {
   return (
-# leanpub-start-insert
     <form
       className="mb-5 flex flex-wrap items-baseline gap-2"
       action={searchAction}
     >
-# leanpub-end-insert
       ...
 
-# leanpub-start-insert
       <button
         type="submit"
         className="cursor-pointer border p-2 hover:bg-black hover:text-white disabled:pointer-events-none disabled:opacity-50"
         disabled={!searchTerm}
       >
-# leanpub-end-insert
         Submit
       </button>
     </form>
   );
 }
-~~~~~~~
+```
 
 The InputWithLabel component gets a border on two sides of the label and one below the input field:
 
-{title="src/input-with-label.jsx",lang="javascript"}
-~~~~~~~
+```javascript{7-9,13}
+// src/input-with-label.jsx
 function InputWithLabel({ ... }) {
   ...
 
   return (
     <>
-# leanpub-start-insert
       <label className="border-t border-l pl-1 text-2xl" htmlFor={id}>
         {children}
       </label>
-# leanpub-end-insert
       &nbsp;
       <input
         ref={inputRef}
-# leanpub-start-insert
         className="w-50 border-b text-2xl"
-# leanpub-end-insert
         id={id}
         name={id}
         type={type}
@@ -157,12 +137,12 @@ function InputWithLabel({ ... }) {
     </>
   );
 }
-~~~~~~~
+```
 
 The buttons in the LastSearches component are smaller than the other ones:
 
-{title="src/last-searches.jsx",lang="javascript"}
-~~~~~~~
+```javascript{9}
+// src/last-searches.jsx
 function LastSearches({ lastSearches, onLastSearch }) {
   return (
     <>
@@ -170,9 +150,7 @@ function LastSearches({ lastSearches, onLastSearch }) {
         <button
           key={search.term}
           type="button"
-# leanpub-start-insert
           className="mr-1 mb-1 cursor-pointer border px-1 text-xs hover:bg-black hover:text-white"
-# leanpub-end-insert
           onClick={() => onLastSearch(search.term)}
         >
           {search.term}
@@ -181,15 +159,14 @@ function LastSearches({ lastSearches, onLastSearch }) {
     </>
   );
 }
-~~~~~~~
+```
 
 What's left is the list, and it's the most difficult part. On a phone, we want to have four columns, and the title should have a row of its own above them. On a larger screen, there should be five columns side by side:
 
-{title="src/list.jsx",lang="javascript"}
-~~~~~~~
+```javascript{4-13,17-21}
+// src/list.jsx
 function Item({ item, onRemoveItem }) {
   return (
-# leanpub-start-insert
     <li className="grid grid-cols-4 items-center gap-2 py-1 sm:grid-cols-[4fr_3fr_80px_80px_80px]">
       <span className="col-span-full truncate sm:col-auto">
         <a
@@ -200,37 +177,33 @@ function Item({ item, onRemoveItem }) {
         </a>
       </span>
       <span className="truncate">{item.author}</span>
-# leanpub-end-insert
       <span>{item.num_comments}</span>
       <span>{item.points}</span>
       <span>
-# leanpub-start-insert
         <button
           type="button"
           className="cursor-pointer border px-1 text-xs hover:bg-black hover:text-white"
           onClick={() => onRemoveItem(item)}
         >
-# leanpub-end-insert
           Dismiss
         </button>
       </span>
     </li>
   );
 }
-~~~~~~~
+```
 
 The classes without a prefix apply to every screen: `grid-cols-4` creates the four columns, and `col-span-full` lets the title take all of them. The prefix `sm:` is Tailwind's way to write a media query. It doesn't mean "on small screens", but "on screens which are at least 640 pixels wide". So you start with the style for the phone and add what's different on a larger screen. If there is no ready-made class for a value, you can put it in square brackets, with an underscore instead of each space, like we did for the five columns. And `truncate` ends a long text with three dots, but it would also cut off the outline around a focused link, so `focus-visible:-outline-offset-2` moves the outline inside.
 
 The header of the list uses the same columns, and all of its buttons have the same classes as the "Dismiss" button:
 
-{title="src/list.jsx",lang="javascript"}
-~~~~~~~
+```javascript{7-13,18-22,27-31,36-40}
+// src/list.jsx
 function List({ list, onRemoveItem }) {
   ...
 
   return (
     <ul>
-# leanpub-start-insert
       <li className="grid grid-cols-4 items-center gap-2 py-1 sm:grid-cols-[4fr_3fr_80px_80px_80px]">
         <span className="col-span-full sm:col-auto">
           <button
@@ -238,40 +211,33 @@ function List({ list, onRemoveItem }) {
             className="cursor-pointer border px-1 text-xs hover:bg-black hover:text-white"
             onClick={() => handleSort('TITLE')}
           >
-# leanpub-end-insert
             Title
           </button>
         </span>
         <span>
-# leanpub-start-insert
           <button
             type="button"
             className="cursor-pointer border px-1 text-xs hover:bg-black hover:text-white"
             onClick={() => handleSort('AUTHOR')}
           >
-# leanpub-end-insert
             Author
           </button>
         </span>
         <span>
-# leanpub-start-insert
           <button
             type="button"
             className="cursor-pointer border px-1 text-xs hover:bg-black hover:text-white"
             onClick={() => handleSort('COMMENT')}
           >
-# leanpub-end-insert
             Comments
           </button>
         </span>
         <span>
-# leanpub-start-insert
           <button
             type="button"
             className="cursor-pointer border px-1 text-xs hover:bg-black hover:text-white"
             onClick={() => handleSort('POINT')}
           >
-# leanpub-end-insert
             Points
           </button>
         </span>
@@ -282,7 +248,7 @@ function List({ list, onRemoveItem }) {
     </ul>
   );
 }
-~~~~~~~
+```
 
 The application looks similar to the one from the CSS in React section, but not identical, because we used Tailwind's own colors and sizes. Make the window of your browser narrow to see the four columns.
 
@@ -290,14 +256,14 @@ The biggest drawback shows up while typing: The long strings make the JSX harder
 
 There is one thing to keep in mind if a class depends on a value in JavaScript. Tailwind searches your files for the names of its classes and creates only the CSS for the ones that it finds. So always write the complete name:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 // does not work, because Tailwind cannot find the complete name
 className={`text-${isActive ? 'red' : 'gray'}-600`}
 
 // works
 className={isActive ? 'text-red-600' : 'text-gray-600'}
-~~~~~~~
+```
 
 ### Exercises:
 
@@ -323,8 +289,8 @@ className={isActive ? 'text-red-600' : 'text-gray-600'}
 
 The drawing at the beginning of this part shows a third strategy, which we haven't covered yet: **CSS-in-JS**. Instead of a CSS file, you write the CSS in your JavaScript file and get a React component from it. One of the best-known libraries for it is called Styled Components:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const StyledItem = styled.li`
   display: flex;
   align-items: center;
@@ -332,7 +298,7 @@ const StyledItem = styled.li`
 
 // used like every other component
 <StyledItem>...</StyledItem>
-~~~~~~~
+```
 
 Earlier editions of this book had a section about it, because it was a popular way to style React applications for many years. The idea is still a good one: The style is part of the component, and it can depend on props. However, in 2025 the maintainer of Styled Components announced that the library is in [maintenance mode](https://opencollective.com/styled-components/updates/thank-you) and advised against using it, or most of its alternatives, for new projects. It still gets updates, so you don't have to worry if you find it in an existing project. But I wouldn't start with it anymore.
 

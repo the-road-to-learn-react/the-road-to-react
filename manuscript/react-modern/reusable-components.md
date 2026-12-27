@@ -6,8 +6,8 @@ In addition, the Search component risks introducing bugs. If two of these Search
 
 Since the Search component doesn't have any actual "search" functionality, it takes little effort to make it reusable. We pass the `id` and the `label` as props to the component, rename the props for the value and the callback handler to something more generic (`search` becomes `value`, `onSearch` becomes `onInputChange`), and rename the component itself from `Search` to `InputWithLabel`. Change all of it before you save the file, because the App component and the renamed component have to match:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{9-14,23,26-27,29,31-32}
+// src/App.jsx
 function App() {
   ...
 
@@ -15,14 +15,12 @@ function App() {
     <div>
       <h1>My Hacker Stories</h1>
 
-# leanpub-start-insert
       <InputWithLabel
         id="search"
         label="Search"
         value={searchTerm}
         onInputChange={handleSearch}
       />
-# leanpub-end-insert
 
       <hr />
 
@@ -31,37 +29,28 @@ function App() {
   );
 }
 
-# leanpub-start-insert
 function InputWithLabel({ id, label, value, onInputChange }) {
-# leanpub-end-insert
   return (
     <>
-# leanpub-start-insert
       <label htmlFor={id}>{label}</label>
       &nbsp;
-# leanpub-end-insert
       <input
-# leanpub-start-insert
         id={id}
-# leanpub-end-insert
         type="text"
-# leanpub-start-insert
         value={value}
         onChange={onInputChange}
-# leanpub-end-insert
       />
     </>
   );
 }
-~~~~~~~
+```
 
 There are two small changes to the label. Before, the text "Search: " had a space at the end which separated it from the input field. Now the text comes from the outside, so we use `&nbsp;` for it, which is just HTML for a space. The colon is gone too, but we will get it back in the next section.
 
 The component is reusable now, but only for an input field with a text. If we want to support numbers (`number`) or phone numbers (`tel`) too, the `type` attribute of the input field needs to be accessible from the outside as well:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-8,15}
+// src/App.jsx
 function InputWithLabel({
   id,
   label,
@@ -69,23 +58,20 @@ function InputWithLabel({
   type = 'text',
   onInputChange,
 }) {
-# leanpub-end-insert
   return (
     <>
       <label htmlFor={id}>{label}</label>
       &nbsp;
       <input
         id={id}
-# leanpub-start-insert
         type={type}
-# leanpub-end-insert
         value={value}
         onChange={onInputChange}
       />
     </>
   );
 }
-~~~~~~~
+```
 
 Because we don't pass a `type` prop from the App component to the InputWithLabel component, the [default parameter](https://mzl.la/3aUefkN) from the function signature (here: `type = 'text'`) takes over. So every time the InputWithLabel component is used without a `type` prop, the type will be `'text'`.
 

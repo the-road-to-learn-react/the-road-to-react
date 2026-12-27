@@ -10,27 +10,25 @@ You could solve all of this yourself, but then you would write more and more cod
 
 This section is a side path. The sections after it continue with the code from the performance section, so commit your changes if you haven't done it yet, and create a branch (or work in a copy of your project's folder) before you start, like you have learned in the roadmap:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 git add .
 git commit -m "Performance"
 git switch -c tanstack-query
-~~~~~~~
+```
 
 Before we solve the problems, let's see them in action. Your connection is most likely too fast for it, so we make every page after the first one wait for five seconds. This is done with the same kind of promise that we used for our sample data a long time ago:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript{7-9}
+// Code Playground
 const handleFetchStories = useCallback(async () => {
   if (!search.term) return;
 
   dispatchStories({ type: 'STORIES_FETCH_INIT' });
 
-# leanpub-start-insert
   if (search.page > 0) {
     await new Promise((resolve) => setTimeout(resolve, 5000));
   }
-# leanpub-end-insert
 
   try {
     ...
@@ -38,7 +36,7 @@ const handleFetchStories = useCallback(async () => {
     ...
   }
 }, [search]);
-~~~~~~~
+```
 
 Reload the page, click "More", and search for something else within the next five seconds. For example, if there are stories about React in your list, search for "Redux". The stories about Redux show up, but a few seconds later, there are more stories about React below them. That's the late page.
 
@@ -50,47 +48,41 @@ Why does this happen? So far, we have treated the stories like any other state. 
 
 TanStack Query stores such copies in a **cache** (read: a place in the memory of the browser tab), and every copy gets its own name there. Let's see how this works. First, stop the development server and install the library:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 npm install @tanstack/react-query
-~~~~~~~
+```
 
 Second, create a `QueryClient`, which holds the cache, and wrap the App component in a `QueryClientProvider`. The provider makes the client available to all components below it without passing it down as a prop. It does this with React Context, which I mentioned in the roadmap:
 
-{title="src/main.tsx",lang="javascript"}
-~~~~~~~
+```javascript{4,8,12-14}
+// src/main.tsx
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-# leanpub-start-insert
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-# leanpub-end-insert
 import './index.css'
 import App from './App.tsx'
 
-# leanpub-start-insert
 const queryClient = new QueryClient()
-# leanpub-end-insert
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-# leanpub-start-insert
     <QueryClientProvider client={queryClient}>
       <App />
     </QueryClientProvider>
-# leanpub-end-insert
   </StrictMode>,
 )
-~~~~~~~
+```
 
 Start the development server again. Nothing has changed for the user yet. From here, every component can ask for remote data with a hook from the library. In its simplest form, it looks like this (you don't need to type it):
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const stories = useQuery({
   queryKey: ['stories', 'React'],
   queryFn: () => getStories('React', 0),
 });
-~~~~~~~
+```
 
 This is called a **query**, and it needs two things from us:
 
@@ -105,17 +97,14 @@ Let's use it in our application. Because our list has pages, we need the bigger 
 
 First, import the hook. Then change the `getUrl` function, so that it takes the term and the page instead of a search, and add our query function below. If the request fails, axios throws an error, and the library takes care of it:
 
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
+```javascript{3,8-15}
+// src/App.tsx
 ...
-# leanpub-start-insert
 import { useInfiniteQuery } from '@tanstack/react-query';
-# leanpub-end-insert
 import axios from 'axios';
 
 ...
 
-# leanpub-start-insert
 function getUrl(term: string, page: number) {
   return `${API_ENDPOINT}${encodeURIComponent(term)}&page=${page}`;
 }
@@ -124,25 +113,21 @@ async function getStories(term: string, page: number) {
   const result = await axios.get<StoriesResponse>(getUrl(term, page));
   return result.data;
 }
-# leanpub-end-insert
-~~~~~~~
+```
 
 Second, it's time to delete code. In the App component, remove the `useReducer` with its initial state, the whole `handleFetchStories` function with its `useCallback`, and the `useEffect`. One hook takes their place. The `page` in the `searches` can go too, because the library keeps track of the pages for us:
 
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
+```javascript{5,11-18}
+// src/App.tsx
 function App() {
   ...
 
-# leanpub-start-insert
   const [searches, setSearches] = useState([{ term: searchTerm }]);
-# leanpub-end-insert
   const search = searches[searches.length - 1];
   const lastSearches = searches
     .filter((entry) => entry.term)
     .slice(-6, -1);
 
-# leanpub-start-insert
   const stories = useInfiniteQuery({
     queryKey: ['stories', search.term],
     queryFn: ({ pageParam }) => getStories(search.term, pageParam),
@@ -151,11 +136,10 @@ function App() {
       page + 1 < nbPages ? page + 1 : undefined,
     enabled: search.term !== '',
   });
-# leanpub-end-insert
 
   ...
 }
-~~~~~~~
+```
 
 Most of it should look familiar, because these are the rules that we have implemented ourselves before:
 
@@ -166,71 +150,59 @@ Most of it should look familiar, because these are the rules that we have implem
 
 Third, we need the list for our List component. The hook gives us `stories.data.pages`, an array with one response for each page. As long as there is no response, `stories.data` is `undefined`. That's what the `?.` is for: It only reads the `pages` if there is a `data` object, otherwise the result is `undefined`, and with `??` we fall back to an empty array. Then the array's built-in `flatMap()` method takes the `hits` of every page and puts them all into one array:
 
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
+```javascript{5-9,12}
+// src/App.tsx
 function App() {
   ...
 
-# leanpub-start-insert
   const [dismissedIds, setDismissedIds] = useState<string[]>([]);
 
   const list = (stories.data?.pages ?? [])
     .flatMap((page) => page.hits)
     .filter((story) => !dismissedIds.includes(story.objectID));
-# leanpub-end-insert
 
   const handleRemoveStory = (item: Story) => {
-# leanpub-start-insert
     setDismissedIds([...dismissedIds, item.objectID]);
-# leanpub-end-insert
   };
 
   ...
 }
-~~~~~~~
+```
 
 What about the "Dismiss" button? The stories are not our state anymore, so we don't remove anything from them. But which stories a user has dismissed is something that only our application knows. So we remember their identifiers in a state and filter the list with it. The `dispatchStories` call in `handleRemoveStory` is gone. Since TypeScript cannot know what will be in an array that starts empty, we tell it with `<string[]>`.
 
 Fourth, the handlers don't need a page anymore. Remove it everywhere, and delete the `handleMore` handler. A new search should still start without dismissed stories, so we reset them in `handleSearch`:
 
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
+```javascript{5-6,8,13,19}
+// src/App.tsx
 function App() {
   ...
 
-# leanpub-start-insert
   const handleSearch = (term: string) => {
     setDismissedIds([]);
-# leanpub-end-insert
     setSearches(
-# leanpub-start-insert
       searches.filter((entry) => entry.term !== term).concat({ term })
-# leanpub-end-insert
     );
   };
 
   const searchAction = (formData: FormData) => {
-# leanpub-start-insert
     handleSearch(formData.get('search') as string);
-# leanpub-end-insert
   };
 
   const handleLastSearch = (term: string) => {
     setSearchTerm(term);
 
-# leanpub-start-insert
     handleSearch(term);
-# leanpub-end-insert
   };
 
   ...
 }
-~~~~~~~
+```
 
 Fifth, use the new values in the JSX. The names are a bit different: `isFetching` replaces our `isLoading`, `hasNextPage` replaces our `hasMore`, and `fetchNextPage` is a function that does what the name says. Only `isError` stays the same. The library's `hasNextPage` stays `true` during a request, so the button needs a second condition:
 
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
+```javascript{11-16}
+// src/App.tsx
 function App() {
   ...
 
@@ -240,29 +212,25 @@ function App() {
 
       {stories.isError && <p>Something went wrong ...</p>}
 
-# leanpub-start-insert
       <List list={list} onRemoveItem={handleRemoveStory} />
 
       {stories.isFetching && <p>Loading ...</p>}
 
       {stories.hasNextPage && !stories.isFetching && (
         <button type="button" onClick={() => stories.fetchNextPage()}>
-# leanpub-end-insert
           More
         </button>
       )}
     </div>
   );
 }
-~~~~~~~
+```
 
 And finally, clean up. Delete the *src/stories-reducer.ts* file and its test, the *src/stories-reducer.test.ts* file. In the App component's file, remove the import of the `storiesReducer`, the `Search` type, and all hooks from React except for `useState`:
 
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2,10}
+// src/App.tsx
 import { useState } from 'react';
-# leanpub-end-insert
 import type { ChangeEvent } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import axios from 'axios';
@@ -270,24 +238,22 @@ import axios from 'axios';
 import { LastSearches } from './last-searches';
 import { List } from './list';
 import { SearchForm } from './search-form';
-# leanpub-start-insert
 import type { Story } from './types';
-# leanpub-end-insert
 import { useStorageState } from './use-storage-state';
 
 ...
-~~~~~~~
+```
 
 The `Search` type itself loses its `page`, so there is only the `term` left:
 
-{title="src/types.ts",lang="javascript"}
-~~~~~~~
+```javascript
+// src/types.ts
 ...
 
 export type Search = {
   term: string;
 };
-~~~~~~~
+```
 
 Reload the page, and you should see your stories again. If the page is blank, and the console says `No QueryClient set, use QueryClientProvider to set one`, go back to the *src/main.tsx* file and check the provider.
 
@@ -295,8 +261,8 @@ Reload the page, and you should see your stories again. If the page is blank, an
 
 We have changed a lot at once, so here is the complete *src/App.tsx* file. Your editor shouldn't complain about it anymore. If your application doesn't work as expected, compare your file with it before you continue:
 
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
+```javascript
+// src/App.tsx
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -413,7 +379,7 @@ function App() {
 }
 
 export default App;
-~~~~~~~
+```
 
 ### The Cache at Work
 
@@ -421,15 +387,13 @@ Play around with the application, and you will notice what the cache does. If yo
 
 However, one thing doesn't work anymore: Click "Submit" without changing the search term. There is no request, because the key is still the same. We need to tell the library that the user wants to have fresh data for this key:
 
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
+```javascript{3-6,14-15,24}
+// src/App.tsx
 ...
-# leanpub-start-insert
 import {
   useInfiniteQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-# leanpub-end-insert
 import axios from 'axios';
 
 ...
@@ -437,10 +401,8 @@ import axios from 'axios';
 function App() {
   ...
 
-# leanpub-start-insert
   const queryClient = useQueryClient();
 
-# leanpub-end-insert
   const stories = useInfiniteQuery({
     ...
   });
@@ -449,9 +411,7 @@ function App() {
 
   const handleSearch = (term: string) => {
     setDismissedIds([]);
-# leanpub-start-insert
     queryClient.invalidateQueries({ queryKey: ['stories', term] });
-# leanpub-end-insert
     setSearches(
       searches.filter((entry) => entry.term !== term).concat({ term })
     );
@@ -459,7 +419,7 @@ function App() {
 
   ...
 }
-~~~~~~~
+```
 
 The `useQueryClient` hook gives us the client that we have created in the *src/main.tsx* file. Its `invalidateQueries` function marks the data for a key as outdated, and if this data is on the page right now, it is requested again. For a list with three pages, you will see three requests, one after another.
 
@@ -467,19 +427,17 @@ The `useQueryClient` hook gives us the client that we have created in the *src/m
 
 Let's repeat our experiment. The delay belongs in the query function this time:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript{3-5}
+// Code Playground
 async function getStories(term: string, page: number) {
-# leanpub-start-insert
   if (page > 0) {
     await new Promise((resolve) => setTimeout(resolve, 5000));
   }
-# leanpub-end-insert
 
   const result = await axios.get<StoriesResponse>(getUrl(term, page));
   return result.data;
 }
-~~~~~~~
+```
 
 Reload the page, click "More", and search for something else within five seconds. No matter how long you wait, the list only shows the stories for your new search. So what happened to the late page? Click the button of your last search, and there it is, in the list where it belongs.
 
@@ -499,46 +457,40 @@ TanStack Query does a few things without being asked. That's convenient, but it 
 
 **It doesn't log errors.** In our old code, we logged every error in the `catch` block. Now you see the failed requests in the console, because the browser logs them, but nothing about a mistake in our own code. A typo in the `getStories` function would only lead to "Something went wrong ..." after seven seconds, without any hint. So let's log the errors of all queries in one place, where we create the client:
 
-{title="src/main.tsx",lang="javascript"}
-~~~~~~~
+```javascript{3-7,11-13}
+// src/main.tsx
 ...
-# leanpub-start-insert
 import {
   QueryCache,
   QueryClient,
   QueryClientProvider,
 } from '@tanstack/react-query'
-# leanpub-end-insert
 
 ...
 
-# leanpub-start-insert
 const queryClient = new QueryClient({
   queryCache: new QueryCache({ onError: (error) => console.error(error) }),
 })
-# leanpub-end-insert
 
 ...
-~~~~~~~
+```
 
 **It waits when you are offline.** Without a connection, the library doesn't even try to send a request. It pauses the query and continues once the connection is back. In the meantime, there is neither an error nor "Loading ...", so the user would see nothing at all. But the library tells us about it with `isPaused`:
 
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
+```javascript{7}
+// src/App.tsx
 function App() {
   ...
 
       {stories.isError && <p>Something went wrong ...</p>}
 
-# leanpub-start-insert
       {stories.isPaused && <p>You are offline.</p>}
-# leanpub-end-insert
 
       <List list={list} onRemoveItem={handleRemoveStory} />
 
   ...
 }
-~~~~~~~
+```
 
 To try it, load the page, select *Offline* in the *Network* tab (you will find it in the menu which says *No throttling*), and search for something new. Once you select *No throttling* again, the stories arrive on their own. If your browser doesn't have this menu, turn your internet connection off and on instead.
 
@@ -548,19 +500,16 @@ Our tests should confirm that the application still does what it did before. Run
 
 We could put a provider into every test. It's less work to write a function which renders the App component with a provider around it:
 
-{title="src/App.test.tsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-5,10-20,26}
+// src/App.test.tsx
 import {
   QueryClient,
   QueryClientProvider,
 } from '@tanstack/react-query';
-# leanpub-end-insert
 import { render, screen } from '@testing-library/react';
 
 ...
 
-# leanpub-start-insert
 const renderApp = () => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -572,35 +521,30 @@ const renderApp = () => {
     </QueryClientProvider>
   );
 };
-# leanpub-end-insert
 
 describe('App', () => {
   it('fetches stories and renders them', async () => {
     mockPage([storyOne, storyTwo], 0, 1);
 
-# leanpub-start-insert
     renderApp();
-# leanpub-end-insert
 
     ...
   });
 
   ...
 });
-~~~~~~~
+```
 
 Replace `render(<App />)` with `renderApp()` in all the other tests of this file too. There are two details in this function. Every test gets its own client, because otherwise the stories of one test would still be in the cache of the next one. And we switch off the retries with `retry: false`. Otherwise the test for the error message would fail, because it only waits one second for the message.
 
 This test needs another change. It checks whether the error is logged, but the log has moved to the *src/main.tsx* file, which is not a part of our tests. So remove the `consoleError` with its `spyOn`, the line at the end which uses it, and the variable for the error:
 
-{title="src/App.test.tsx",lang="javascript"}
-~~~~~~~
+```javascript{3-5}
+// src/App.test.tsx
 it('shows an error message when the request fails', async () => {
-# leanpub-start-insert
   vi.mocked(axios.get).mockRejectedValueOnce(
     new Error('Network Error')
   );
-# leanpub-end-insert
 
   renderApp();
 
@@ -609,15 +553,14 @@ it('shows an error message when the request fails', async () => {
   ).toBeInTheDocument();
   expect(screen.queryByText('Loading ...')).not.toBeInTheDocument();
 });
-~~~~~~~
+```
 
 All tests are green again. We have replaced the whole data fetching, but we barely had to touch what the tests check. That's the benefit of tests which look at the application like a user does. Only the tests for the reducer are gone, because they knew about the implementation.
 
 One of our earlier problems isn't covered yet: submitting the same term again. Add a test for it below the test which searches with "Submit":
 
-{title="src/App.test.tsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-13}
+// src/App.test.tsx
 it('submits the same term again', async () => {
   const user = userEvent.setup();
   mockPage([storyOne], 0, 1);
@@ -630,22 +573,19 @@ it('submits the same term again', async () => {
 
   expect(await screen.findByText('Redux')).toBeInTheDocument();
 });
-# leanpub-end-insert
-~~~~~~~
+```
 
 Now `npm test` is happy, but `npm run build` is not. The tests don't care about types, while the build does, and it complains about the `page` in the *src/last-searches.test.tsx* file. Remove it there:
 
-{title="src/last-searches.test.tsx",lang="javascript"}
-~~~~~~~
+```javascript{4}
+// src/last-searches.test.tsx
 render(
   <LastSearches
-# leanpub-start-insert
     lastSearches={[{ term: 'React' }, { term: 'Redux' }]}
-# leanpub-end-insert
     onLastSearch={handleLastSearch}
   />
 );
-~~~~~~~
+```
 
 ### Is It Worth It?
 
@@ -655,13 +595,13 @@ Either way, it was not a waste of time to do it by hand first. Now you know what
 
 The next section continues with the code from before this side path. So stop the development server, commit your changes, go back to the branch that you came from, and let npm remove the library again:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 git add .
 git commit -m "TanStack Query"
 git switch -
 npm install
-~~~~~~~
+```
 
 Start the development server again afterward. If you prefer the version with TanStack Query, you can keep it, because the remaining sections work with it too. In this case, run `git merge tanstack-query` and `npm install` after the commands from above. The first one brings the changes from the side path to your own branch. If you don't use Git, go back to your original folder, or just stay in the copy if you want to keep TanStack Query.
 

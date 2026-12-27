@@ -10,21 +10,21 @@ The next step is to take the application to the *production stage* by putting it
 
 You have already run the script for it at the beginning of the book. Let's do it again and see what comes out of it this time:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 npm run build
-~~~~~~~
+```
 
 Since the TypeScript section, this script does two things. First, it checks the types with `tsc -b`. If there is a mistake, it stops here, so you cannot deploy it by accident. And second, Vite bundles the application. The output should look similar to this:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 dist/index.html                   0.46 kB │ gzip:  0.29 kB
 dist/assets/index-DOSkhulL.css    0.02 kB │ gzip:  0.04 kB
 dist/assets/index-DBDEeNiB.js   288.17 kB │ gzip: 93.50 kB
 
 ✓ built in 753ms
-~~~~~~~
+```
 
 If there is also a message about `PLUGIN_TIMINGS`, you can ignore it. It only tells you which part of the build took the most time.
 
@@ -41,10 +41,10 @@ Keep in mind that everything in the *dist/* folder is sent to the browser of you
 
 What happens if you open the *dist/index.html* file with a double-click? You will see a blank page, because the browser doesn't load our JavaScript file this way. It needs a server which delivers the files. You could take the *dist/* folder to a hosting provider now, but let's use a local server first to see whether everything works:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 npm run preview
-~~~~~~~
+```
 
 Open the URL from the command line, which is `http://localhost:4173/` this time. You should see the same application, but this is the version that your users will get. For example, open the *Network* tab in the browser's developer tools and reload the page: There is only one request for the stories, because Strict Mode doesn't run our effect twice in production.
 
@@ -52,10 +52,10 @@ In contrast to `npm run dev`, a change in your source code doesn't show up here.
 
 If you want to see your application on your phone, stop the preview with `Control + C` and start it again in the following way. The first two dashes tell npm that the rest is meant for Vite:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 npm run preview -- --host
-~~~~~~~
+```
 
 Now the command line shows a second URL next to the word "Network". You can open it on every device in the same Wi-Fi, as long as your computer is running and its firewall allows it. For the rest of the world, we need a real server, and that's what the next section is about.
 

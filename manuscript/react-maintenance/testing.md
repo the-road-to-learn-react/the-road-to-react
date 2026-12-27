@@ -24,35 +24,32 @@ This is the longest section of the book. It has several parts, and most of them 
 
 We will use the most popular tools for testing a React application with Vite. The first one is [Vitest](https://vitest.dev/), which finds all your tests, runs them, and tells you which ones have failed. Install it from the command line:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 npm install vitest --save-dev
-~~~~~~~
+```
 
 With the `--save-dev` flag, npm adds Vitest to the `devDependencies` in your *package.json* file. These are the libraries which only you need while you are developing the application, so your users will never download them. Next, add another script to the same file. Don't forget the comma at the end of the line before it:
 
-{title="package.json",lang="javascript"}
-~~~~~~~
+```javascript{8-9}
+// package.json
 {
   ...
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-# leanpub-start-insert
     "preview": "vite preview",
     "test": "vitest"
-# leanpub-end-insert
   },
   ...
 }
-~~~~~~~
+```
 
 Tests are usually placed next to the file which they test. We will start with the reducer, so create a new file called *src/stories-reducer.test.js*. The `.test.` in the name is important, because that's how Vitest finds the file. Before we get to the reducer, let's see what a test looks like:
 
-{title="src/stories-reducer.test.js",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-12}
+// src/stories-reducer.test.js
 import { describe, expect, it } from 'vitest';
 
 describe('something truthy and falsy', () => {
@@ -64,8 +61,7 @@ describe('something truthy and falsy', () => {
     expect(false).toBe(false);
   });
 });
-# leanpub-end-insert
-~~~~~~~
+```
 
 There are three functions from Vitest in this file:
 
@@ -77,15 +73,15 @@ You can almost read the assertion like a sentence: expect true to be true. The w
 
 Now start the tests with your new script (short: `npm test`). Since your development server keeps its command line busy, use a second one for it:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 npm run test
-~~~~~~~
+```
 
 The output should look similar to this one:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 ✓ src/stories-reducer.test.js (2 tests) 4ms
   ✓ something truthy and falsy (2)
     ✓ true to be true 2ms
@@ -98,23 +94,23 @@ Test Files  1 passed (1)
 
 PASS  Waiting for file changes...
       press h to show help, press q to quit
-~~~~~~~
+```
 
 Both tests have passed. As you can see in the last two lines, Vitest is still running. It watches your files, and whenever you save one of them, it runs the tests which have to do with this file again. Keep it running while you are working, and stop it by pressing `q`.
 
 A test is only useful if it fails when something is wrong. So let's see what that looks like. Change the last assertion, so that it expects something wrong:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 it('false to be false', () => {
   expect(false).toBe(true);
 });
-~~~~~~~
+```
 
 Once you save the file, the tests run again. I shortened all outputs of failed tests in this section, but this is the important part:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 FAIL  something truthy and falsy > false to be false
 AssertionError: expected false to be true // Object.is equality
 
@@ -131,7 +127,7 @@ src/stories-reducer.test.js:9:19
   10|   });
 
      Tests  1 failed | 1 passed (2)
-~~~~~~~
+```
 
 Take a moment to get used to this output, because you will see it often. It tells you which test has failed, what it expected (the line with the minus), what it received instead (the line with the plus), and in which line this happened. Undo the change, and all tests should pass again.
 
@@ -149,9 +145,8 @@ Now let's test something from our application. The best candidate for a first un
 
 Delete everything in the *src/stories-reducer.test.js* file. Then import the reducer and define two stories and a state that we can use in all tests of the file. The first test checks whether the reducer removes a story:
 
-{title="src/stories-reducer.test.js",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-42}
+// src/stories-reducer.test.js
 import { describe, expect, it } from 'vitest';
 
 import { storiesReducer } from './stories-reducer';
@@ -193,42 +188,39 @@ describe('storiesReducer', () => {
     expect(newState).toBe({ ...state, data: [storyTwo] });
   });
 });
-# leanpub-end-insert
-~~~~~~~
+```
 
 We don't need React, a browser, or the API for this test. We just call the function. The state starts with two stories, the action removes the first one, and we expect a state with only the second one. However, the test fails:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 AssertionError: expected { ... } to be { ... } // Object.is equality
 
 If it should pass with deep equality,
 replace "toBe" with "toStrictEqual"
 
 Compared values have no visual difference.
-~~~~~~~
+```
 
 There is nothing wrong with our reducer. The two objects look the same, but they are not the same object. That's what `toBe` checks, similar to a comparison with `===`. It's the right matcher for strings, numbers, and booleans. For objects and arrays, we want to compare their content instead, and that's what the `toEqual` matcher does:
 
-{title="src/stories-reducer.test.js",lang="javascript"}
-~~~~~~~
+```javascript{6}
+// src/stories-reducer.test.js
 describe('storiesReducer', () => {
   it('removes a story', () => {
     ...
 
-# leanpub-start-insert
     expect(newState).toEqual({ ...state, data: [storyTwo] });
-# leanpub-end-insert
   });
 });
-~~~~~~~
+```
 
 The test passes now. Vitest recommended `toStrictEqual` in its message, which compares the content too, but is a bit stricter. For example, it doesn't accept an additional property with the value `undefined`. Both are fine for our tests.
 
 But is a green test a good test? There is a simple way to find out: Break the feature on purpose and check whether the test notices it. In the *src/stories-reducer.js* file, replace `!==` with `===` in the `REMOVE_STORY` case. Now the reducer keeps the story that it should remove, and removes all the others:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 FAIL  storiesReducer > removes a story
 
   "data": [
@@ -241,20 +233,19 @@ FAIL  storiesReducer > removes a story
 +     "title": "React",
     },
   ],
-~~~~~~~
+```
 
 The test expected the story about Redux, but received the one about React. That's exactly the bug. Undo the change in the reducer, and make this a habit from now on: **Break it once**. If you have never seen a test fail, you don't know whether it tests anything.
 
 Next, the other actions of the reducer need a test too. Try to write them yourself before you continue to read. There should be at least one test for each action. For `STORIES_FETCH_SUCCESS` you need two, because the reducer treats the first page differently from the next ones. This is the book's version. Let's start with the actions for the beginning of a request and for the first page:
 
-{title="src/stories-reducer.test.js",lang="javascript"}
-~~~~~~~
+```javascript{7-40}
+// src/stories-reducer.test.js
 describe('storiesReducer', () => {
   it('removes a story', () => {
     ...
   });
 
-# leanpub-start-insert
   it('starts to load and forgets the last error', () => {
     const action = { type: 'STORIES_FETCH_INIT' };
 
@@ -289,20 +280,18 @@ describe('storiesReducer', () => {
       isError: false,
     });
   });
-# leanpub-end-insert
 });
-~~~~~~~
+```
 
 Pay attention to the state at the start of each test. The first of the two starts with `isError: true`, because we want to know whether the reducer forgets the old error. If the state started with `false`, the test would always pass, even if the reducer didn't take care of it. So choose a start which is different from the result that you expect.
 
 The next page and the failed request are left:
 
-{title="src/stories-reducer.test.js",lang="javascript"}
-~~~~~~~
+```javascript{5-38}
+// src/stories-reducer.test.js
 describe('storiesReducer', () => {
   ...
 
-# leanpub-start-insert
   it('adds the next page to the stories', () => {
     const action = {
       type: 'STORIES_FETCH_SUCCESS',
@@ -337,9 +326,8 @@ describe('storiesReducer', () => {
       isError: true,
     });
   });
-# leanpub-end-insert
 });
-~~~~~~~
+```
 
 Break it once: Remove `isError: false` from the `STORIES_FETCH_INIT` case in the reducer. In the browser, you would only see this bug for a moment: When a request has failed and you search again, the old error message stays next to "Loading ...". The test finds it at once. Undo the change before you continue.
 
@@ -359,11 +347,11 @@ A component is a function too. It takes props and returns what should be display
 
 There is one problem though. Vitest runs the tests in Node and not in a browser, so there is no page on which React could display anything. That's why we need a few more libraries. Stop the tests by pressing `q` and install them:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 npm install jsdom @testing-library/react @testing-library/dom --save-dev
 npm install @testing-library/jest-dom @testing-library/user-event --save-dev
-~~~~~~~
+```
 
 This is what they are for:
 
@@ -374,30 +362,25 @@ This is what they are for:
 
 Vitest has to know about jsdom. It shares the configuration file with Vite, so open the *vite.config.js* file and add a `test` property. Also, import the `defineConfig` function from `vitest/config` instead of `vite`. The tests run with both, but only this version has a type for the `test` property, which matters once we use TypeScript. If you have more plugins in there from the styling sections, keep them:
 
-{title="vite.config.js",lang="javascript"}
-~~~~~~~
+```javascript{3,8-11}
+// vite.config.js
 import react from '@vitejs/plugin-react'
-# leanpub-start-insert
 import { defineConfig } from 'vitest/config'
-# leanpub-end-insert
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-# leanpub-start-insert
   test: {
     environment: 'jsdom',
     setupFiles: './src/test-setup.js',
   },
-# leanpub-end-insert
 })
-~~~~~~~
+```
 
 The second option points to a file which doesn't exist yet. Vitest runs it before each file with tests, so it's the place for everything that all tests have in common. Create the file with the following content:
 
-{title="src/test-setup.js",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-10}
+// src/test-setup.js
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
@@ -407,8 +390,7 @@ afterEach(() => {
   localStorage.clear();
   vi.resetAllMocks();
 });
-# leanpub-end-insert
-~~~~~~~
+```
 
 The first line adds the matchers for HTML elements. The function in `afterEach` runs after each test and tidies up, so that no test depends on what another one has left behind: `cleanup` removes the rendered component, `localStorage.clear()` removes the stored search term, and `vi.resetAllMocks()` is for the mocks that we will get to know in a moment.
 
@@ -420,9 +402,8 @@ That's the whole setup, and you only have to do it once per project. If one of t
 
 Let's start with the List component. Create a new file called *src/list.test.jsx*. It ends with *.jsx* this time, because we will write JSX in the test. We need the two stories again, now in an array, and a first test which only renders the component and shows us the result:
 
-{title="src/list.test.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-32}
+// src/list.test.jsx
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -454,13 +435,12 @@ describe('List', () => {
     screen.debug();
   });
 });
-# leanpub-end-insert
-~~~~~~~
+```
 
 The `render` function from React Testing Library renders the List component with one story. Since the component wants a callback handler as well, we pass `vi.fn()`, which creates an empty function. We will need it for more than that soon. The `screen` object stands for the page, and its `debug` function prints everything that's on there. Start the tests with `npm run test` again and have a look at the output, which I shortened to the story:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 <li>
   <span>
     <a
@@ -486,27 +466,25 @@ The `render` function from React Testing Library renders the List component with
     </button>
   </span>
 </li>
-~~~~~~~
+```
 
 That's what jsdom knows about our component. Whenever you don't know why a test cannot find something, `screen.debug()` is a good first step. By now, our test is green, but it doesn't expect anything. So replace the line with assertions for all the properties:
 
-{title="src/list.test.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6-11}
+// src/list.test.jsx
 describe('List', () => {
   it('renders all properties of a story', () => {
     render(<List list={[stories[0]]} onRemoveItem={vi.fn()} />);
 
-# leanpub-start-insert
     expect(
       screen.getByRole('link', { name: 'React' })
     ).toHaveAttribute('href', 'https://react.dev/');
     expect(screen.getByText('Jordan Walke')).toBeInTheDocument();
     expect(screen.getByText('3')).toBeInTheDocument();
     expect(screen.getByText('4')).toBeInTheDocument();
-# leanpub-end-insert
   });
 });
-~~~~~~~
+```
 
 There are two ways to find an element here. `getByText` finds the element with a certain text. It has to be the whole text, so `getByText('Jordan')` would not find our author.
 
@@ -516,17 +494,17 @@ As a rule of thumb: Use `getByRole` with a name for everything that a user can c
 
 Now break it once: Remove the line with `{item.points}` from the Item component in the *src/list.jsx* file:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 FAIL  List > renders all properties of a story
 TestingLibraryElementError: Unable to find an element
 with the text: 4.
-~~~~~~~
+```
 
 Below this message, you will find the same HTML that `debug` has printed for us. Undo the change. There is a similar output when `getByRole` doesn't find anything. If you ask for a link with the name "Redux" in this test, it also tells you which roles and names you could have used:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 TestingLibraryElementError: Unable to find an accessible element
 with the role "link" and name "Redux"
 
@@ -540,7 +518,7 @@ Here are the accessible roles:
   <a
     href="https://react.dev/"
   />
-~~~~~~~
+```
 
 The setup is done, and your first test for a component works, so this is a good moment for a break. Afterward, we will continue in the same file.
 
@@ -548,12 +526,10 @@ The setup is done, and your first test for a component works, so this is a good 
 
 The second test is about the "Dismiss" button. When a user clicks it, the List component should call the `onRemoveItem` callback handler with the right story. The List component doesn't remove the story itself, because this happens in the App component. So all that we can check here is the function call. The `userEvent` object is new, so don't miss the import at the top of the file:
 
-{title="src/list.test.jsx",lang="javascript"}
-~~~~~~~
+```javascript{3,13-26}
+// src/list.test.jsx
 import { render, screen } from '@testing-library/react';
-# leanpub-start-insert
 import { userEvent } from '@testing-library/user-event';
-# leanpub-end-insert
 import { describe, expect, it, vi } from 'vitest';
 
 ...
@@ -563,7 +539,6 @@ describe('List', () => {
     ...
   });
 
-# leanpub-start-insert
   it('calls onRemoveItem with the dismissed story', async () => {
     const user = userEvent.setup();
     const handleRemoveItem = vi.fn();
@@ -578,9 +553,8 @@ describe('List', () => {
     expect(handleRemoveItem).toHaveBeenCalledTimes(1);
     expect(handleRemoveItem).toHaveBeenCalledWith(stories[1]);
   });
-# leanpub-end-insert
 });
-~~~~~~~
+```
 
 Let's go through this test step by step. First, `userEvent.setup()` gives us a `user` who can click and type. Next, there are two stories and therefore two buttons with the name "Dismiss". `getByRole` throws an error if it finds more than one element, so we use `getAllByRole`, which returns all of them in an array. The user clicks the second button. This takes a moment, like it does for a real user, so `user.click()` returns a promise and we have to wait for it with `await`. That's why the function of the test is `async`.
 
@@ -590,8 +564,8 @@ Why the second story and not the first one? If there was a bug and every button 
 
 You already know a mistake that this test finds. Do you remember what happens if you pass a handler with a parameter directly to a button? Replace the inline handler of the "Dismiss" button with `onClick={onRemoveItem}`, and the function receives React's event instead of the story:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 FAIL  List > calls onRemoveItem with the dismissed story
 AssertionError: expected "vi.fn()" to be called with arguments:
 [ { objectID: '2', ... } ]
@@ -604,27 +578,24 @@ Received:
 +   SyntheticBaseEvent {
 +     "_reactName": "onClick",
       ...
-~~~~~~~
+```
 
 Undo the change. If your own test says `to be called 1 times, but got 0 times` although the button works in the browser, check whether there is an `await` in front of `user.click()`.
 
 The List component can also sort the stories. There are four buttons, and the test for each of them would look the same: click the button once and check the order, click it again and check the reversed order. Instead of writing the same test four times, we can use `it.each` with a table. Vitest runs the test once for each row:
 
-{title="src/list.test.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6-7,12-26}
+// src/list.test.jsx
 ...
 
 const stories = [ ... ];
 
-# leanpub-start-insert
 const getTitles = () =>
   screen.getAllByRole('link').map((link) => link.textContent);
-# leanpub-end-insert
 
 describe('List', () => {
   ...
 
-# leanpub-start-insert
   it.each([
     ['Title', ['React', 'Redux']],
     ['Author', ['Redux', 'React']],
@@ -640,16 +611,15 @@ describe('List', () => {
     await user.click(screen.getByRole('button', { name }));
     expect(getTitles()).toEqual(titles.toReversed());
   });
-# leanpub-end-insert
 });
-~~~~~~~
+```
 
 Each row holds the name of a button and the titles in the order that we expect after the first click. Both arrive as parameters in the function of the test, and `%s` in the description is replaced by the name. The `getTitles` function collects the titles of all stories from top to bottom, because every title is a link on the page. The `textContent` is the text in such an element.
 
 Vitest lists four tests for it now. Change `'POINT'` to `'COMMENT'` in the button for the points, and only one of them fails, which tells you where to look:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 ✓ sorts by Title and reverses the order 41ms
 ✓ sorts by Author and reverses the order 23ms
 ✓ sorts by Comments and reverses the order 23ms
@@ -657,7 +627,7 @@ Vitest lists four tests for it now. Change `'POINT'` to `'COMMENT'` in the butto
 
 AssertionError: expected [ 'React', 'Redux' ]
 to deeply equal [ 'Redux', 'React' ]
-~~~~~~~
+```
 
 Undo the change, and then try another mistake: Change `'COMMENT'` to `'TITLE'` in the button for the comments. All tests pass, although the button is broken! Have a look at the table to see why. With our two stories, the order by title is the same as the order by comments, so the test cannot tell the difference. A test is only as good as its data. Undo this change too. You will improve the data in the exercises.
 
@@ -665,9 +635,8 @@ Undo the change, and then try another mistake: Change `'COMMENT'` to `'TITLE'` i
 
 Next, the SearchForm component. Create a new file called *src/search-form.test.jsx*. The first test checks the input field, which should show the search term and have the focus from the start:
 
-{title="src/search-form.test.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-21}
+// src/search-form.test.jsx
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -688,8 +657,7 @@ describe('SearchForm', () => {
     expect(screen.getByLabelText('Search:')).toHaveFocus();
   });
 });
-# leanpub-end-insert
-~~~~~~~
+```
 
 `getByLabelText` finds the input field by its label. So this test also makes sure that the label and the input field are connected. The input field and its label come from the InputWithLabel component, which the SearchForm component renders as a child component. We don't need another test file for it, because React Testing Library renders everything, like in a real application.
 
@@ -701,12 +669,11 @@ There are three more things that the SearchForm component does. You already know
 
 This is how the book implements them:
 
-{title="src/search-form.test.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5-52}
+// src/search-form.test.jsx
 describe('SearchForm', () => {
   ...
 
-# leanpub-start-insert
   it('calls onSearchInput when the user types', async () => {
     const user = userEvent.setup();
     const handleSearchInput = vi.fn();
@@ -755,9 +722,8 @@ describe('SearchForm', () => {
       screen.getByRole('button', { name: 'Submit' })
     ).toBeDisabled();
   });
-# leanpub-end-insert
 });
-~~~~~~~
+```
 
 In the second one of these tests, React calls our `searchAction` with a form data object. We get this object from `mock.calls`, and then we can look into it with `get()`, like the App component does.
 
@@ -765,9 +731,8 @@ Break it once: Remove `name={id}` from the InputWithLabel component. Without a n
 
 One component is left. The LastSearches component renders a button for each search and calls its callback handler with the search term. Go ahead and write the test yourself. It's similar to the one for the "Dismiss" button. The solution goes into a new file called *src/last-searches.test.jsx*:
 
-{title="src/last-searches.test.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-27}
+// src/last-searches.test.jsx
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -794,8 +759,7 @@ describe('LastSearches', () => {
     expect(handleLastSearch).toHaveBeenCalledWith('Redux');
   });
 });
-# leanpub-end-insert
-~~~~~~~
+```
 
 Now there are 16 tests in four files. Each of them checks one component or function in isolation: We put props in, and check the elements and function calls that come out. But let's do one more experiment. Remove `onRemoveItem={handleRemoveStory}` from the List element in the *src/App.jsx* file, and click "Dismiss" in the browser. Nothing gets removed. But what about the tests? They don't even run again, because none of them uses the App component. Press `a` to run all of them, and all 16 pass. The List component does its job, but the App component doesn't use it correctly. Undo the change. In the next part, we will write the tests which find such a bug.
 
@@ -814,9 +778,8 @@ So far, we have tested every part on its own. In this part, we will render the w
 
 But what about the API? If our tests requested the stories from Hacker News, they would be slow, they would fail without an internet connection, and we would get other stories every day. We also couldn't tell the API to fail, just because we want to see the error message. So we replace axios with something that we control. Create a new file called *src/App.test.jsx*:
 
-{title="src/App.test.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-43}
+// src/App.test.jsx
 import { render, screen } from '@testing-library/react';
 import axios from 'axios';
 import { describe, expect, it, vi } from 'vitest';
@@ -859,8 +822,7 @@ describe('App', () => {
     expect(screen.getByText('Loading ...')).toBeInTheDocument();
   });
 });
-# leanpub-end-insert
-~~~~~~~
+```
 
 There are two new things from Vitest. The line `vi.mock('axios')` replaces the whole library with an imitation. It has the same functions as the real axios, but all of them are mock functions which do nothing. This is true for every file that imports axios during these tests, so for our *src/App.jsx* file as well. No request leaves your machine.
 
@@ -870,8 +832,8 @@ Our `mockPage` function creates such a fake response. It has the same structure 
 
 The test itself renders the application and checks what's on the page at the beginning, which is the headline and the loading indicator. It passes, so let's add the interesting part and check whether the stories show up:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 it('fetches stories and renders them', () => {
   ...
 
@@ -879,42 +841,36 @@ it('fetches stories and renders them', () => {
 
   expect(screen.getByText('React')).toBeInTheDocument();
 });
-~~~~~~~
+```
 
 This test fails with `Unable to find an element with the text: React`, although nothing is wrong with our application. If you scroll through the HTML below the message, you can see that it still says "Loading ...". (The long `action` of the form, which contains an `Error`, comes from React and isn't the problem.) The promise from our mock resolves right away, but React needs a moment to render the stories. The test doesn't wait for it. That's what `findByText` is for. Replace the last line with the following two, and make the function of the test `async`:
 
-{title="src/App.test.jsx",lang="javascript"}
-~~~~~~~
+```javascript{3,8-9}
+// src/App.test.jsx
 describe('App', () => {
-# leanpub-start-insert
   it('fetches stories and renders them', async () => {
-# leanpub-end-insert
     ...
 
     expect(screen.getByText('Loading ...')).toBeInTheDocument();
 
-# leanpub-start-insert
     expect(await screen.findByText('React')).toBeInTheDocument();
     expect(screen.getByText('Redux')).toBeInTheDocument();
-# leanpub-end-insert
   });
 });
-~~~~~~~
+```
 
 `findByText` returns a promise and tries to find the element again and again, up to one second. Once it's there, the promise resolves with the element. If you forget the `await`, the message tells you that it received a `Promise` instead of an element.
 
 There is one more thing to check: Some elements should *not* be on the page anymore, like the loading indicator. `getByText` cannot help us here, because it throws an error if there is no such element. For this case, there is `queryByText`, which returns `null` instead. We also check whether the application has called the right URL:
 
-{title="src/App.test.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6-7,15-24}
+// src/App.test.jsx
 ...
 
 const mockPage = (hits, page, nbPages) => { ... };
 
-# leanpub-start-insert
 const API_ENDPOINT =
   'https://hn.algolia.com/api/v1/search?tags=story&query=';
-# leanpub-end-insert
 
 describe('App', () => {
   it('fetches stories and renders them', async () => {
@@ -922,7 +878,6 @@ describe('App', () => {
 
     expect(await screen.findByText('React')).toBeInTheDocument();
     expect(screen.getByText('Redux')).toBeInTheDocument();
-# leanpub-start-insert
     expect(screen.queryByText('Loading ...')).not.toBeInTheDocument();
     expect(
       screen.queryByText('Something went wrong ...')
@@ -933,10 +888,9 @@ describe('App', () => {
     expect(axios.get).toHaveBeenCalledWith(
       `${API_ENDPOINT}React&page=0`
     );
-# leanpub-end-insert
   });
 });
-~~~~~~~
+```
 
 The `.not` in front of a matcher turns it into the opposite. There should be no "More" button, because our fake response has only one page. Now you know all three ways to look for an element:
 
@@ -954,12 +908,11 @@ If you see `Cannot read properties of undefined (reading 'data')` in the output 
 
 What we have tested so far is called the [happy path](https://en.wikipedia.org/wiki/Happy_path), where everything works. The other one is just as important, and it's much harder to check in the browser. In a test, we only need a promise that rejects:
 
-{title="src/App.test.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5-19}
+// src/App.test.jsx
 describe('App', () => {
   ...
 
-# leanpub-start-insert
   it('shows an error message when the request fails', async () => {
     const error = new Error('Network Error');
     const consoleError = vi
@@ -975,9 +928,8 @@ describe('App', () => {
     expect(screen.queryByText('Loading ...')).not.toBeInTheDocument();
     expect(consoleError).toHaveBeenCalledWith(error);
   });
-# leanpub-end-insert
 });
-~~~~~~~
+```
 
 `mockRejectedValueOnce` is the counterpart to `mockResolvedValueOnce`: The next call returns a promise that rejects with this error. So our application ends up in the `catch` block.
 
@@ -989,12 +941,10 @@ Break it once, but in the test this time: Replace `axios.get.mockRejectedValueOn
 
 Now let's use our application. We already know that a click on "Dismiss" calls a function, and that the reducer removes a story from the state. But does the story disappear from the page? This test needs the `userEvent` object again:
 
-{title="src/App.test.jsx",lang="javascript"}
-~~~~~~~
+```javascript{3,11-24}
+// src/App.test.jsx
 import { render, screen } from '@testing-library/react';
-# leanpub-start-insert
 import { userEvent } from '@testing-library/user-event';
-# leanpub-end-insert
 import axios from 'axios';
 
 ...
@@ -1002,7 +952,6 @@ import axios from 'axios';
 describe('App', () => {
   ...
 
-# leanpub-start-insert
   it('removes a story', async () => {
     const user = userEvent.setup();
     mockPage([storyOne, storyTwo], 0, 1);
@@ -1017,14 +966,13 @@ describe('App', () => {
     expect(screen.queryByText('React')).not.toBeInTheDocument();
     expect(screen.getByText('Redux')).toBeInTheDocument();
   });
-# leanpub-end-insert
 });
-~~~~~~~
+```
 
 Do the experiment from the last part again and remove `onRemoveItem={handleRemoveStory}` from the List element in the App component. The tests for the List component still pass, but this one finds the bug:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 FAIL  App > removes a story
 Error: expect(element).not.toBeInTheDocument()
 
@@ -1032,18 +980,17 @@ expected document not to contain element, found
 <a href="https://react.dev/">
   React
 </a> instead
-~~~~~~~
+```
 
 You will also find the error from the click in the output: `onRemoveItem is not a function`. Undo the change.
 
 The next test tells a whole story. A user opens the application, searches for something else, and goes back to the first search with one of the last searches. There are three requests on the way, so we need three responses:
 
-{title="src/App.test.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5-31}
+// src/App.test.jsx
 describe('App', () => {
   ...
 
-# leanpub-start-insert
   it('searches with Submit and remembers the last search', async () => {
     const user = userEvent.setup();
     mockPage([storyOne], 0, 1);
@@ -1071,16 +1018,15 @@ describe('App', () => {
     );
     expect(localStorage.getItem('search')).toBe('C#');
   });
-# leanpub-end-insert
 });
-~~~~~~~
+```
 
 First, the test waits for the initial stories. Then the user clears the input field and types "C#". At this point there should still be only one request, because our application searches with the "Submit" button and not with every key press. After the click, the new story shows up and the old one is gone. The URL contains `C%23`, which is the encoded version of "C#", and the search term is in the local storage. It doesn't matter that Redux has nothing to do with C#. The test decides what the fake API returns.
 
 The second half of the story is the click on the last search. Add it to the end of the same test:
 
-{title="src/App.test.jsx",lang="javascript"}
-~~~~~~~
+```javascript{10-18}
+// src/App.test.jsx
 describe('App', () => {
   ...
 
@@ -1089,7 +1035,6 @@ describe('App', () => {
 
     expect(localStorage.getItem('search')).toBe('C#');
 
-# leanpub-start-insert
     await user.click(screen.getByRole('button', { name: 'React' }));
 
     expect(
@@ -1099,24 +1044,23 @@ describe('App', () => {
     expect(axios.get).toHaveBeenLastCalledWith(
       `${API_ENDPOINT}React&page=0`
     );
-# leanpub-end-insert
   });
 });
-~~~~~~~
+```
 
 Here you can see why the role matters. "React" is the title of a story and the text of a button for a last search. With `getByText('React')`, the test could mean both of them. With the role, it's clear that the user clicks the button and then sees the link.
 
 Break it once: Remove `encodeURIComponent()` from the `getUrl` function, so that only `search.term` is left. The output shows both URLs below each other:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 FAIL  App > searches with Submit and remembers the last search
 AssertionError: expected last "vi.fn()" call to have been
 called with [ Array(1) ]
 
 - "https://hn.algolia.com/api/v1/search?tags=story&query=C%23&page=0",
 + "https://hn.algolia.com/api/v1/search?tags=story&query=C#&page=0",
-~~~~~~~
+```
 
 Undo the change. There are four more features which are worth a test. If you want to practice, write them yourself first:
 
@@ -1127,12 +1071,11 @@ Undo the change. There are four more features which are worth a test. If you wan
 
 Let's start with the two tests for the last searches:
 
-{title="src/App.test.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5-46}
+// src/App.test.jsx
 describe('App', () => {
   ...
 
-# leanpub-start-insert
   it('remembers only the last five searches', async () => {
     const user = userEvent.setup();
     axios.get.mockResolvedValue({
@@ -1175,9 +1118,8 @@ describe('App', () => {
       screen.getAllByRole('button', { name: 'Redux' })
     ).toHaveLength(1);
   });
-# leanpub-end-insert
 });
-~~~~~~~
+```
 
 The `for...of` loop runs the code in its block once for each term in the array. And `{Enter}` is not typed as a text, but stands for the "Enter" key, so the user submits the form with the keyboard this time.
 
@@ -1185,12 +1127,11 @@ The stories don't matter for these two tests, so every request gets an empty lis
 
 The other two tests follow the patterns that you know:
 
-{title="src/App.test.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5-36}
+// src/App.test.jsx
 describe('App', () => {
   ...
 
-# leanpub-start-insert
   it('adds the next page with More', async () => {
     const user = userEvent.setup();
     mockPage([storyOne], 0, 2);
@@ -1223,18 +1164,17 @@ describe('App', () => {
       `${API_ENDPOINT}Redux&page=0`
     );
   });
-# leanpub-end-insert
 });
-~~~~~~~
+```
 
 The last test looks harmless, but it needs both of its assertions. Break it once to see why: In the App component, replace `term: searchTerm` with `term: 'React'` in the initial state of the `searches`. The input field still says "Redux" after a reload, so the first assertion passes. But the stories are about React, and only the assertion about the URL notices it. Undo the change.
 
 Now there are 24 tests, and all of them should pass. When you are done with your work for the day, you can also run them once without the watch mode:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 npm run test -- --run
-~~~~~~~
+```
 
 ### Exercises:
 
@@ -1248,10 +1188,9 @@ npm run test -- --run
 
 There is one more kind of test which you will find in many React projects. In a **snapshot test**, you don't write down what you expect. Instead, Vitest saves the HTML of your component in a file when the test runs for the first time (read: the snapshot). From then on, it compares the current HTML with the saved one, and the test fails if there is any difference. Let's add such a test for the List component, right at the beginning of its test suite:
 
-{title="src/list.test.jsx",lang="javascript"}
-~~~~~~~
+```javascript{3-9}
+// src/list.test.jsx
 describe('List', () => {
-# leanpub-start-insert
   it('matches the snapshot', () => {
     const { container } = render(
       <List list={stories} onRemoveItem={vi.fn()} />
@@ -1259,7 +1198,6 @@ describe('List', () => {
 
     expect(container.firstChild).toMatchSnapshot();
   });
-# leanpub-end-insert
 
   it('renders all properties of a story', () => {
     ...
@@ -1267,14 +1205,14 @@ describe('List', () => {
 
   ...
 });
-~~~~~~~
+```
 
 The `container` is the `<div>` element into which React Testing Library has rendered our component, so its first child is the `<ul>` element of the list. When the test runs, the output says `Snapshots  1 written`, and there is a new file called `src/__snapshots__/list.test.jsx.snap`. Open it, and you will see the HTML of the whole list. If you use Git, commit this file together with your tests.
 
 Now change the text "Actions" in the header of the List component to "Action":
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 FAIL  List > matches the snapshot
 Error: Snapshot `List > matches the snapshot 1` mismatched
 
@@ -1284,7 +1222,7 @@ Error: Snapshot `List > matches the snapshot 1` mismatched
       </span>
 
 Snapshots  1 failed
-~~~~~~~
+```
 
 All the other tests still pass, because none of them has ever looked at this text. That's the strength of a snapshot: It notices everything, even the things that you didn't think of, and it takes only a few lines of code.
 

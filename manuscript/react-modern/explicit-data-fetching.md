@@ -13,31 +13,25 @@ Fetching the data each time someone types into the input field isn't optimal. Mo
 
 What's important for this feature is that we need two states. **The `searchTerm` is the text in the input field, and the `search` is what a user has submitted.** The former changes with every key press, the latter only with a click on the button. Until now, the `searchTerm` had both jobs. Let's start with the new state. In the beginning, there should be a search for the term from the local storage as before, so we use the `searchTerm` for its initial state. Since there will be two handlers soon, rename `handleSearch` to `handleSearchInput`, also in the JSX, and add a `handleSearchSubmit` handler, which sets the submitted search:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{8,12,16-18,28}
+// src/App.jsx
 function App() {
   const [searchTerm, setSearchTerm] = useStorageState(
     'search',
     'React'
   );
 
-# leanpub-start-insert
   const [search, setSearch] = useState({ term: searchTerm });
-# leanpub-end-insert
 
   ...
 
-# leanpub-start-insert
   const handleSearchInput = (event) => {
-# leanpub-end-insert
     setSearchTerm(event.target.value);
   };
 
-# leanpub-start-insert
   const handleSearchSubmit = () => {
     setSearch({ term: searchTerm });
   };
-# leanpub-end-insert
 
   return (
     <div>
@@ -47,9 +41,7 @@ function App() {
         id="search"
         value={searchTerm}
         isFocused
-# leanpub-start-insert
         onInputChange={handleSearchInput}
-# leanpub-end-insert
       >
         <strong>Search:</strong>
       </InputWithLabel>
@@ -58,12 +50,12 @@ function App() {
     </div>
   );
 }
-~~~~~~~
+```
 
 You may wonder why the search is an object with a `term` and not just a string. We will get to it at the end of this section. Second, create a new button element below the input field which submits the search. If there is no search term, the button is disabled, so that users cannot submit an empty search:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{13-19}
+// src/App.jsx
 function App() {
   ...
 
@@ -75,7 +67,6 @@ function App() {
         <strong>Search:</strong>
       </InputWithLabel>
 
-# leanpub-start-insert
       <button
         type="button"
         disabled={!searchTerm}
@@ -83,7 +74,6 @@ function App() {
       >
         Submit
       </button>
-# leanpub-end-insert
 
       <hr />
 
@@ -91,34 +81,28 @@ function App() {
     </div>
   );
 }
-~~~~~~~
+```
 
 The button is there, but it doesn't make a difference yet, because typing into the input field still sends the requests. So third, the data fetching has to use the submitted `search` instead of the `searchTerm`. The URL gets longer with every section, so we move it to a function called `getUrl` outside of the App component. All three places with the `searchTerm` in `handleFetchStories` change:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5-7,13,17,27}
+// src/App.jsx
 const API_ENDPOINT =
   'https://hn.algolia.com/api/v1/search?tags=story&query=';
 
-# leanpub-start-insert
 function getUrl(search) {
   return `${API_ENDPOINT}${encodeURIComponent(search.term)}`;
 }
-# leanpub-end-insert
 
 function App() {
   ...
 
   const handleFetchStories = useCallback(() => {
-# leanpub-start-insert
     if (!search.term) return;
-# leanpub-end-insert
 
     dispatchStories({ type: 'STORIES_FETCH_INIT' });
 
-# leanpub-start-insert
     fetch(getUrl(search))
-# leanpub-end-insert
       .then((response) => {
         ...
       })
@@ -128,9 +112,7 @@ function App() {
       .catch((error) => {
         ...
       });
-# leanpub-start-insert
   }, [search]);
-# leanpub-end-insert
 
   useEffect(() => {
     handleFetchStories();
@@ -138,16 +120,16 @@ function App() {
 
   ...
 }
-~~~~~~~
+```
 
 Now you can type whatever you want into the input field without a single request. The `search` only changes when you click the button, and from there it's the same chain as in the last section:
 
-{title="Visualization",lang="text"}
-~~~~~~~
+```text
+// Visualization
 1. change: search (cause: click on the button)
 2. change: handleFetchStories (cause: changed search)
 3. run: side-effect (cause: changed handleFetchStories)
-~~~~~~~
+```
 
 We still need the check for an empty term, because someone could clear the input field and reload the page. Then the application starts with an empty search.
 
@@ -157,14 +139,14 @@ This leaves the question of why the `search` is an object. Let's assume it was a
 
 With an object, it's different. You have learned in the last section that two functions with the same code are not equal. The same is true for two objects with the same properties:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 console.log('React' === 'React');
 // true
 
 console.log({ term: 'React' } === { term: 'React' });
 // false
-~~~~~~~
+```
 
 The handler creates a new object with every click. That's always a new state for React, so every click on the button sends a request, even if the term is the same. This is also why we pass the whole `search` object to the `getUrl` function and not only its `term`: The request belongs to the search that a user has submitted, not to its text. So keep it this way.
 

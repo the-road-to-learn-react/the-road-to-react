@@ -14,10 +14,10 @@ Since the online editor works out of the box, we will focus on the setup for you
 
 After navigating to the folder where you want to create your React project, type the following command. We'll refer to this project as *hacker-stories*, but you may choose any project name you like:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 npm create vite@latest hacker-stories -- --template react
-~~~~~~~
+```
 
 Don't leave out the two dashes `--` in the middle. They tell npm that everything after them is meant for Vite. That's how Vite finds out that we want to have a project with React (here: `--template react`).
 
@@ -31,21 +31,21 @@ If Vite asks you to select a framework, don't confirm the selected answer, becau
 
 In the end, the command line shows you what to do next: navigate into the project's folder, install all the third-party dependencies of the project, and run it on your machine:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 cd hacker-stories
 npm install
 npm run dev
-~~~~~~~
+```
 
 The installation may take a moment. Don't worry if npm prints a few lines which start with `npm warn` during the installation. Only a line which starts with `npm error` tells you that something went wrong. If it says `Could not read package.json`, you are not in your project's folder yet, so run `cd hacker-stories` first. And if you see `vite: command not found`, you have skipped the `npm install` command. After the last command, the command line should output a URL where you can find your project running in the browser:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 VITE v8.4.6  ready in 1290 ms
 
 Local:   http://localhost:5173/
-~~~~~~~
+```
 
 Open the browser with the given URL and verify that you can see the React project running there. It's a demo page from Vite with a few logos, a button which counts your clicks, and some links.
 
@@ -59,8 +59,8 @@ We will continue developing this project in the next sections. For the rest of t
 
 First, let's open the project in your editor. In VSCode, select *File* and then *Open Folder* from the menu bar and choose the *hacker-stories* folder. If you open a new terminal in VSCode afterward, it already starts in this folder, so you can run `npm run dev` there in case the development server isn't running anymore. This is the folder structure that you should see, or a variation of it depending on the Vite version:
 
-{title="Project Structure",lang="text"}
-~~~~~~~
+```text
+// Project Structure
 hacker-stories/
 --node_modules/
 --public/
@@ -82,7 +82,7 @@ hacker-stories/
 --package.json
 --README.md
 --vite.config.js
-~~~~~~~
+```
 
 There are three files which matter for us in the beginning. In the order in which they are used:
 
@@ -106,8 +106,8 @@ And this is a breakdown of the other folders and files. You don't need to rememb
 
 After you have learned about the folder and file structure of your React project, let's go through the available commands. All your project-specific commands can be found in your *package.json* file under the `scripts` property. They may look similar to these depending on your Vite version (the `...` stands for the rest of the file):
 
-{title="package.json",lang="javascript"}
-~~~~~~~
+```javascript
+// package.json
 {
   ...
   "scripts": {
@@ -118,12 +118,12 @@ After you have learned about the folder and file structure of your React project
   },
   ...
 }
-~~~~~~~
+```
 
 These scripts are executed with the `npm run <script>` command on the command line, always in the project's folder. The commands are as follows:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 # Runs the application locally for the browser
 npm run dev
 
@@ -135,7 +135,7 @@ npm run build
 
 # Runs the production-ready build locally
 npm run preview
-~~~~~~~
+```
 
 The lines which start with a `#` are only comments, so you don't need to type them. You already know the first command. Whenever we change something in our source code throughout the coming sections, make sure to check the result in your browser to get visual feedback. The second command prints the mistakes that the linter finds in your code. For our new project, the output should be `Found 0 warnings and 0 errors.`
 
@@ -145,29 +145,29 @@ The last two commands belong together. While `npm run build` creates the product
 
 If you decided to use Git, this is the moment to save the state of your project for the first time. The development server keeps its command line busy, so use a second one in your project's folder. First, tell Git your name and your email. You only have to do this once on your machine, but without it your first commit will most likely fail:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 git config --global user.name "Your Name"
 git config --global user.email "you@example.com"
-~~~~~~~
+```
 
 Git saves your name and email with every commit. So if you share your project on GitHub one day, other people will be able to see them.
 
 Next, run the following commands:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 git init
 git add .
 git commit -m "Setup"
-~~~~~~~
+```
 
 The first command creates a Git repository for your project. You need it only once, and you can ignore the hints that it may show you about the name of a branch. The other two commands add all your changes and commit them with a message. Run these two again after every section of this book, each time with a new message (e.g. the name of the section). You cannot run the next command yet, because it needs two commits. But from the second commit on, it shows you everything that you have changed between the last two commits:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 git diff HEAD~1 HEAD
-~~~~~~~
+```
 
 If the output fills the whole command line, you can leave it by pressing `q`.
 

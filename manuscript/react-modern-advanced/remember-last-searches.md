@@ -14,27 +14,23 @@ The following drawing shows the relation between the array and the buttons after
 
 First, we replace the `search` state with the `searches` state. It's an array with the initial search as its only entry. The `search` itself becomes a normal variable. The names are easy to mix up: The `searchTerm` is still the text in the input field, the `searches` are all the searches so far, and the `search` is always the last one of them. In the `searchAction` function, we don't set a new search anymore, but add it to the end of the array. Change both places before you save the file, because the `setSearch` function doesn't exist anymore:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5-6,11}
+// src/App.jsx
 function App() {
   ...
 
-# leanpub-start-insert
   const [searches, setSearches] = useState([{ term: searchTerm }]);
   const search = searches[searches.length - 1];
-# leanpub-end-insert
 
   ...
 
   const searchAction = (formData) => {
-# leanpub-start-insert
     setSearches(searches.concat({ term: formData.get('search') }));
-# leanpub-end-insert
   };
 
   ...
 }
-~~~~~~~
+```
 
 The array's built-in `concat()` method returns a new array with the new entry at its end. So we don't change the array in the state, but replace it with another one. Note that we store only the search term and not the whole URL, because our `getUrl` function can create the URL from the term whenever we need it.
 
@@ -42,31 +38,27 @@ If you try a few searches in the browser, nothing seems to have changed. The dat
 
 Next, we want to display them. The new buttons will trigger a search as well, so let's extract the common functionality from the `searchAction` function into its own handler. The name `handleSearch` is free again, because we renamed the handler of the input field to `handleSearchInput`:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5-7,10}
+// src/App.jsx
 function App() {
   ...
 
-# leanpub-start-insert
   const handleSearch = (term) => {
     setSearches(searches.concat({ term }));
   };
-# leanpub-end-insert
 
   const searchAction = (formData) => {
-# leanpub-start-insert
     handleSearch(formData.get('search'));
-# leanpub-end-insert
   };
 
   ...
 }
-~~~~~~~
+```
 
 Then, create a new LastSearches component which renders a button for each search. A click on a button calls the callback handler with the search term. In the App component, we use it between the form and the horizontal line, and pass the `handleSearch` function to it:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{11,24-38}
+// src/App.jsx
 function App() {
   ...
 
@@ -76,9 +68,7 @@ function App() {
 
       <SearchForm ... />
 
-# leanpub-start-insert
       <LastSearches lastSearches={searches} onLastSearch={handleSearch} />
-# leanpub-end-insert
 
       <hr />
 
@@ -91,7 +81,6 @@ function SearchForm({ ... }) { ... }
 
 function InputWithLabel({ ... }) { ... }
 
-# leanpub-start-insert
 function LastSearches({ lastSearches, onLastSearch }) {
   return (
     <>
@@ -107,8 +96,7 @@ function LastSearches({ lastSearches, onLastSearch }) {
     </>
   );
 }
-# leanpub-end-insert
-~~~~~~~
+```
 
 The feature works now. Search for "React", search for "Redux", and then click one of the "React" buttons. You should see the stories about React again. However, there are a few things that we can improve. Try to solve the following tasks yourself before you continue to read.
 
@@ -120,16 +108,14 @@ The feature works now. Search for "React", search for "Redux", and then click on
 
 For the first task, we create a new variable for the searches that should be displayed, and pass it to the LastSearches component. The [slice() method](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice) takes a start and an end. If you use negative numbers, it counts from the end of the array. So the following line starts with the sixth entry from the end, and stops before the last one, which is the current search:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{7,15-18}
+// src/App.jsx
 function App() {
   ...
 
   const [searches, setSearches] = useState([{ term: searchTerm }]);
   const search = searches[searches.length - 1];
-# leanpub-start-insert
   const lastSearches = searches.slice(-6, -1);
-# leanpub-end-insert
 
   ...
 
@@ -137,39 +123,35 @@ function App() {
     <div>
       ...
 
-# leanpub-start-insert
       <LastSearches
         lastSearches={lastSearches}
         onLastSearch={handleSearch}
       />
-# leanpub-end-insert
 
       ...
     </div>
   );
 }
-~~~~~~~
+```
 
 If there are fewer than six searches, the `slice()` method just returns the ones that are there. So when you reload the page, there is no button until you submit another search. If you search for the same term more than once, you may still see more than five buttons. That's not a mistake in the new line. React can't tell buttons with the same key apart, so it leaves old ones on the page, and the second task will fix this.
 
 For the second task, we make sure that a search term is never in the array twice. If a user searches for a term again, we remove the old entry with the `filter()` method before we add the new one with `concat()`:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6-8}
+// src/App.jsx
 function App() {
   ...
 
   const handleSearch = (term) => {
-# leanpub-start-insert
     setSearches(
       searches.filter((entry) => entry.term !== term).concat({ term })
     );
-# leanpub-end-insert
   };
 
   ...
 }
-~~~~~~~
+```
 
 In other words, we move a repeated search to the end of the array. For example, if you search for "React", "Redux", "Vite", and "Redux" again, the array has the entries "React", "Vite", and "Redux" in the end. The last entry is still the current search, and every term is unique, so we can use it as a `key`. If the term isn't in the array yet, there is nothing to remove, and it only gets added.
 
@@ -177,18 +159,16 @@ Because `concat()` adds a new object each time, submitting the same search term 
 
 For the third task, think about the two states which are involved here: The input field displays the `searchTerm`, but the stories depend on the `searches`. So a click on one of the buttons has to update both of them. For that, we need a new handler in the App component, which we pass to the LastSearches component instead of the `handleSearch` function:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5-9,17}
+// src/App.jsx
 function App() {
   ...
 
-# leanpub-start-insert
   const handleLastSearch = (term) => {
     setSearchTerm(term);
 
     handleSearch(term);
   };
-# leanpub-end-insert
 
   return (
     <div>
@@ -196,34 +176,30 @@ function App() {
 
       <LastSearches
         lastSearches={lastSearches}
-# leanpub-start-insert
         onLastSearch={handleLastSearch}
-# leanpub-end-insert
       />
 
       ...
     </div>
   );
 }
-~~~~~~~
+```
 
 There is one last thing that's easy to miss. Clear the input field, reload the page, and then search for "Redux". You should see an empty button. That's because the local storage remembers the empty input field, so our initial search has an empty search term. We don't fetch any stories for it, so there is no reason to show a button for it either. Let's filter it out before we use the `slice()` method:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6-8}
+// src/App.jsx
 function App() {
   ...
 
   const search = searches[searches.length - 1];
-# leanpub-start-insert
   const lastSearches = searches
     .filter((entry) => entry.term)
     .slice(-6, -1);
-# leanpub-end-insert
 
   ...
 }
-~~~~~~~
+```
 
 An empty string is treated as false by JavaScript, so the `filter()` method only keeps the entries with a search term.
 

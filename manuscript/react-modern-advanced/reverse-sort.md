@@ -12,51 +12,43 @@ The normal order is the one that we implemented in the previous section: The tit
 
 This means that we have to change three places: the initial state, the state updater function in the handler, and the line which picks the sort function from the dictionary. Change all of them before you save the file. Otherwise the page is blank in between, because an object is not one of the keys in our dictionary (`sortFunction is not a function`):
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{3-6,9,12}
+// src/App.jsx
 function List({ list, onRemoveItem }) {
-# leanpub-start-insert
   const [sort, setSort] = useState({
     sortKey: 'NONE',
     isReverse: false,
   });
-# leanpub-end-insert
 
   const handleSort = (sortKey) => {
-# leanpub-start-insert
     setSort({ sortKey: sortKey, isReverse: false });
-# leanpub-end-insert
   };
 
-# leanpub-start-insert
   const sortFunction = SORTS[sort.sortKey];
-# leanpub-end-insert
   const sortedList = sortFunction(list);
 
   return (
     ...
   );
 }
-~~~~~~~
+```
 
 The application still behaves the same, because `isReverse` is always `false`. Next, the handler has to find out whether the sort should be reversed. That's the case if the incoming `sortKey` is the same as the one in the state, but only if the list isn't already reversed:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6-8}
+// src/App.jsx
 function List({ list, onRemoveItem }) {
   ...
 
   const handleSort = (sortKey) => {
-# leanpub-start-insert
     const isReverse = sort.sortKey === sortKey && !sort.isReverse;
 
     setSort({ sortKey, isReverse });
-# leanpub-end-insert
   };
 
   ...
 }
-~~~~~~~
+```
 
 There is a lot going on in the first line, so let's go through a few clicks:
 
@@ -67,8 +59,8 @@ There is a lot going on in the first line, so let's go through a few clicks:
 
 You may have noticed that the object for the state updater function became shorter too. If the name of a property is the same as the name of the variable, you can omit the value and just write the name once. This is called a [shorthand property](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Object_initializer#property_definitions):
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const firstName = 'Robin';
 
 const user = {
@@ -81,27 +73,25 @@ const sameUser = {
 
 console.log(sameUser);
 // { firstName: "Robin" }
-~~~~~~~
+```
 
 When you click a button in the browser twice, the state is reversed, but the list isn't yet. So lastly, we apply the sort function from the dictionary with or without the array's built-in `toReversed()` method, depending on the `isReverse` value:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6-8}
+// src/App.jsx
 function List({ list, onRemoveItem }) {
   ...
 
   const sortFunction = SORTS[sort.sortKey];
-# leanpub-start-insert
   const sortedList = sort.isReverse
     ? sortFunction(list).toReversed()
     : sortFunction(list);
-# leanpub-end-insert
 
   return (
     ...
   );
 }
-~~~~~~~
+```
 
 Like `toSorted()`, the `toReversed()` method returns a new array. There is also an older `reverse()` method, which changes the original array.
 

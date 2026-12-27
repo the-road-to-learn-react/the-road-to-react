@@ -2,8 +2,8 @@
 
 So far, we have described all our components with JSX and left the rest to React. That's because React is inherently **declarative**. This means that you describe *what* you want to see, and React takes care of *how* to get there. When you implement JSX, you tell React what elements you want to see, not how to create these elements. When you implement a hook for state, you tell React what you want to manage as a stateful value and not how to manage it. And when you implement an event handler, you do not have to add a listener to an element yourself. The opposite is called **imperative**: You give instructions step by step, the way you would do it without React. Compare both ways for a button:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 // imperative JavaScript
 const element = document.querySelector('button');
 
@@ -23,7 +23,7 @@ function App() {
     </button>
   );
 }
-~~~~~~~
+```
 
 However, there are cases when not everything can be declarative. Sometimes you need the rendered HTML element itself, because you want to read something from it or tell it to do something. Most often this happens as a side-effect, in cases such as these:
 
@@ -36,8 +36,8 @@ However, there are cases when not everything can be declarative. Sometimes you n
 
 We'll walk through only a small example: When the application starts, the input field should have the focus, so that a user can type right away. Let's do it the declarative way first by setting the input field's `autoFocus` attribute. It's a shorthand for `autoFocus={true}`, which works for every attribute and prop that is set to `true`:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{11}
+// src/App.jsx
 function InputWithLabel({ ... }) {
   return (
     <>
@@ -47,20 +47,18 @@ function InputWithLabel({ ... }) {
         id={id}
         type={type}
         value={value}
-# leanpub-start-insert
         autoFocus
-# leanpub-end-insert
         onChange={onInputChange}
       />
     </>
   );
 }
-~~~~~~~
+```
 
 Reload the page and start to type. It works, but now *every* InputWithLabel component wants to have the focus. If the App component rendered two of them, the last one would get it. Since we have a reusable component here, the App component should decide which input field gets the focus. So we pass a dedicated prop, again with the shorthand for `isFocused={true}`:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{12}
+// src/App.jsx
 function App() {
   ...
 
@@ -71,9 +69,7 @@ function App() {
       <InputWithLabel
         id="search"
         value={searchTerm}
-# leanpub-start-insert
         isFocused
-# leanpub-end-insert
         onInputChange={handleSearch}
       >
         <strong>Search:</strong>
@@ -83,20 +79,18 @@ function App() {
     </div>
   );
 }
-~~~~~~~
+```
 
 Within the InputWithLabel component, use the new prop for the input field's `autoFocus` attribute:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{7,18}
+// src/App.jsx
 function InputWithLabel({
   id,
   value,
   type = 'text',
   onInputChange,
-# leanpub-start-insert
   isFocused,
-# leanpub-end-insert
   children,
 }) {
   return (
@@ -107,25 +101,21 @@ function InputWithLabel({
         id={id}
         type={type}
         value={value}
-# leanpub-start-insert
         autoFocus={isFocused}
-# leanpub-end-insert
         onChange={onInputChange}
       />
     </>
   );
 }
-~~~~~~~
+```
 
 To be honest, we could stop here. The feature works, there is nothing wrong with the code, and the declarative way is the recommended one, so in a real project you would leave it like this. However, `autoFocus` can only set the focus when the input field shows up for the first time. For everything beyond that, you need the element itself. So we will take this small feature as an exercise and implement it a second time in an imperative way. Then you will know the tool when you need it.
 
 What we need is a way to get hold of the input element. In React, this is called a **ref** (read: reference). Import `useRef` from React, create a ref, and pass it to the input field. The `autoFocus` attribute gets removed, which means that the input field has no focus until we are done. The comments with the letters from A to D are only there for the explanation, so you don't need to type them:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2,14-15,21,23}
+// src/App.jsx
 import { useEffect, useRef, useState } from 'react';
-# leanpub-end-insert
 
 ...
 
@@ -137,22 +127,16 @@ function InputWithLabel({
   isFocused,
   children,
 }) {
-# leanpub-start-insert
   // A
   const inputRef = useRef(null);
-# leanpub-end-insert
 
   return (
     <>
       <label htmlFor={id}>{children}</label>
       &nbsp;
-# leanpub-start-insert
       {/* B */}
-# leanpub-end-insert
       <input
-# leanpub-start-insert
         ref={inputRef}
-# leanpub-end-insert
         id={id}
         type={type}
         value={value}
@@ -161,16 +145,15 @@ function InputWithLabel({
     </>
   );
 }
-~~~~~~~
+```
 
 Now we have access to the input element. The second step is to tell the element that it should have the focus once it has been rendered:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5-11}
+// src/App.jsx
 function InputWithLabel({ ... }) {
   const inputRef = useRef(null);
 
-# leanpub-start-insert
   // C
   useEffect(() => {
     if (isFocused && inputRef.current) {
@@ -178,13 +161,12 @@ function InputWithLabel({ ... }) {
       inputRef.current.focus();
     }
   }, [isFocused]);
-# leanpub-end-insert
 
   return (
     ...
   );
 }
-~~~~~~~
+```
 
 Let's go through the steps one by one:
 

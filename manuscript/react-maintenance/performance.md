@@ -6,13 +6,11 @@ Most React applications don't need any optimizations, because React is fast out 
 
 While more sophisticated tools exist for measuring performance, a simple `console.log()` is enough to see when a component renders. Add one to the first line of the App component and one to the first line of the List component. The `B:` makes it easier to recognize our logs:
 
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
+```javascript{3-4}
+// src/App.tsx
 function App() {
-# leanpub-start-insert
   console.log('B:App');
 
-# leanpub-end-insert
   const [searchTerm, setSearchTerm] = useStorageState(
     'search',
     'React'
@@ -20,28 +18,26 @@ function App() {
 
   ...
 }
-~~~~~~~
+```
 
-{title="src/list.tsx",lang="javascript"}
-~~~~~~~
+```javascript{3-4}
+// src/list.tsx
 function List({ list, onRemoveItem }: ListProps) {
-# leanpub-start-insert
   console.log('B:List');
 
-# leanpub-end-insert
   ...
 }
-~~~~~~~
+```
 
 Reload the page and open the *Console* tab of the browser's developer tools. There are a lot of logs already, because the components render again when the request starts and when the stories arrive. Clear the console and type a single letter into the input field:
 
-{title="Browser Console",lang="text"}
-~~~~~~~
+```text
+// Browser Console
 B:App
 B:App
 B:List
 B:List
-~~~~~~~
+```
 
 As you know from the section about state, Strict Mode runs every component twice during development. So in production, there would be one log for each component. Some browsers also combine the same logs into one line with a number next to it.
 
@@ -61,44 +57,40 @@ For many years, React developers had to do this by hand. Nowadays there is a too
 
 React Compiler runs when Vite translates our code. It reads our components and hooks, and changes them in a way that they remember what they have computed before. We don't have to change our own code for it. Stop your development server and install React Compiler. It's a plugin for Babel (read: another tool for translating JavaScript), so we need Babel itself and a plugin which connects it to Vite as well:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 npm install @rolldown/plugin-babel @babel/core babel-plugin-react-compiler --save-dev
-~~~~~~~
+```
 
 Afterward, add it to the list of plugins in your Vite configuration:
 
-{title="vite.config.ts",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-3,8}
+// vite.config.ts
 import babel from '@rolldown/plugin-babel'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
-# leanpub-end-insert
 import { defineConfig } from 'vitest/config'
 
 // https://vite.dev/config/
 export default defineConfig({
-# leanpub-start-insert
   plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
-# leanpub-end-insert
   ...
 })
-~~~~~~~
+```
 
 Start the development server again, reload the page, clear the console, and type a letter:
 
-{title="Browser Console",lang="text"}
-~~~~~~~
+```text
+// Browser Console
 B:App
 B:App
-~~~~~~~
+```
 
 The logs from the List component are gone, and we haven't touched a single component for it! Now click the "Points" button in the header of the list. This time, there are only logs from the List component, because its sort state has changed. And if you dismiss a story, both components render again. So React Compiler only skips the re-renderings which are not necessary. With 5,000 stories in the list, a key press takes less than one millisecond now.
 
 How does it work? With every rendering, our App component creates a new `<List />` element and a new `handleRemoveStory` function. React Compiler adds code which keeps both and only creates them again if something in there has changed. In a very simplified version, the App component looks like this afterward:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 // what we write
 <List list={stories.data} onRemoveItem={handleRemoveStory} />
 
@@ -111,7 +103,7 @@ if (
     <List list={stories.data} onRemoveItem={handleRemoveStory} />
   );
 }
-~~~~~~~
+```
 
 If React gets exactly the same element as last time, it knows that nothing has changed, and skips the component with everything below it.
 
@@ -123,14 +115,14 @@ Strictly speaking, we don't. If you remove it, Vite creates exactly the same Jav
 
 There is one more question from an earlier section. When we introduced the `getUrl` function, I asked you to pass the whole `search` object to it and not only the term. The reason is that React Compiler doesn't trust our dependency array. It looks at the code to find out what a function depends on:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 // depends on the search object
 await axios.get<StoriesResponse>(getUrl(search));
 
 // depends on a string and a number
 await axios.get<StoriesResponse>(getUrl(search.term, search.page));
-~~~~~~~
+```
 
 Let's assume we had used the second version, and a user submits the same search term again, for example after an error. There is a new `search` object, but the term and the page in it are the same. So React Compiler returns the old `handleFetchStories` function, even though our dependency array says `[search]`. The effect doesn't run, and there is no request. With the first version, a new object is a new search, and everything works as it should.
 
@@ -169,13 +161,13 @@ This section is a side path. React Compiler does this work for you, but in many 
 
 We start from the application at the end of the TypeScript section, without React Compiler. Commit your changes from the last section if you haven't done it yet, and then create a branch like you have learned in the roadmap. This time, there is `HEAD~1` at the end of the command, so that the branch starts one commit earlier:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 git add .
 git commit -m "Performance"
 git switch -c performance-by-hand HEAD~1
 npm install
-~~~~~~~
+```
 
 The last command removes the packages of React Compiler again. All of this only works if the commit before "Performance" is the one from the TypeScript section (or from the testing section, if you have used TypeScript from the start). You can check it with `git log --oneline`. If it's a different one, continue with my [source code](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_typescript) of the TypeScript section in a new folder.
 
@@ -187,56 +179,46 @@ Add the two logs from the last section again, `console.log('B:App')` to the App 
 
 The List component should only render again if its props have changed. **React's memo API** does this check for us. We pass our component to it and get back a memoized version of the component:
 
-{title="src/list.tsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2,6,10}
+// src/list.tsx
 import { memo, useState } from 'react';
-# leanpub-end-insert
 
 ...
 
-# leanpub-start-insert
 const List = memo(function List({ list, onRemoveItem }: ListProps) {
-# leanpub-end-insert
   console.log('B:List');
 
   ...
-# leanpub-start-insert
 });
-# leanpub-end-insert
-~~~~~~~
+```
 
 Don't miss the last line, where the closing brace of the component needs a closing parenthesis now. Reload the page, clear the console, and type a letter. Surprisingly, there is no difference:
 
-{title="Browser Console",lang="text"}
-~~~~~~~
+```text
+// Browser Console
 B:App
 B:App
 B:List
 B:List
-~~~~~~~
+```
 
 Can you spot the problem? The `list` is the same, but the `onRemoveItem` callback handler isn't. Whenever the App component renders, it creates a new `handleRemoveStory` function, and as we know, two functions are never equal. So for `memo`, there is always a changed prop. We have solved this problem before with `useCallback`:
 
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
+```javascript{5,10}
+// src/App.tsx
 function App() {
   ...
 
-# leanpub-start-insert
   const handleRemoveStory = useCallback((item: Story) => {
-# leanpub-end-insert
     dispatchStories({
       type: 'REMOVE_STORY',
       payload: item,
     });
-# leanpub-start-insert
   }, []);
-# leanpub-end-insert
 
   ...
 }
-~~~~~~~
+```
 
 The dependency array is empty, because the function gets the `item` as an argument and doesn't use anything else that could change. The dispatch function from `useReducer` is always the same, so the linter doesn't ask for it.
 
@@ -246,42 +228,35 @@ Try it again, and only the App component renders when you type. That's the reaso
 
 Some components have to compute something before they can return their JSX. This computation runs with every rendering. We don't have a good example for it in our application yet, so let's create one by displaying the sum of all comments in the headline:
 
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-6,11,15}
+// src/App.tsx
 function getSumComments(stories: Story[]) {
   console.log('C');
 
   return stories.reduce((sum, story) => sum + story.num_comments, 0);
 }
-# leanpub-end-insert
 
 function App() {
   ...
 
-# leanpub-start-insert
   const sumComments = getSumComments(stories.data);
-# leanpub-end-insert
 
   return (
     <div>
-# leanpub-start-insert
       <h1>My Hacker Stories with {sumComments} comments</h1>
-# leanpub-end-insert
 
       ...
     </div>
   );
 }
-~~~~~~~
+```
 
 The array's built-in [reduce() method](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce) goes through all stories and adds the comments of each story to the `sum`, which starts with 0. The function doesn't need anything from within the App component besides its argument, so we define it outside.
 
 When you type into the input field, you will see a `C` for every key press (twice, because of Strict Mode), even though the sum stays the same. For 20 stories this is no problem at all. But imagine a computation which takes half a second. The user would have to wait for it after every key press. **React's useMemo Hook** remembers the result of a computation, and only runs it again if something in its dependency array has changed. The import gets too long for one line again:
 
-{title="src/App.tsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-8,15-18}
+// src/App.tsx
 import {
   useCallback,
   useEffect,
@@ -289,23 +264,20 @@ import {
   useReducer,
   useState,
 } from 'react';
-# leanpub-end-insert
 
 ...
 
 function App() {
   ...
 
-# leanpub-start-insert
   const sumComments = useMemo(
     () => getSumComments(stories.data),
     [stories.data]
   );
-# leanpub-end-insert
 
   ...
 }
-~~~~~~~
+```
 
 Now there is no `C` anymore when you type, but it still shows up when you dismiss a story:
 
@@ -315,8 +287,8 @@ It's important that the dependency is `stories.data` and not `stories`. The redu
 
 We have changed the headline, so remove all three logs and run `npm test`. One of the tests fails, because it's looking for the old headline. In the *src/App.test.tsx* file, remove the assertion for the headline before "Loading ...", and add a new one below the assertion for "Redux". It has to wait for the stories, because the sum is 0 until they arrive:
 
-{title="src/App.test.tsx",lang="javascript"}
-~~~~~~~
+```javascript{11-15}
+// src/App.test.tsx
   it('fetches stories and renders them', async () => {
     mockPage([storyOne, storyTwo], 0, 1);
 
@@ -326,16 +298,14 @@ We have changed the headline, so remove all three logs and run `npm test`. One o
 
     expect(await screen.findByText('React')).toBeInTheDocument();
     expect(screen.getByText('Redux')).toBeInTheDocument();
-# leanpub-start-insert
     expect(
       screen.getByRole('heading', {
         name: 'My Hacker Stories with 5 comments',
       })
     ).toBeInTheDocument();
-# leanpub-end-insert
     ...
   });
-~~~~~~~
+```
 
 That's memoization by hand: `memo` for a component, `useCallback` for a function, and `useMemo` for a value. Don't use them by default though. They make the code harder to read, and it's easy to forget one of the pieces, as we have seen with `memo`. Apply them only if there is no React Compiler in the project *and* if you have a performance problem.
 
@@ -343,13 +313,13 @@ That's memoization by hand: `memo` for a component, `useCallback` for a function
 
 The next sections continue with React Compiler and without the sum in the headline. So stop the development server, commit your changes, go back to the branch that you came from, and let npm install React Compiler again:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 git add .
 git commit -m "Performance by Hand"
 git switch -
 npm install
-~~~~~~~
+```
 
 Start the development server again afterward. If you worked in another folder, go back to your original one.
 

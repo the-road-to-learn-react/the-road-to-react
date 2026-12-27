@@ -14,11 +14,10 @@ Let's implement this feature step by step. At the moment, the `stories` in our A
 
 First, move the array out of the App component to the top of the file and rename it to `initialStories`. We moved it into the App component in the props section, because the stories will change later. But from now on, what changes is the state. The array is only its first value and never changes, so our rule of thumb from the JSX section applies again. The old `const stories = [ ... ]` in the App component is gone then. Instead, use the array as the initial state for React's useState Hook, which gives us the current state (`stories`) and the state updater function (`setStories`). This line has to stay above the `searchedStories`, because they are computed from the `stories`:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{4-21,31}
+// src/App.jsx
 import { useEffect, useRef, useState } from 'react';
 
-# leanpub-start-insert
 const initialStories = [
   {
     title: 'React',
@@ -37,7 +36,6 @@ const initialStories = [
     objectID: 1,
   },
 ];
-# leanpub-end-insert
 
 ...
 
@@ -47,26 +45,23 @@ function App() {
     'React'
   );
 
-# leanpub-start-insert
   const [stories, setStories] = useState(initialStories);
-# leanpub-end-insert
 
   ...
 }
-~~~~~~~
+```
 
 The application behaves the same, because the `stories` are still filtered into `searchedStories` and displayed in the List component. They just come from the state now.
 
 Second, write a handler in the App component which removes an item from the stories, and pass it as a callback handler to the List component:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{7-13,29}
+// src/App.jsx
 function App() {
   ...
 
   const [stories, setStories] = useState(initialStories);
 
-# leanpub-start-insert
   const handleRemoveStory = (item) => {
     const newStories = stories.filter(
       (story) => item.objectID !== story.objectID
@@ -74,7 +69,6 @@ function App() {
 
     setStories(newStories);
   };
-# leanpub-end-insert
 
   ...
 
@@ -90,13 +84,11 @@ function App() {
 
       <hr />
 
-# leanpub-start-insert
       <List list={searchedStories} onRemoveItem={handleRemoveStory} />
-# leanpub-end-insert
     </div>
   );
 }
-~~~~~~~
+```
 
 The handler receives the item that should be removed. We already know the `filter()` method from the search feature. This time, it keeps every story whose `objectID` is different from the `objectID` of the item. So the only story that's missing in `newStories` is the one that should be removed.
 
@@ -104,37 +96,31 @@ Note that the `filter()` method returns a new array and leaves the old one as it
 
 Third, the List component gets the callback handler as a prop. It doesn't call the function, but only passes it on to the Item component:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2,6-10}
+// src/App.jsx
 function List({ list, onRemoveItem }) {
-# leanpub-end-insert
   return (
     <ul>
       {list.map((item) => (
-# leanpub-start-insert
         <Item
           key={item.objectID}
           item={item}
           onRemoveItem={onRemoveItem}
         />
-# leanpub-end-insert
       ))}
     </ul>
   );
 }
-~~~~~~~
+```
 
 And fourth, the Item component renders a button. When a user clicks it, a new handler calls the callback handler with the item:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-5,15-19}
+// src/App.jsx
 function Item({ item, onRemoveItem }) {
   const handleRemoveItem = () => {
     onRemoveItem(item);
   };
-# leanpub-end-insert
 
   return (
     <li>
@@ -144,17 +130,15 @@ function Item({ item, onRemoveItem }) {
       <span>{item.author}</span>
       <span>{item.num_comments}</span>
       <span>{item.points}</span>
-# leanpub-start-insert
       <span>
         <button type="button" onClick={handleRemoveItem}>
           Dismiss
         </button>
       </span>
-# leanpub-end-insert
     </li>
   );
 }
-~~~~~~~
+```
 
 Clear the input field, so that you can see both stories, and click one of the buttons. The story should disappear from the list. When you reload the page, it's back, because the stories only live in the state and not in the local storage.
 
@@ -168,24 +152,24 @@ We didn't need anything new for this feature, only state, props, a handler, and 
 
 Now let's get to the inline handlers. The `handleRemoveItem` handler in the Item component does only one thing: It calls the `onRemoveItem` callback handler with the item. Can we get rid of this extra handler? The first idea could be to pass the callback handler directly to the button, like we did with the `onChange` attribute of the input field:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 <button type="button" onClick={onRemoveItem}>
-~~~~~~~
+```
 
 If you try it, nothing happens when you click the button, and there is no error message either. That's because React calls every event handler with the event. So the `handleRemoveStory` function receives the event instead of our item. The event has no `objectID`, so every story is kept. Since the item is missing, the second idea could be to pass it to the function:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 <button type="button" onClick={onRemoveItem(item)}>
-~~~~~~~
+```
 
 If you try this one, all stories in the list are gone without a single click. The browser's console shows an error that starts with "Cannot update a component (`App`) while rendering a different component (`Item`)". We already know this mistake from our first handler function: Instead of passing a function to the button, we call the function while the Item component renders. So every item removes itself right away.
 
 What we need is a function that gets called when a user clicks the button, and which then calls `onRemoveItem` with the item. That's exactly what `handleRemoveItem` does, but we can also write this function right in the JSX. This is called an **inline handler**. Remove the `handleRemoveItem` handler from the Item component and use an arrow function for the button instead:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{12}
+// src/App.jsx
 function Item({ item, onRemoveItem }) {
   return (
     <li>
@@ -196,23 +180,21 @@ function Item({ item, onRemoveItem }) {
       <span>{item.num_comments}</span>
       <span>{item.points}</span>
       <span>
-# leanpub-start-insert
         <button type="button" onClick={() => onRemoveItem(item)}>
-# leanpub-end-insert
           Dismiss
         </button>
       </span>
     </li>
   );
 }
-~~~~~~~
+```
 
 If your list is still empty from the last try, reload the page. The button works the same way as with the normal handler, because the code in the arrow function only runs when a user clicks the button. In older code, you may also see `onRemoveItem.bind(null, item)`, which does the same with [JavaScript's bind method](https://mzl.la/3ncEkBu).
 
 While using an inline handler is more concise than using a normal event handler, it can also be more difficult to debug, because JavaScript logic may be hidden in JSX. It becomes even more verbose if the inline arrow function has more than one line and needs a block body instead of a concise body:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 <button
   type="button"
   onClick={() => {
@@ -225,7 +207,7 @@ While using an inline handler is more concise than using a normal event handler,
 >
   Dismiss
 </button>
-~~~~~~~
+```
 
 As a rule of thumb: It's okay to use inline handlers if they do not hide important implementation details. If an inline handler needs a block body, because there is more than one line of code executed, it's about time to extract it as a normal event handler.
 
@@ -233,8 +215,8 @@ As a rule of thumb: It's okay to use inline handlers if they do not hide importa
 
 We have changed the application in many places since the last checkpoint, so here is the complete *src/App.jsx* file again. If your application doesn't work as expected, compare your file with it before you continue with the next section:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript
+// src/App.jsx
 import { useEffect, useRef, useState } from 'react';
 
 const initialStories = [
@@ -376,7 +358,7 @@ function Item({ item, onRemoveItem }) {
 }
 
 export default App;
-~~~~~~~
+```
 
 ### Exercises:
 

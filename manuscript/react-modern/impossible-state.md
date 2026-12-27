@@ -2,14 +2,14 @@
 
 There is nothing wrong with multiple `useState` hooks in one React component. However, be careful once you see multiple state updater functions in a row, because they usually belong together, and it's easy to forget one of them. This is exactly what happened to us with the error message. Let's bring back the fake error, so that we can see the bug again:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 function getAsyncStories() {
   return new Promise((resolve, reject) =>
     setTimeout(() => reject(new Error('Fake error')), 2000)
   );
 }
-~~~~~~~
+```
 
 Reload the page. After two seconds, "Something went wrong ..." shows up, but "Loading ..." doesn't go away. When the promise rejects, the `catch()` method sets `isError` to `true`, but `isLoading` is never set back to `false`. For the user this makes no sense: Either the request has failed or it's still loading, but not both. That's why it is called an **impossible state**:
 
@@ -21,8 +21,8 @@ You could fix this bug with one more line, a `setIsLoading(false)` in the `catch
 
 The stories will be the `data` property of this object. This means that the reducer has to return such an object for every action. Before we do this, you need to know one JavaScript feature, the [spread operator](https://mzl.la/3jetIkn). You have seen it before if you have read the optional part about props handling. It copies all the properties of an object into a new object:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const state = { data: ['React'], isLoading: true, isError: false };
 
 const newState = {
@@ -33,17 +33,16 @@ const newState = {
 
 console.log(newState);
 // { data: ['React'], isLoading: false, isError: true }
-~~~~~~~
+```
 
 Read it like this: Take everything from the old state, but with these new values for `isLoading` and `isError`. The order matters, because if a property is there twice, the last one wins. The old object doesn't change, which is exactly what we need for a reducer. By the way, the three dots in `...state` are real JavaScript that you have to type. When the three dots stand alone in a code snippet, they are still the placeholder for code that didn't change.
 
 Now we can rewrite the reducer. The `SET_STORIES` action goes away. Instead, there are three new actions for the three things that can happen when we request data: It starts (`STORIES_FETCH_INIT`), it succeeds (`STORIES_FETCH_SUCCESS`), or it fails (`STORIES_FETCH_FAILURE`). To *fetch* data is just another word for requesting it. The `REMOVE_STORY` action stays, but it has to filter `state.data` now. Continue with the App component below before you check the browser, because the reducer and the App component have to match:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{4-22,24-29}
+// src/App.jsx
 function storiesReducer(state, action) {
   switch (action.type) {
-# leanpub-start-insert
     case 'STORIES_FETCH_INIT':
       return {
         ...state,
@@ -63,66 +62,53 @@ function storiesReducer(state, action) {
         isLoading: false,
         isError: true,
       };
-# leanpub-end-insert
     case 'REMOVE_STORY':
-# leanpub-start-insert
       return {
         ...state,
         data: state.data.filter(
           (story) => action.payload.objectID !== story.objectID
         ),
       };
-# leanpub-end-insert
     default:
       throw new Error('Unknown action: ' + action.type);
   }
 }
-~~~~~~~
+```
 
 Compare the three new cases with the drawing. Each of them sets both booleans at once, and none of them sets both to `true`. That's how we get rid of the impossible state: When something fails, the loading indicator is switched off in the same step, and we don't have to think of it anymore.
 
 In the App component, the two `useState` hooks for `isLoading` and `isError` go away, and with them the `setIsLoading(false)` and the `setIsError(true)` in the effect. We dispatch the new actions instead. And wherever we have used the three states, we read them from the `stories` object now. Change all of this in one go:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5-9,12,17,23,29,37-39}
+// src/App.jsx
 function App() {
   ...
 
-# leanpub-start-insert
   const [stories, dispatchStories] = useReducer(storiesReducer, {
     data: [],
     isLoading: false,
     isError: false,
   });
-# leanpub-end-insert
 
   useEffect(() => {
-# leanpub-start-insert
     dispatchStories({ type: 'STORIES_FETCH_INIT' });
-# leanpub-end-insert
 
     getAsyncStories()
       .then((result) => {
         dispatchStories({
-# leanpub-start-insert
           type: 'STORIES_FETCH_SUCCESS',
-# leanpub-end-insert
           payload: result.data.stories,
         });
       })
       .catch((error) => {
         console.error(error);
-# leanpub-start-insert
         dispatchStories({ type: 'STORIES_FETCH_FAILURE' });
-# leanpub-end-insert
       });
   }, []);
 
   ...
 
-# leanpub-start-insert
   const searchedStories = stories.data.filter((story) =>
-# leanpub-end-insert
     story.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -130,11 +116,9 @@ function App() {
     <div>
       ...
 
-# leanpub-start-insert
       {stories.isError && <p>Something went wrong ...</p>}
 
       {stories.isLoading ? (
-# leanpub-end-insert
         <p>Loading ...</p>
       ) : (
         <List
@@ -145,7 +129,7 @@ function App() {
     </div>
   );
 }
-~~~~~~~
+```
 
 The name `stories` stands for everything about the stories now, and the list itself is `stories.data`. If you see a blank page and the console says `stories.filter is not a function`, the `.data` is missing in front of the `filter()` method.
 
@@ -155,8 +139,8 @@ Let's see whether it works. The fake error should still be in place, so reload t
 
 Now undo the fake error for the last time, so that the `getAsyncStories` function resolves with the stories again:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript
+// src/App.jsx
 function getAsyncStories() {
   return new Promise((resolve) =>
     setTimeout(
@@ -165,7 +149,7 @@ function getAsyncStories() {
     )
   );
 }
-~~~~~~~
+```
 
 Reload the page once more and check that everything works: "Loading ..." shows up first, then the list, and you can still search for a story and dismiss it. If the page turns blank when the application starts, check whether you forgot a `...state` in the reducer. Without it, the new state has no `data` anymore, and the console says `Cannot read properties of undefined (reading 'filter')`.
 

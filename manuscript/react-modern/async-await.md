@@ -6,31 +6,27 @@ If you are already familiar with async/await, or if you want to explore [its usa
 
 Let's do it step by step and start without the error handling. In the `handleFetchStories` function, delete everything from `axios` to the end of the `catch()`, and replace it with the following lines. Don't miss the `async` in the first line:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5,10-15}
+// src/App.jsx
 function App() {
   ...
 
-# leanpub-start-insert
   const handleFetchStories = useCallback(async () => {
-# leanpub-end-insert
     if (!search.term) return;
 
     dispatchStories({ type: 'STORIES_FETCH_INIT' });
 
-# leanpub-start-insert
     const result = await axios.get(getUrl(search));
 
     dispatchStories({
       type: 'STORIES_FETCH_SUCCESS',
       payload: result.data.hits,
     });
-# leanpub-end-insert
   }, [search]);
 
   ...
 }
-~~~~~~~
+```
 
 The `await` keyword in front of a promise waits until the promise resolves, and then gives you its result. So instead of passing a function to `then()`, we can assign the result to a variable and use it in the next line. Everything reads from top to bottom, like synchronous code. A function which uses `await` needs the `async` keyword in front of it.
 
@@ -38,8 +34,8 @@ Only this one function waits. The rest of the application continues to work in t
 
 The stories should show up again. However, there is nothing which handles an error at the moment. If a request fails now, the page says "Loading ..." forever, because the reducer never hears about the failure. To get the error handling back, wrap the code in a `try` block and add a `catch` block. If something goes wrong in the `try` block, the code jumps right into the `catch` block:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{10,17-20}
+// src/App.jsx
 function App() {
   ...
 
@@ -48,26 +44,22 @@ function App() {
 
     dispatchStories({ type: 'STORIES_FETCH_INIT' });
 
-# leanpub-start-insert
     try {
-# leanpub-end-insert
       const result = await axios.get(getUrl(search));
 
       dispatchStories({
         type: 'STORIES_FETCH_SUCCESS',
         payload: result.data.hits,
       });
-# leanpub-start-insert
     } catch (error) {
       console.error(error);
       dispatchStories({ type: 'STORIES_FETCH_FAILURE' });
     }
-# leanpub-end-insert
   }, [search]);
 
   ...
 }
-~~~~~~~
+```
 
 If you see "Something went wrong ..." although the request was successful, and the console says `Cannot read properties of undefined (reading 'hits')`, check whether you forgot the `await`. Without it, `result` is the promise itself and not the response.
 

@@ -8,19 +8,19 @@ Official repository for [The Road to React](http://roadtoreact.com/). If you wan
 * Get help, while learning with the book or teach others, in the official [Slack Channel](https://courses.robinwieruch.de/community-join)
 * Find out how you can [support the Book](https://www.robinwieruch.de/about/)
 
-## Online Version, PDF and EPUB
+## PDF and EPUB
 
-The *manuscript/* folder is written for Leanpub. Two scripts generate all other versions of the book from it. Never edit the generated files, because the next run replaces them:
+The *manuscript/* folder has the whole book as Markdown, and *manuscript/Book.txt* lists the files in their order. In a code block, the first line is the name of the file, and the numbers in the curly braces are the lines which are new (the name of the file counts as line 1).
 
-* `node scripts/generate-online.mjs` generates the *online/* folder with plain Markdown.
-* `node scripts/generate-book.mjs` generates the *dist/* folder with everything for the shops:
-  * *the-road-to-react.pdf*: the PDF for reading on a screen, with the cover
-  * *the-road-to-react.epub*: the e-book for Kindle and other e-readers, with the cover
-  * *the-road-to-react-paperback.pdf*: the inside of the paperback, without the cover
-  * *the-road-to-react-paperback-cover.pdf*: the back, spine and front of the paperback
-  * *the-road-to-react-cover.png* and *the-road-to-react-cover-kindle.jpg*: the covers for the shop pages
+Run `node scripts/generate-book.mjs` to generate the *dist/* folder with everything for the shops. Never edit the generated files, because the next run replaces them:
 
-The second script runs on a Mac and needs [Pandoc](https://pandoc.org/) and [Typst](https://typst.app/) (`brew install pandoc typst`), and the font Calibri for the covers. For a new edition, change the year in *scripts/book/metadata.yaml* and in the two SVG files of the *cover/* folder.
+* *the-road-to-react.pdf*: the PDF for reading on a screen, with the cover
+* *the-road-to-react.epub*: the e-book for Kindle and other e-readers, with the cover
+* *the-road-to-react-paperback.pdf*: the inside of the paperback, without the cover
+* *the-road-to-react-paperback-cover.pdf*: the back, spine and front of the paperback
+* *the-road-to-react-cover.png* and *the-road-to-react-cover-kindle.jpg*: the covers for the shop pages
+
+The script runs on a Mac and needs [Pandoc](https://pandoc.org/) and [Typst](https://typst.app/) (`brew install pandoc typst`), and the font Calibri for the covers. For a new edition, change the year in *scripts/book/metadata.yaml* and in the two SVG files of the *cover/* folder.
 
 ## Contribute
 

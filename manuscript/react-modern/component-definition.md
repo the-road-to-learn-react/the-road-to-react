@@ -2,8 +2,8 @@
 
 We have declared multiple React components so far. Since these components are function components, we can use the different ways of declaring functions in JavaScript for them. Until now, each component has been a function declaration. However, you have already learned about arrow functions for the array's `map()` method, and a component can be an arrow function too:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 // function declaration
 function Search() {
   return (
@@ -23,26 +23,26 @@ const Search = () => {
     </div>
   );
 };
-~~~~~~~
+```
 
 React doesn't care about the difference. In both cases there is a function called `Search` which returns JSX, and you would use it with `<Search />`. So there is nothing to change in our application. You should be able to read both versions though, because you will see both of them in other React projects, in tutorials, and in the answers of AI tools.
 
 You also know that an arrow function doesn't need the curly braces and the `return` if its only purpose is to return a value. That's why you may come across components with a concise body as well:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const Search = () => (
   <div>
     <label htmlFor="search">Search: </label>
     <input id="search" type="text" />
   </div>
 );
-~~~~~~~
+```
 
 It's shorter, but there is a downside. Many components need to do something before they return their JSX. Once this happens, you would have to add the curly braces and the `return` again:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const Search = () => {
   // perform a task in between
 
@@ -53,7 +53,7 @@ const Search = () => {
     </div>
   );
 };
-~~~~~~~
+```
 
 If you forget the `return` along the way, the component displays nothing, and there is no message about it anywhere. So whenever a component suddenly disappears from the page, check for a missing `return` first.
 

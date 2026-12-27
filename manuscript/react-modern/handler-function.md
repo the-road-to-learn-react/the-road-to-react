@@ -6,28 +6,24 @@ In native HTML, we can [add event handlers](https://mzl.la/2ZbTcYZ) to an elemen
 
 Between the Search component's function signature and its return statement (the same place where we declared the `stories` in the App component), we can define a function for the change event of the input field. In React, this function is called an **(event) handler**. We'll use an arrow function for it, as for all the other functions that we will define inside of a component. Afterward, the function can be passed to the `onChange` attribute (JSX named attribute) of the HTML input field:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{3-8,13}
+// src/App.jsx
 function Search() {
-# leanpub-start-insert
   const handleChange = (event) => {
     // synthetic event
     console.log(event);
     // value of target (here: input HTML element)
     console.log(event.target.value);
   };
-# leanpub-end-insert
 
   return (
     <div>
       <label htmlFor="search">Search: </label>
-# leanpub-start-insert
       <input id="search" type="text" onChange={handleChange} />
-# leanpub-end-insert
     </div>
   );
 }
-~~~~~~~
+```
 
 Open your application in the browser, open the *Console* tab in the browser's developer tools, and type into the input field. For every letter, you will see two logs. The first one is a JavaScript object which is called a **synthetic event**. The second one is the current value of the input field. If you have worked with the change event in native HTML before, this may surprise you, because there it only occurs once you leave the input field. In React, it occurs every time the value changes.
 
@@ -35,20 +31,18 @@ React's synthetic event is essentially a wrapper around the [browser's native ev
 
 So this is how we pass handler functions to HTML elements in JSX to react to user interactions. Always pass the function itself, not the return value of the function. Knowing this is important, because it's a well-known source of bugs in a React beginner's application:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 // don't do this
 <input onChange={handleChange()} />
 
 // do this instead
 <input onChange={handleChange} />
-~~~~~~~
+```
 
 Try the wrong version yourself. The parentheses call the function while the component renders, and not when a user types into the input field. At this point there is no event yet, so you will see a blank page, and the console says `Cannot read properties of undefined (reading 'target')`. Remove the parentheses again, and the application works as before.
 
 As you can see, HTML and JavaScript work well together in JSX. JavaScript in HTML can display JavaScript variables (e.g. `title` string in `<span>{title}</span>`), can pass simple values to HTML attributes (e.g. `url` string to `<a href={url}>` HTML element), and can pass functions to an HTML element's attributes for handling user interactions (e.g. `handleChange` function to `<input onChange={handleChange} />`). When developing React applications, mixing HTML and JavaScript in JSX will become your bread and butter.
-
-{pagebreak}
 
 ### Exercises:
 

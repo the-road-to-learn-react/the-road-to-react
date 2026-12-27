@@ -6,8 +6,8 @@ Forms aren't much different in React's JSX than in HTML. We will implement ours 
 
 Let's start with the form itself. Wrap the input field and the button into an HTML form element. The `handleSearchSubmit` handler moves from the button's `onClick` attribute to the form's `onSubmit` attribute, and the button's `type` changes from `button` to `submit`:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{9,19-22}
+// src/App.jsx
 function App() {
   ...
 
@@ -15,9 +15,7 @@ function App() {
     <div>
       <h1>My Hacker Stories</h1>
 
-# leanpub-start-insert
       <form onSubmit={handleSearchSubmit}>
-# leanpub-end-insert
         <InputWithLabel
           id="search"
           value={searchTerm}
@@ -27,12 +25,10 @@ function App() {
           <strong>Search:</strong>
         </InputWithLabel>
 
-# leanpub-start-insert
         <button type="submit" disabled={!searchTerm}>
           Submit
         </button>
       </form>
-# leanpub-end-insert
 
       <hr />
 
@@ -40,38 +36,35 @@ function App() {
     </div>
   );
 }
-~~~~~~~
+```
 
 A button with the type `submit` submits the form that surrounds it. So it's not the button anymore which has the handler, but the form. And there is a second way to submit a form: pressing the "Enter" key in the input field. Give it a try and keep an eye on the page.
 
 Did you notice it? The search seems to work, but the whole page reloads. You can also tell by the URL in the address bar, which has a `?` at the end now. That's the native behavior of an HTML form: The browser sends the data to a server and loads the page again. We only see the right stories, because the search term comes back from the local storage. However, in a React application we want to take care of what happens next ourselves. We already mentioned the solution when we talked about event handlers. It's the event's `preventDefault()` method:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5-6}
+// src/App.jsx
 function App() {
   ...
 
-# leanpub-start-insert
   const handleSearchSubmit = (event) => {
     event.preventDefault();
-# leanpub-end-insert
 
     setSearch({ term: searchTerm });
   };
 
   ...
 }
-~~~~~~~
+```
 
 Now you can search with the button and with the "Enter" key, and the page doesn't reload anymore. That's convenient for everyone, and even more so for people who don't use a mouse.
 
 Next, we will move the whole form into a new SearchForm component. If you want to go ahead yourself, do not hesitate. This is how the form can be extracted into its own component. It receives the search term and both handlers as props:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{4-21}
+// src/App.jsx
 function App() { ... }
 
-# leanpub-start-insert
 function SearchForm({ searchTerm, onSearchInput, onSearchSubmit }) {
   return (
     <form onSubmit={onSearchSubmit}>
@@ -90,15 +83,14 @@ function SearchForm({ searchTerm, onSearchInput, onSearchSubmit }) {
     </form>
   );
 }
-# leanpub-end-insert
 
 function InputWithLabel({ ... }) { ... }
-~~~~~~~
+```
 
 In the App component, delete the form with everything in it and use the new component in its place. The App component still manages the state, because it needs the submitted search for fetching the data:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{9-13}
+// src/App.jsx
 function App() {
   ...
 
@@ -106,13 +98,11 @@ function App() {
     <div>
       <h1>My Hacker Stories</h1>
 
-# leanpub-start-insert
       <SearchForm
         searchTerm={searchTerm}
         onSearchInput={handleSearchInput}
         onSearchSubmit={handleSearchSubmit}
       />
-# leanpub-end-insert
 
       <hr />
 
@@ -120,7 +110,7 @@ function App() {
     </div>
   );
 }
-~~~~~~~
+```
 
 That's a form in React with an event handler: The input field and the button are in a form element, the button has the type `submit`, and the form's `onSubmit` handler takes care of the rest. You will see this version in many React projects.
 
@@ -140,8 +130,8 @@ What's the benefit of it? React calls the function with the data of the form. Wi
 
 The form's data only includes input fields which have a name, and ours doesn't have one yet. So first, give the input field a `name` attribute in the InputWithLabel component. We can use the `id` for it, which is `search` in our case:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{12}
+// src/App.jsx
 function InputWithLabel({ ... }) {
   ...
 
@@ -152,9 +142,7 @@ function InputWithLabel({ ... }) {
       <input
         ref={inputRef}
         id={id}
-# leanpub-start-insert
         name={id}
-# leanpub-end-insert
         type={type}
         value={value}
         onChange={onInputChange}
@@ -162,20 +150,18 @@ function InputWithLabel({ ... }) {
     </>
   );
 }
-~~~~~~~
+```
 
 Second, replace the whole `handleSearchSubmit` handler in the App component with a function called `searchAction`, and pass it to the SearchForm component instead of the `onSearchSubmit` prop. There is no `handle` or `on` in the names this time, because actions usually end with "Action", the function as well as the prop. Continue with the SearchForm component below before you save the file, because both components have to match:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5-7,16}
+// src/App.jsx
 function App() {
   ...
 
-# leanpub-start-insert
   const searchAction = (formData) => {
     setSearch({ term: formData.get('search') });
   };
-# leanpub-end-insert
 
   return (
     <div>
@@ -184,33 +170,27 @@ function App() {
       <SearchForm
         searchTerm={searchTerm}
         onSearchInput={handleSearchInput}
-# leanpub-start-insert
         searchAction={searchAction}
-# leanpub-end-insert
       />
 
       ...
     </div>
   );
 }
-~~~~~~~
+```
 
 And third, use the new prop in the SearchForm component. The form's `action` attribute replaces the `onSubmit` attribute:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2,4}
+// src/App.jsx
 function SearchForm({ searchTerm, onSearchInput, searchAction }) {
-# leanpub-end-insert
   return (
-# leanpub-start-insert
     <form action={searchAction}>
-# leanpub-end-insert
       ...
     </form>
   );
 }
-~~~~~~~
+```
 
 When a user submits the form, React collects the values of all input fields with a name in a `FormData` object and passes it to our action. This object comes from the browser, and its `get()` method returns the value for a name. If nothing happens when you submit the form, and the console is empty too, compare the `name` of the input field with the one in `formData.get('search')`. If they don't match, there is no value, and our check for an empty term stops the request.
 
@@ -222,8 +202,8 @@ So which version should you use? React recommends the action for new code, but `
 
 A lot has happened since the last checkpoint, so here is the complete *src/App.jsx* file again. Your functions may be in a different order, which is fine. But if your application doesn't work as expected, compare your file with it before you continue with the next section:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript
+// src/App.jsx
 import {
   useCallback,
   useEffect,
@@ -443,11 +423,9 @@ function Item({ item, onRemoveItem }) {
 }
 
 export default App;
-~~~~~~~
+```
 
 This is the end of the fundamentals. Take a moment to scroll through the file. In the beginning, there was only a component with a headline. By now, it's an application which gets real data from a remote API, and you have typed every line of it yourself. It doesn't look like much yet, and there are still a few features missing, for example sorting the stories or getting more than 20 of them. The next section shows you where the road goes from here.
-
-{pagebreak}
 
 ### Exercises:
 

@@ -19,12 +19,11 @@ The following drawing shows what we want to achieve. The buttons are in the firs
 
 Okay, let's tackle this task! We will treat the list of data like a table. Each row represents an item of the list, and each column represents one property of the item. A header should tell the user what's in each column:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5-11}
+// src/App.jsx
 function List({ list, onRemoveItem }) {
   return (
     <ul>
-# leanpub-start-insert
       <li>
         <span>Title</span>
         <span>Author</span>
@@ -32,7 +31,6 @@ function List({ list, onRemoveItem }) {
         <span>Points</span>
         <span>Actions</span>
       </li>
-# leanpub-end-insert
 
       {list.map((item) => (
         ...
@@ -40,40 +38,37 @@ function List({ list, onRemoveItem }) {
     </ul>
   );
 }
-~~~~~~~
+```
 
 The headers don't line up with the columns yet. That's a task for CSS, and we will get to it when we style the application.
 
 Next, the List component needs a sort state. We could also put it into the App component, but only the List component is interested in it, so that's where it belongs. The state starts with `'NONE'`, which means that the stories are displayed in the order in which they come from the API. In addition, there is a new handler which sets the sort state to another key:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{3-7}
+// src/App.jsx
 function List({ list, onRemoveItem }) {
-# leanpub-start-insert
   const [sort, setSort] = useState('NONE');
 
   const handleSort = (sortKey) => {
     setSort(sortKey);
   };
-# leanpub-end-insert
 
   return (
     ...
   );
 }
-~~~~~~~
+```
 
 In the header, buttons take the place of the text for each column that can be sorted. We use inline handlers here to sneak in the key. For example, when a user clicks the "Title" button, `'TITLE'` becomes the new sort state:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{8-27}
+// src/App.jsx
 function List({ list, onRemoveItem }) {
   ...
 
   return (
     <ul>
       <li>
-# leanpub-start-insert
         <span>
           <button type="button" onClick={() => handleSort('TITLE')}>
             Title
@@ -94,7 +89,6 @@ function List({ list, onRemoveItem }) {
             Points
           </button>
         </span>
-# leanpub-end-insert
         <span>Actions</span>
       </li>
 
@@ -102,28 +96,28 @@ function List({ list, onRemoveItem }) {
     </ul>
   );
 }
-~~~~~~~
+```
 
 If your page is blank now, and there is a message about `Too many re-renders` in the console of the browser's developer tools, check your inline handlers. With `onClick={handleSort('TITLE')}`, the handler is called while the List component renders. It sets the state, which renders the component again, which calls the handler again, and so on.
 
 The state management for the new feature is implemented, but nothing happens yet when we click one of the buttons, because we don't use the sort state to sort the actual `list`. Before we do this, let's have a look at how sorting works in JavaScript. The [array's built-in toSorted() method](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted) returns a new array with the sorted items:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const points = [20, 100, 5];
 
 console.log(points.toSorted((a, b) => a - b));
 // [5, 20, 100]
 console.log(points.toSorted((a, b) => b - a));
 // [100, 20, 5]
-~~~~~~~
+```
 
 The function that we pass to `toSorted()` compares two items, here called `a` and `b`. If it returns a negative number, `a` comes first. If it returns a positive number, `b` comes first. So for numbers, a simple subtraction is all we need. With `a - b` the lowest number comes first, and with `b - a` the highest one.
 
 We cannot subtract strings from each other. Fortunately, every string has a `localeCompare()` method, which returns a negative or a positive number for us:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const titles = ['banana', 'Cherry', 'apple'];
 
 console.log(titles.toSorted((a, b) => a.localeCompare(b)));
@@ -132,15 +126,14 @@ console.log(titles.toSorted());
 // ["Cherry", "apple", "banana"]
 console.log(titles);
 // ["banana", "Cherry", "apple"]
-~~~~~~~
+```
 
 The second log shows what happens without such a function: All titles with a capital letter come first. That's not what a user expects from a sorted list. And the last log shows that the original array is still the same. This is important for us, because the `list` comes from the state of the App component, and we should never change state directly. The older `sort()` method works the same way as `toSorted()`, but it changes the original array.
 
 With this knowledge, we can create a JavaScript object (also called **dictionary** in this case) which maps each key to a function that sorts a list. Sorting by `'NONE'` returns the list as it is, sorting by `'TITLE'` returns a new list which is sorted by the `title` property, and so on. For the comments and the points, the highest number should come first, because that's what users are most likely interested in. The dictionary doesn't need anything from the List component, so we define it outside, right above the component:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-11}
+// src/App.jsx
 const SORTS = {
   NONE: (list) => list,
   TITLE: (list) =>
@@ -151,17 +144,16 @@ const SORTS = {
     list.toSorted((a, b) => b.num_comments - a.num_comments),
   POINT: (list) => list.toSorted((a, b) => b.points - a.points),
 };
-# leanpub-end-insert
 
 function List({ list, onRemoveItem }) {
   ...
 }
-~~~~~~~
+```
 
 Now we have the `sort` state with one of the keys and all the possible sort functions (`SORTS`) at our disposal. So we can pick the right function and sort the list with it. Afterward, we use `map()` on the `sortedList` instead of the `list`:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{9-10,16}
+// src/App.jsx
 function List({ list, onRemoveItem }) {
   const [sort, setSort] = useState('NONE');
 
@@ -169,18 +161,14 @@ function List({ list, onRemoveItem }) {
     setSort(sortKey);
   };
 
-# leanpub-start-insert
   const sortFunction = SORTS[sort];
   const sortedList = sortFunction(list);
-# leanpub-end-insert
 
   return (
     <ul>
       ...
 
-# leanpub-start-insert
       {sortedList.map((item) => (
-# leanpub-end-insert
         <Item
           key={item.objectID}
           item={item}
@@ -190,7 +178,7 @@ function List({ list, onRemoveItem }) {
     </ul>
   );
 }
-~~~~~~~
+```
 
 There may be one thing you haven't seen before: You can access the property of an object with square brackets too. `SORTS['TITLE']` is the same as `SORTS.TITLE`, but with the brackets, the name of the property can come from a variable (here: `sort`). What we get back is a function, so we can call it with the `list`.
 

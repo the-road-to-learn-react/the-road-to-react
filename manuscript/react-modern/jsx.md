@@ -2,34 +2,28 @@
 
 Everything returned from a React component will be displayed in the browser. Until now, we have only returned HTML from the App component. However, the returned output of the App component not only resembles HTML, but can also be mixed with JavaScript. In fact, this output is called **JSX (JavaScript XML)**, which combines HTML and JavaScript. Let's see how this works by defining a variable in the function and by displaying it in the headline:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{3,7}
+// src/App.jsx
 function App() {
-# leanpub-start-insert
   const title = 'React';
-# leanpub-end-insert
 
   return (
     <div>
-# leanpub-start-insert
       <h1>Hello {title}</h1>
-# leanpub-end-insert
     </div>
   );
 }
 
 export default App;
-~~~~~~~
+```
 
 Check whether your application is still running (or start it again with `npm run dev`) and look for the `title` in the browser. The output should still read "Hello React", but now a part of it comes from a JavaScript variable. If you change the variable in the source code and save the file, the browser should reflect that change without a reload. The feature behind it is called **Hot Module Replacement**: The development server notices that one of our files has changed and replaces only this file in the browser.
 
 Everything in the function's body runs every time the component renders, so the `title` variable gets defined anew every time as well. That's not a problem, but it isn't necessary either, because the variable doesn't need anything from within the function (e.g. a parameter). So we can also define it outside of the component by moving the line to the top of the file:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2}
+// src/App.jsx
 const title = 'React';
-# leanpub-end-insert
 
 function App() {
   return (
@@ -40,14 +34,14 @@ function App() {
 }
 
 export default App;
-~~~~~~~
+```
 
 As a React developer, you will come across both scenarios: variables (and functions) defined outside and within a component. As a rule of thumb: If a variable does not need anything from within the function component's body, then define it outside of the component. If it does, it has to be defined inside.
 
 Next, try to define an HTML input field (read: `<input>` tag) and an HTML label (read: `<label>` tag) below the headline yourself. It should also be possible to focus the input field when clicking the label, either by nesting the input field in the label or by using dedicated HTML attributes for both. The following code snippet will show you the book's implementation of this task, and you may be surprised that JSX slightly differs from HTML:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{9-10}
+// src/App.jsx
 const title = 'React';
 
 function App() {
@@ -55,23 +49,21 @@ function App() {
     <div>
       <h1>Hello {title}</h1>
 
-# leanpub-start-insert
       <label htmlFor="search">Search: </label>
       <input id="search" type="text" />
-# leanpub-end-insert
     </div>
   );
 }
 
 export default App;
-~~~~~~~
+```
 
 There are two differences. First, every tag has to be closed in JSX. In HTML, it's fine to write `<input id="search" type="text">`. If you did the same in JSX, you have just seen your first error message, which covers the whole page:
 
-{title="Browser",lang="text"}
-~~~~~~~
+```text
+// Browser
 [PARSE_ERROR] Expected corresponding JSX closing tag for 'input'.
-~~~~~~~
+```
 
 The `/` at the end of the `<input />` tag fixes it. If you haven't made this mistake, remove the `/` for a moment to see the error message, and then put it back. We will talk more about such messages in the next section.
 
@@ -87,23 +79,19 @@ We will revisit the HTML input field and its label later. For now, let's use a m
 
 The following code snippet will show you the solution to the task. The `title` variable is gone, because the object replaces it. We can access the properties of the object within the curly braces:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-5,10-12}
+// src/App.jsx
 const welcome = {
   greeting: 'Hey',
   title: 'React',
 };
-# leanpub-end-insert
 
 function App() {
   return (
     <div>
-# leanpub-start-insert
       <h1>
         {welcome.greeting} {welcome.title}
       </h1>
-# leanpub-end-insert
 
       <label htmlFor="search">Search: </label>
       <input id="search" type="text" />
@@ -112,26 +100,22 @@ function App() {
 }
 
 export default App;
-~~~~~~~
+```
 
 What happens if you render the whole object by using `{welcome}` in the headline? Try it yourself, but don't be surprised: The page will be blank. React can display strings and numbers, but it doesn't know how to display an object. Undo this change, and "Hey React" should show up again.
 
 So everything in curly braces is JavaScript. To be more precise, you can use everything there that results in a value (read: a JavaScript expression), for example a variable, a calculation like `{1 + 1}`, or a function call. An if-statement, on the other hand, doesn't result in a value, so you cannot use it there. Let's try it with a function. Replace the `welcome` object with a function that returns the title, and call this function within the curly braces:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-4,9}
+// src/App.jsx
 function getTitle(title) {
   return title;
 }
-# leanpub-end-insert
 
 function App() {
   return (
     <div>
-# leanpub-start-insert
       <h1>Hello {getTitle('React')}</h1>
-# leanpub-end-insert
 
       <label htmlFor="search">Search: </label>
       <input id="search" type="text" />
@@ -140,12 +124,12 @@ function App() {
 }
 
 export default App;
-~~~~~~~
+```
 
 The browser itself doesn't understand JSX. That's why Vite translates it to JavaScript before the browser gets to see it. In a simplified version, this is what happens to our headline from the beginning:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 // the JSX that we write ...
 <h1>Hello {title}</h1>
 
@@ -154,7 +138,7 @@ jsx('h1', { children: ['Hello ', title] })
 
 // ... and gets rendered as HTML by React
 <h1>Hello React</h1>
-~~~~~~~
+```
 
 The `jsx()` function comes with React and gets imported automatically. You could write your components with such functions yourself, so React does not require you to use JSX at all. However, most people find JSX more intuitive, because it looks like the HTML that shows up in the browser. JSX is also the reason why our file has the *.jsx* extension instead of *.js*: The extension tells Vite and your editor that there is JSX in the file.
 
@@ -186,8 +170,8 @@ In the last section, you saw two mistakes which are part of the daily life of ev
 
 **There is an error message on the page.** In this case, Vite wasn't able to translate your code, usually because a character is missing or there is one too many. The message comes with the file, the line, and a part of your code. It also shows up on the command line where your development server is running. This is the message for the `<input>` tag without the `/` at the end:
 
-{title="Browser",lang="text"}
-~~~~~~~
+```text
+// Browser
 [PARSE_ERROR] Expected corresponding JSX closing tag for 'input'.
 
 [ src/App.jsx:12:7 ]
@@ -200,16 +184,16 @@ In the last section, you saw two mistakes which are part of the daily life of ev
 [ src/App.jsx:14:1 ]
 
 14 | }
-~~~~~~~
+```
 
 I shortened it here, but there are two messages for one mistake, and only the first one helps. So always start with the first message. The numbers tell you where the problem was noticed: line 12, character 7. The mistake itself is often a bit earlier, here in line 11. Once you have fixed it and saved the file, the message disappears on its own.
 
 **The page is blank.** In this case, Vite was able to translate your code, but it failed while it was running in the browser. The message is in the browser's developer tools. Open them with a right-click on the page, select *Inspect*, and go to the *Console* tab. For example, if there is a typo in the name of a variable, let's say `{tilte}` instead of `{title}`, you will find the following message there:
 
-{title="Browser Console",lang="text"}
-~~~~~~~
+```text
+// Browser Console
 Uncaught ReferenceError: tilte is not defined
-~~~~~~~
+```
 
 Next to the message, there is a link to the file and the line of the mistake.
 
@@ -217,20 +201,20 @@ If you are using Safari, open its settings and select *Show features for web dev
 
 Rendering a whole object, like you did in the last section, leads to this message:
 
-{title="Browser Console",lang="text"}
-~~~~~~~
+```text
+// Browser Console
 Uncaught Error: Objects are not valid as a React child
 (found: object with keys {greeting, title}).
-~~~~~~~
+```
 
 Below the red message, there is a yellow one which recommends adding an error boundary. You can ignore it for now.
 
 **The page looks fine, but something is odd.** Have a look at the *Console* tab there as well. React often knows what's wrong without stopping your application. For example, this is what it tells you about the `for` attribute:
 
-{title="Browser Console",lang="text"}
-~~~~~~~
+```text
+// Browser Console
 Invalid DOM property `for`. Did you mean `htmlFor`?
-~~~~~~~
+```
 
 **There is no message at all.** Then go through the following list:
 

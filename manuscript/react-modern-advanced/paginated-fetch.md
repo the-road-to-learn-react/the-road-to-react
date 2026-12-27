@@ -2,8 +2,8 @@
 
 Searching for stories via the Hacker News API is only one step toward a fully functional search engine, and there are many ways to fine-tune the search. For example, there are thousands of stories about React, but so far we have only seen 20 of them. Take a closer look at the data that [the Hacker News API](https://hn.algolia.com/api) returns. In addition to the `hits`, there is information about pages:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 {
   hits: [ ... ],
   page: 0,
@@ -11,7 +11,7 @@ Searching for stories via the Hacker News API is only one step toward a fully fu
   hitsPerPage: 20,
   ...
 }
-~~~~~~~
+```
 
 So the API doesn't return all the stories at once, but a **paginated list**. The `page` is `0` in the first response, because the API starts to count at 0, like the index of a JavaScript array. The number of pages (`nbPages`) tells us that there are 50 of them, from page 0 to page 49. If you want to have the next page, you only need to pass its number with the same search term to the API:
 
@@ -34,69 +34,55 @@ In contrast, we will implement the feature as **infinite pagination**. There is 
 
 Let's do this! First, every search gets a `page` next to its `term`, and the `getUrl` function adds this page to the URL. The initial search, a submitted search, and one of the last searches always start with page 0. Change all these places before you save the file. If one of them is missing, the URL ends with `&page=undefined`, and the API returns an error:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{3,9-11,15,17-19,24,30}
+// src/App.jsx
 function getUrl(search) {
-# leanpub-start-insert
   return `${API_ENDPOINT}${encodeURIComponent(search.term)}&page=${search.page}`;
-# leanpub-end-insert
 }
 
 function App() {
   ...
 
-# leanpub-start-insert
   const [searches, setSearches] = useState([
     { term: searchTerm, page: 0 },
   ]);
-# leanpub-end-insert
 
   ...
 
-# leanpub-start-insert
   const handleSearch = (term, page) => {
-# leanpub-end-insert
     setSearches(
-# leanpub-start-insert
       searches
         .filter((entry) => entry.term !== term)
         .concat({ term, page })
-# leanpub-end-insert
     );
   };
 
   const searchAction = (formData) => {
-# leanpub-start-insert
     handleSearch(formData.get('search'), 0);
-# leanpub-end-insert
   };
 
   const handleLastSearch = (term) => {
     setSearchTerm(term);
 
-# leanpub-start-insert
     handleSearch(term, 0);
-# leanpub-end-insert
   };
 
   ...
 }
-~~~~~~~
+```
 
 You won't see a difference on the page, because the first page is what the API has returned all along. However, you can see it in the *Network* tab of the browser's developer tools. Open it and reload the page: The URL of the request ends with `&page=0` now.
 
 Next, we need a button below the list and a handler for it, which searches for the same term again, but with the next page:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5-7,19-21}
+// src/App.jsx
 function App() {
   ...
 
-# leanpub-start-insert
   const handleMore = () => {
     handleSearch(search.term, search.page + 1);
   };
-# leanpub-end-insert
 
   return (
     <div>
@@ -108,15 +94,13 @@ function App() {
         <List list={stories.data} onRemoveItem={handleRemoveStory} />
       )}
 
-# leanpub-start-insert
       <button type="button" onClick={handleMore}>
         More
       </button>
-# leanpub-end-insert
     </div>
   );
 }
-~~~~~~~
+```
 
 Mind the difference between `search.term` and `searchTerm` here. The former is the term of the current search, so it belongs to the stories in the list. The latter is the text in the input field, and a user may have typed something else already without submitting it. Also note that the button doesn't add anything to the last searches, because the `handleSearch` function replaces the old entry for this term.
 
@@ -126,8 +110,8 @@ When you click the button in the browser, you will see other stories. However, t
 
 The reason is our reducer, which always replaces the `data` with the stories from the action's payload. That's right for a new search, but wrong for the next page. So the reducer needs to know which page has arrived. For this, the payload becomes an object with the `list` and the `page`. If it's page 0, the reducer replaces the stories. For every other page, it adds them to the end of the current stories. Change the payload and the reducer together, because the old reducer would put the whole object into the `data`, and you would see a blank page with `sortedList.map is not a function` in the console:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{10-13,26-29}
+// src/App.jsx
 function storiesReducer(state, action) {
   switch (action.type) {
     ...
@@ -136,12 +120,10 @@ function storiesReducer(state, action) {
         ...state,
         isLoading: false,
         isError: false,
-# leanpub-start-insert
         data:
           action.payload.page === 0
             ? action.payload.list
             : state.data.concat(action.payload.list),
-# leanpub-end-insert
       };
     ...
   }
@@ -154,17 +136,15 @@ function App() {
 
       dispatchStories({
         type: 'STORIES_FETCH_SUCCESS',
-# leanpub-start-insert
         payload: {
           list: result.data.hits,
           page: result.data.page,
         },
-# leanpub-end-insert
       });
 
   ...
 }
-~~~~~~~
+```
 
 Now the list grows with every click on the button.
 
@@ -176,8 +156,8 @@ However, there is a flicker which your users will see. When fetching the next pa
 
 What we want is to always render the list, which is just empty in the beginning, and to replace the "More" button with "Loading ..." while the next page is on its way. This is a common refactoring when a single list becomes a paginated list. The List component moves out of the condition, and the button takes its place:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{11,16-18}
+// src/App.jsx
 function App() {
   ...
 
@@ -187,23 +167,19 @@ function App() {
 
       {stories.isError && <p>Something went wrong ...</p>}
 
-# leanpub-start-insert
       <List list={stories.data} onRemoveItem={handleRemoveStory} />
-# leanpub-end-insert
 
       {stories.isLoading ? (
         <p>Loading ...</p>
       ) : (
-# leanpub-start-insert
         <button type="button" onClick={handleMore}>
           More
         </button>
-# leanpub-end-insert
       )}
     </div>
   );
 }
-~~~~~~~
+```
 
 This has two consequences for a new search as well. First, the old stories stay in the list until the new ones arrive, and "Loading ..." is below them, so you may have to scroll down to see it. And second, the list keeps its sort now, because the List component and its state don't disappear anymore while we are loading. So don't look for the next stories at the end of a sorted list, because they are sorted into it.
 
@@ -211,8 +187,8 @@ There is one thing left to do. Search for something that doesn't exist (e.g. "qw
 
 We store this information as `hasMore` in the state of our reducer. While a request is on its way, we don't know the answer yet, so `STORIES_FETCH_INIT` sets it to `false`:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{9,20}
+// src/App.jsx
 function storiesReducer(state, action) {
   switch (action.type) {
     case 'STORIES_FETCH_INIT':
@@ -220,9 +196,7 @@ function storiesReducer(state, action) {
         ...state,
         isLoading: true,
         isError: false,
-# leanpub-start-insert
         hasMore: false,
-# leanpub-end-insert
       };
     case 'STORIES_FETCH_SUCCESS':
       return {
@@ -233,27 +207,23 @@ function storiesReducer(state, action) {
           action.payload.page === 0
             ? action.payload.list
             : state.data.concat(action.payload.list),
-# leanpub-start-insert
         hasMore: action.payload.hasMore,
-# leanpub-end-insert
       };
     ...
   }
 }
-~~~~~~~
+```
 
 In the App component, add `hasMore` to the initial state and to the payload. Then the button gets its own condition. Because `hasMore` is always `false` while we are loading, "Loading ..." and the button still never show up at the same time:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{7,17,28-30}
+// src/App.jsx
 function App() {
   ...
 
   const [stories, dispatchStories] = useReducer(storiesReducer, {
     data: [],
-# leanpub-start-insert
     hasMore: false,
-# leanpub-end-insert
     isLoading: false,
     isError: false,
   });
@@ -263,9 +233,7 @@ function App() {
         payload: {
           list: result.data.hits,
           page: result.data.page,
-# leanpub-start-insert
           hasMore: result.data.page + 1 < result.data.nbPages,
-# leanpub-end-insert
         },
 
   ...
@@ -276,11 +244,9 @@ function App() {
 
       <List list={stories.data} onRemoveItem={handleRemoveStory} />
 
-# leanpub-start-insert
       {stories.isLoading && <p>Loading ...</p>}
 
       {stories.hasMore && (
-# leanpub-end-insert
         <button type="button" onClick={handleMore}>
           More
         </button>
@@ -288,7 +254,7 @@ function App() {
     </div>
   );
 }
-~~~~~~~
+```
 
 Now users can fetch one page after another until there is nothing left. If the request for the next page fails, the stories stay, and the error message is above the list, so you may have to scroll up to see it. The "More" button is gone until the user submits the search again, because `hasMore` stays `false`. When working with third-party APIs, it's always a good idea to explore what they have to offer. Every API returns different data structures and comes with different features.
 
@@ -298,8 +264,8 @@ Our implementation isn't perfect though. Do you remember the race condition, whe
 
 We have changed the application in many places since the last checkpoint, so here is the complete *src/App.jsx* file again. If your application doesn't work as expected, compare your file with it before you continue with the next section:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript
+// src/App.jsx
 import {
   useCallback,
   useEffect,
@@ -629,11 +595,9 @@ function Item({ item, onRemoveItem }) {
 }
 
 export default App;
-~~~~~~~
+```
 
 The file has become quite long, hasn't it? In the next section, we will do something about it.
-
-{pagebreak}
 
 ### Exercises:
 

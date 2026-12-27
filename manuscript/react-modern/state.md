@@ -6,17 +6,13 @@ While you are not allowed to change React props, because they are only there to 
 
 Both concepts, props and state, have clearly defined purposes: While props are used to pass information down the component hierarchy, state is used to change information over time. Let's start with state in React with the following use case: Whenever a user types text into our HTML input field element in the Search component, the user wants to see this information (state) displayed below it. An intuitive (but not working) approach would be the following, where an assignment takes the place of the two logs and their comments in the event handler:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{3,6,14-16}
+// src/App.jsx
 function Search() {
-# leanpub-start-insert
   let searchTerm = '';
-# leanpub-end-insert
 
   const handleChange = (event) => {
-# leanpub-start-insert
     searchTerm = event.target.value;
-# leanpub-end-insert
   };
 
   return (
@@ -24,42 +20,34 @@ function Search() {
       <label htmlFor="search">Search: </label>
       <input id="search" type="text" onChange={handleChange} />
 
-# leanpub-start-insert
       <p>
         Searching for <strong>{searchTerm}</strong>.
       </p>
-# leanpub-end-insert
     </div>
   );
 }
-~~~~~~~
+```
 
 When you try this in the browser, you will see that the text does not appear below the HTML input field after typing into it. The variable changes, but React doesn't know about it, so it has no reason to render the Search component again. And even if it did, the function would run from the top and start with an empty string again. There is no error message in the browser either. But if you run `npm run lint` on the command line, you will see two warnings, `Cannot reassign variable after render completes` and `Cannot modify local variables after render completes`, with the advice to use state instead. The notes about React Compiler below them don't matter for now.
 
 However, this approach is not too far away from the actual solution. What's missing is telling React that `searchTerm` is a stateful value. Fortunately, React offers us a function called `useState` for it. We have to import it at the top of the file, and then it replaces the variable from before:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2,7,10}
+// src/App.jsx
 import { useState } from 'react';
-# leanpub-end-insert
 
 ...
 
 function Search() {
-# leanpub-start-insert
   const [searchTerm, setSearchTerm] = useState('');
-# leanpub-end-insert
 
   const handleChange = (event) => {
-# leanpub-start-insert
     setSearchTerm(event.target.value);
-# leanpub-end-insert
   };
 
   ...
 }
-~~~~~~~
+```
 
 By using `useState`, we are telling React that we want to have a stateful value which changes over time. And whenever this stateful value changes, the affected components (here: Search component) will re-render to use it (here: to display the recent value). If you see a blank page instead, and the console says `useState is not defined`, the import at the top of the file is missing.
 
@@ -69,12 +57,12 @@ React's `useState` function takes an *initial state* as an argument. In our case
 
 If you haven't seen the square brackets on the left side of an assignment before: That's JavaScript's array destructuring, a shorter way to read the entries of an array. Without it, we would need three lines instead of one:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const searchTermState = useState('');
 const searchTerm = searchTermState[0];
 const setSearchTerm = searchTermState[1];
-~~~~~~~
+```
 
 When the user types into the input field, the input field's change event runs the event handler. The handler takes the value from the event's target and passes it to the state updater function to set the new state. Afterward, the component re-renders. The new state becomes the current state (here: `searchTerm`) and is displayed in the component's JSX.
 

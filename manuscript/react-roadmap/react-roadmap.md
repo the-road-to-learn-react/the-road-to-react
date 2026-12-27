@@ -24,22 +24,22 @@ Three parts of the book are optional. You can read them when you get there, come
 
 After each of them, the book continues with the code from before the side path. So you need a way to get back. If you use Git, that's what branches are for. A branch lets you change your project without losing the version that you started from. Before you start with a side path, commit your changes as usual, and then create a branch with a name of your choice:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 git add .
 git commit -m "Project Structure"
 git switch -c styling
-~~~~~~~
+```
 
 If Git says `nothing to commit`, everything is saved already. From here, you can change whatever you want. When you are done with the side path, stop the development server, commit your changes again, and then go back to where you came from:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 git add .
 git commit -m "Styling"
 git switch -
 npm install
-~~~~~~~
+```
 
 The dash in `git switch -` stands for the previous branch, so your files look the same as before the side path. The last command is only necessary if you have installed a library on the way. Nothing is lost: With `git switch styling` followed by `npm install`, you can go back to the other version whenever you want.
 

@@ -6,8 +6,8 @@ Let's start with what we want to achieve. All the logic for the data fetching is
 
 It sounds like an easy refactoring: Move the code from the effect to a function called `handleFetchStories`, and call this function in the effect. The effect uses the function now, so the function belongs in the dependency array. However, the following version is broken. Only read it and *don't* put it into your application, because it sends requests endlessly:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 // don't do this
 // it sends an endless number of requests to the API
 
@@ -29,12 +29,12 @@ function App() {
 
   ...
 }
-~~~~~~~
+```
 
 To understand what's wrong with it, we have to know what a function is for React from one rendering to the next. You already know that everything in a component runs again with every rendering. This includes the line which defines our function. So with every rendering, there is a *new* `handleFetchStories` function. It has the same code as the one before, but it's not the same function:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 // two strings with the same text are equal
 console.log('React' === 'React');
 // true
@@ -45,7 +45,7 @@ const sayHelloAgain = () => 'Hello';
 
 console.log(sayHello === sayHelloAgain);
 // false
-~~~~~~~
+```
 
 This doesn't matter for an event handler. But it matters for a dependency array, because React compares every variable in there with the one from the last rendering. For a string like the `searchTerm` that's no problem, because it only counts as changed if its text has changed. A function that is defined in the component, however, counts as changed after *every* rendering. So the effect runs after every rendering, and because the effect itself updates the state, we'd be stuck in an endless loop.
 
@@ -55,9 +55,8 @@ What we need is a way to tell React: Give me the same function as last time, unl
 
 Now we can do the refactoring in our application. First, import `useCallback`. The import has become too long for one line, so each hook gets its own. Second, go to the effect with the data fetching and replace its first line, `useEffect(() => {`, with the one from the following snippet (A). The code in between and the last line (B) stay as they are, but they belong to `useCallback` now. And third, add a new effect below, which calls the function (C) and has it in its dependency array (D). Again, you don't need to type the comments with the letters:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-8,15-16,41,44-48}
+// src/App.jsx
 import {
   useCallback,
   useEffect,
@@ -65,17 +64,14 @@ import {
   useRef,
   useState,
 } from 'react';
-# leanpub-end-insert
 
 ...
 
 function App() {
   ...
 
-# leanpub-start-insert
   // A
   const handleFetchStories = useCallback(() => {
-# leanpub-end-insert
     if (!searchTerm) return;
 
     dispatchStories({ type: 'STORIES_FETCH_INIT' });
@@ -100,38 +96,34 @@ function App() {
         console.error(error);
         dispatchStories({ type: 'STORIES_FETCH_FAILURE' });
       });
-# leanpub-start-insert
     // B
-# leanpub-end-insert
   }, [searchTerm]);
 
-# leanpub-start-insert
   useEffect(() => {
     // C
     handleFetchStories();
     // D
   }, [handleFetchStories]);
-# leanpub-end-insert
 
   ...
 }
-~~~~~~~
+```
 
 For a user, nothing has changed: There is one request whenever you change the search term, and no request for any other rendering, for example when you dismiss a story. That's because the function only changes when the `searchTerm` has changed (B). And the effect only runs again when the function has changed (D):
 
-{title="Visualization",lang="text"}
-~~~~~~~
+```text
+// Visualization
 1. change: searchTerm (cause: user interaction)
 2. change: handleFetchStories (cause: changed searchTerm)
 3. run: side-effect (cause: changed handleFetchStories)
-~~~~~~~
+```
 
 The dependency array of `useCallback` follows the same rule as the one of `useEffect`: If the function uses a variable from props or state, the variable belongs in there. If you left out the `searchTerm`, React would always return the function from the initial rendering, so typing into the input field wouldn't have any effect. And even if you called this old function yourself, it would request the stories for the old `searchTerm`.
 
 Why is that? You may expect that a function finds the latest `searchTerm` whenever it runs. But as you know from the section about state, the `searchTerm` variable of a rendering stays the same. The next rendering doesn't change it, but creates a new variable with the same name. And a function always uses the variable from the rendering in which it was defined. You can see this without React, if you think of each call of `render` as one rendering:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 function render(searchTerm) {
   const handleFetchStories = () => {
     console.log(searchTerm);
@@ -147,7 +139,7 @@ oldFunction();
 // Re
 newFunction();
 // Red
-~~~~~~~
+```
 
 There are two `searchTerm` variables, one for each rendering, and the old function still uses the old one. That's why the `searchTerm` belongs in the dependency array: A new search term needs a new function. The linter reminds you if you forget it.
 

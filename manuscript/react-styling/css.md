@@ -18,9 +18,8 @@ Common CSS in React is similar to the standard CSS you may have already learned.
 
 There is already one CSS file in our project: The *src/index.css* file, which is imported in the *src/main.jsx* file. So far, it holds the rule that puts a gap between the values of a story. This rule applies to every `<span>` tag, which is too much for a styled application, so delete it. Use the file for a few general rules instead:
 
-{title="src/index.css",lang="css"}
-~~~~~~~
-# leanpub-start-insert
+```css{2-9}
+// src/index.css
 * {
   box-sizing: border-box;
 }
@@ -29,16 +28,14 @@ body {
   margin: 0;
   font-family: system-ui, sans-serif;
 }
-# leanpub-end-insert
-~~~~~~~
+```
 
 The first rule makes sizes more predictable: If an element has a width of 200 pixels, its padding and its border are included in them. The second rule removes the space around the page and uses the default font of the user's operating system. Essentially, this file is the place for everything that should apply to your whole project. Don't be surprised that the values of a story stick together again. We will get to the list later in this section.
 
 Next, we will style the App component. Create a new file called *src/App.css* and define two CSS classes in it:
 
-{title="src/App.css",lang="css"}
-~~~~~~~
-# leanpub-start-insert
+```css{2-14}
+// src/App.css
 .container {
   min-height: 100vh;
   padding: 20px;
@@ -52,40 +49,35 @@ Next, we will style the App component. Create a new file called *src/App.css* an
   font-weight: 300;
   letter-spacing: 2px;
 }
-# leanpub-end-insert
-~~~~~~~
+```
 
 Then import the file in the *src/App.jsx* file. We don't need a name for the import, because there is nothing in the file that we want to use in JavaScript. Vite takes care of adding the CSS to the page:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{3}
+// src/App.jsx
 import { useStorageState } from './use-storage-state';
-# leanpub-start-insert
 import './App.css';
-# leanpub-end-insert
 
 const API_ENDPOINT =
   'https://hn.algolia.com/api/v1/search?tags=story&query=';
-~~~~~~~
+```
 
 And finally, use the classes for the elements of the App component:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6-7}
+// src/App.jsx
 function App() {
   ...
 
   return (
-# leanpub-start-insert
     <div className="container">
       <h1 className="headline">My Hacker Stories</h1>
-# leanpub-end-insert
 
       ...
     </div>
   );
 }
-~~~~~~~
+```
 
 Once you have saved both files, you should see the first styles taking effect: a large headline on a blue background, which fills at least the height of the window (`100vh`). If you used `class` out of habit, the style works too, but React complains about it in the console of the browser's developer tools: "Invalid DOM property `class`. Did you mean `className`?"
 
@@ -93,9 +85,8 @@ You will edit the *src/App.jsx* file a few more times while the application is r
 
 Let's continue with the form. Add the following classes at the end of the *src/App.css* file:
 
-{title="src/App.css",lang="css"}
-~~~~~~~
-# leanpub-start-insert
+```css{2-27}
+// src/App.css
 .form {
   display: flex;
   flex-wrap: wrap;
@@ -122,44 +113,37 @@ Let's continue with the form. Add the following classes at the end of the *src/A
 
   font-size: 24px;
 }
-# leanpub-end-insert
-~~~~~~~
+```
 
 The first class is for the SearchForm component:
 
-{title="src/search-form.jsx",lang="javascript"}
-~~~~~~~
+```javascript{4}
+// src/search-form.jsx
 function SearchForm({ searchTerm, onSearchInput, searchAction }) {
   return (
-# leanpub-start-insert
     <form className="form" action={searchAction}>
-# leanpub-end-insert
       ...
     </form>
   );
 }
-~~~~~~~
+```
 
 And the other two are for the InputWithLabel component:
 
-{title="src/input-with-label.jsx",lang="javascript"}
-~~~~~~~
+```javascript{7-9,13}
+// src/input-with-label.jsx
 function InputWithLabel({ ... }) {
   ...
 
   return (
     <>
-# leanpub-start-insert
       <label className="label" htmlFor={id}>
         {children}
       </label>
-# leanpub-end-insert
       &nbsp;
       <input
         ref={inputRef}
-# leanpub-start-insert
         className="input"
-# leanpub-end-insert
         id={id}
         name={id}
         type={type}
@@ -169,15 +153,14 @@ function InputWithLabel({ ... }) {
     </>
   );
 }
-~~~~~~~
+```
 
 Note that we didn't import the *src/App.css* file in either of these two files. We could do it, but it wouldn't make a difference, because CSS is global: Once a CSS file is imported somewhere in the application, its classes are available for every component. This is convenient, but it will also be a problem that we have to talk about in the CSS Modules section.
 
 Next up are the buttons. All of them should share the same basic style, but the "Submit" and "More" buttons should be larger than the others. So we define a base class, and two more classes for the differences. Again, add them at the end of the file:
 
-{title="src/App.css",lang="css"}
-~~~~~~~
-# leanpub-start-insert
+```css{2-31}
+// src/App.css
 .button {
   padding: 5px;
 
@@ -208,36 +191,33 @@ Next up are the buttons. All of them should share the same basic style, but the 
 
   font-size: 16px;
 }
-# leanpub-end-insert
-~~~~~~~
+```
 
 An element can have more than one class if you separate their names with a space. The "Submit" button in the SearchForm component gets the base style and the large variation of it:
 
-{title="src/search-form.jsx",lang="javascript"}
-~~~~~~~
+```javascript{7-11}
+// src/search-form.jsx
 function SearchForm({ searchTerm, onSearchInput, searchAction }) {
   return (
     <form className="form" action={searchAction}>
       ...
 
-# leanpub-start-insert
       <button
         type="submit"
         className="button button_large"
         disabled={!searchTerm}
       >
-# leanpub-end-insert
         Submit
       </button>
     </form>
   );
 }
-~~~~~~~
+```
 
 The same goes for the "More" button in the App component:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{10-14}
+// src/App.jsx
 function App() {
   ...
 
@@ -246,25 +226,23 @@ function App() {
       ...
 
       {stories.hasMore && (
-# leanpub-start-insert
         <button
           type="button"
           className="button button_large"
           onClick={handleMore}
         >
-# leanpub-end-insert
           More
         </button>
       )}
     </div>
   );
 }
-~~~~~~~
+```
 
 Whereas the buttons of the last searches use the small variation:
 
-{title="src/last-searches.jsx",lang="javascript"}
-~~~~~~~
+```javascript{9}
+// src/last-searches.jsx
 function LastSearches({ lastSearches, onLastSearch }) {
   return (
     <>
@@ -272,9 +250,7 @@ function LastSearches({ lastSearches, onLastSearch }) {
         <button
           key={search.term}
           type="button"
-# leanpub-start-insert
           className="button button_small"
-# leanpub-end-insert
           onClick={() => onLastSearch(search.term)}
         >
           {search.term}
@@ -283,15 +259,14 @@ function LastSearches({ lastSearches, onLastSearch }) {
     </>
   );
 }
-~~~~~~~
+```
 
 How to name CSS classes is a whole other topic. There are [naming conventions](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Organizing#bem) like BEM, which would call our class `button--small`. Choose whatever suits you and your team.
 
 The list is the last thing that's missing. We treated it like a table when we implemented the sorting, so let's give it proper columns. CSS grid is made for this:
 
-{title="src/App.css",lang="css"}
-~~~~~~~
-# leanpub-start-insert
+```css{2-28}
+// src/App.css
 .list {
   padding: 0;
 
@@ -319,64 +294,53 @@ The list is the last thing that's missing. We treated it like a table when we im
 .item > span > a:focus-visible {
   outline-offset: -2px;
 }
-# leanpub-end-insert
-~~~~~~~
+```
 
 The `.item` class creates five columns. Comments, points, and actions get 90 pixels each. The title and the author share the rest of the space with a ratio of 4 to 3. If a text is too long for its column, it ends with three dots. The last rule is for everybody who uses the keyboard to move from link to link: Because we hide everything that doesn't fit into a column, the browser's outline around the focused link would be cut off, so we move it inside.
 
 In the *src/list.jsx* file, the header and the items use the same class. That's why the header finally lines up with the columns below it. All the buttons in the header get the small variation, no matter which column they sort:
 
-{title="src/list.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6-7,9-13,18-22,27-31,36-40}
+// src/list.jsx
 function List({ list, onRemoveItem }) {
   ...
 
   return (
-# leanpub-start-insert
     <ul className="list">
       <li className="item">
-# leanpub-end-insert
         <span>
-# leanpub-start-insert
           <button
             type="button"
             className="button button_small"
             onClick={() => handleSort('TITLE')}
           >
-# leanpub-end-insert
             Title
           </button>
         </span>
         <span>
-# leanpub-start-insert
           <button
             type="button"
             className="button button_small"
             onClick={() => handleSort('AUTHOR')}
           >
-# leanpub-end-insert
             Author
           </button>
         </span>
         <span>
-# leanpub-start-insert
           <button
             type="button"
             className="button button_small"
             onClick={() => handleSort('COMMENT')}
           >
-# leanpub-end-insert
             Comments
           </button>
         </span>
         <span>
-# leanpub-start-insert
           <button
             type="button"
             className="button button_small"
             onClick={() => handleSort('POINT')}
           >
-# leanpub-end-insert
             Points
           </button>
         </span>
@@ -387,17 +351,15 @@ function List({ list, onRemoveItem }) {
     </ul>
   );
 }
-~~~~~~~
+```
 
 And this is the Item component in the same file:
 
-{title="src/list.jsx",lang="javascript"}
-~~~~~~~
+```javascript{4,12-16}
+// src/list.jsx
 function Item({ item, onRemoveItem }) {
   return (
-# leanpub-start-insert
     <li className="item">
-# leanpub-end-insert
       <span>
         <a href={item.url}>{item.title}</a>
       </span>
@@ -405,26 +367,23 @@ function Item({ item, onRemoveItem }) {
       <span>{item.num_comments}</span>
       <span>{item.points}</span>
       <span>
-# leanpub-start-insert
         <button
           type="button"
           className="button button_small"
           onClick={() => onRemoveItem(item)}
         >
-# leanpub-end-insert
           Dismiss
         </button>
       </span>
     </li>
   );
 }
-~~~~~~~
+```
 
 Now make the window of your browser as narrow as a phone. Five columns side by side are too much for it, so there isn't much left of the titles. A media query solves the problem. If the window isn't wider than 600 pixels, we use only four columns, and the title gets a row of its own above them:
 
-{title="src/App.css",lang="css"}
-~~~~~~~
-# leanpub-start-insert
+```css{2-10}
+// src/App.css
 @media (max-width: 600px) {
   .item {
     grid-template-columns: 1fr 1fr 1fr 1fr;
@@ -434,17 +393,16 @@ Now make the window of your browser as narrow as a phone. Five columns side by s
     grid-column: 1 / -1;
   }
 }
-# leanpub-end-insert
-~~~~~~~
+```
 
 That's the basic usage of CSS in React. There is a second way to style an element without any CSS file, which is the `style` attribute. In JSX, it takes a JavaScript object, so there are two pairs of curly braces: The outer ones for JavaScript in JSX, and the inner ones for the object. The names of the CSS properties are written in camelCase (e.g. `fontWeight` instead of `font-weight`):
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 <span style={{ fontWeight: item.points > 100 ? 'bold' : 'normal' }}>
   {item.points}
 </span>
-~~~~~~~
+```
 
 This approach is called **inline style**. It's useful for quick prototyping, and if a style depends on a value in JavaScript, like it does here. For everything else, use a CSS file: It keeps the JSX concise, and an inline style knows neither media queries nor `:hover`.
 

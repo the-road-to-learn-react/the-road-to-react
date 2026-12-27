@@ -2,8 +2,8 @@
 
 When working with data in JavaScript, most often the data comes as an array of objects. Therefore, we will learn how to render a list of items in React next. In order to prepare you for rendering lists in React, let's recap one of the most common data manipulation methods: the [array's built-in map() method](https://mzl.la/3B3a7tf). It is used to iterate over each item of a list in order to return a new version of each item:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const numbers = [1, 2, 3, 4];
 
 const squaredNumbers = numbers.map(function (number) {
@@ -12,40 +12,39 @@ const squaredNumbers = numbers.map(function (number) {
 
 console.log(squaredNumbers);
 // [1, 4, 9, 16]
-~~~~~~~
+```
 
 The function that we pass to `map()` runs once for each number. A function that you pass to another function is called a [callback function](https://www.robinwieruch.de/javascript-callback-function/). Since it is only used in this one place, JavaScript developers usually write it in a shorter way, as an **arrow function**. The `function` keyword is gone, and there is an arrow between the parameter and the function's body instead:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const squaredNumbers = numbers.map((number) => {
   return number * number;
 });
-~~~~~~~
+```
 
 If the function does nothing other than return a value, it gets even shorter. You can remove the curly braces and the `return`, because an arrow function without curly braces returns the value after the arrow automatically:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const squaredNumbers = numbers.map((number) => number * number);
-~~~~~~~
+```
 
 The version with curly braces has a **block body** and needs a `return`. The version without them has a **concise body** and comes with an **implicit return**. All three versions do the same, but we will use the last one from now on whenever we use `map()`. If the returned value doesn't fit on one line, which often happens with JSX, we put it in parentheses:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const squaredNumbers = numbers.map((number) => (
   number * number
 ));
-~~~~~~~
+```
 
 Mind the difference between `(` and `{` after the arrow. The parentheses only group the returned value. The curly braces start a block body, so if you use them by accident and there is no `return`, the function returns nothing (read: `undefined`) for each item.
 
 In React, the array's built-in `map()` method is used to transform a list of items into JSX by returning JSX for each item. In the following, we want to display a list of items (here: JavaScript objects) in React. First, we will define the array outside of the component at the top of the file:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-19}
+// src/App.jsx
 const list = [
   {
     title: 'React',
@@ -64,10 +63,9 @@ const list = [
     objectID: 1,
   },
 ];
-# leanpub-end-insert
 
 ...
-~~~~~~~
+```
 
 The three dots at the end are not part of the code. From now on, I will use `...` as a placeholder for source code that didn't change and that isn't relevant for the code snippet. So just keep what you have in this place.
 
@@ -75,21 +73,18 @@ Each item in the list has a `title`, a `url`, an `author`, an identifier (`objec
 
 Next, try to render the `title` of each item yourself by using the array's `map()` method in JSX. Before you start, change the headline to "My Hacker Stories", which is the name of our application from now on. The `getTitle` function was only there for learning about JSX, so you can delete it. We will also put a horizontal line (read: `<hr />` tag) between the search and the list:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{7,12-18}
+// src/App.jsx
 const list = [ ... ];
 
 function App() {
   return (
     <div>
-# leanpub-start-insert
       <h1>My Hacker Stories</h1>
-# leanpub-end-insert
 
       <label htmlFor="search">Search: </label>
       <input id="search" type="text" />
 
-# leanpub-start-insert
       <hr />
 
       <ul>
@@ -97,13 +92,12 @@ function App() {
           <li>{item.title}</li>
         ))}
       </ul>
-# leanpub-end-insert
     </div>
   );
 }
 
 export default App;
-~~~~~~~
+```
 
 This time, we don't map from one JavaScript value to another, but return JSX for each item of the list. Actually, rendering a list of items in React was one of my personal JSX "Aha"-moments. Without any made-up templating syntax, it's possible to use JavaScript to map from an array of JavaScript objects to a list of HTML elements. That's what JSX is for the developer in the end: just JavaScript mixed with HTML. The following drawing shows what `map()` does with our list:
 
@@ -113,15 +107,15 @@ React displays each item now. If your list stays empty instead, and there is no 
 
 But there is one important piece missing. If you check the *Console* tab in your browser's developer tools, you should see a message showing up there:
 
-{title="Browser Console",lang="text"}
-~~~~~~~
+```text
+// Browser Console
 Each child in a list should have a unique "key" prop.
-~~~~~~~
+```
 
 React wants every element in a list to have a `key` assigned to it. The `key` should be a stable identifier. Fortunately, our items come with such an identifier (here: `objectID`):
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{9}
+// src/App.jsx
 function App() {
   return (
     <div>
@@ -129,15 +123,13 @@ function App() {
 
       <ul>
         {list.map((item) => (
-# leanpub-start-insert
           <li key={item.objectID}>{item.title}</li>
-# leanpub-end-insert
         ))}
       </ul>
     </div>
   );
 }
-~~~~~~~
+```
 
 After reloading the page, the message should be gone. If it's still there, compare the spelling of `objectID` with the one in your list.
 
@@ -149,8 +141,8 @@ Without keys, React changes every item in the list, even though there is only on
 
 Usually it's easy to find a key, because the data comes with an identifier for each item (e.g. an `id` property). However, sometimes you do not have an `id`, so you need to come up with another identifier (e.g. `title` if it does not change and if it's unique in the array). As a last resort, you can use the index of the item in the list too:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 <ul>
   {list.map((item, index) => (
     <li key={index}>
@@ -161,14 +153,14 @@ Usually it's easy to find a key, because the data comes with an identifier for e
     </li>
   ))}
 </ul>
-~~~~~~~
+```
 
 Usually, using an index should be avoided though, because the index is nothing but the position of the item. So it removes the message from the console, but it [comes with the same bugs](https://www.robinwieruch.de/react-list-key/) whenever the order of the items changes (e.g. re-ordering, adding, or removing items). If the list never changes its order in any way, using the index is fine.
 
 So far, we are only displaying the `title` of each item. Go ahead and render the item's `url`, `author`, `num_comments`, and `points` as well. In the special case of the `url`, use an HTML anchor element (read: `<a>` tag) that surrounds the `title`. Try it yourself! The following solution will show you how the book implements this to be prepared for the next sections:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{9-16}
+// src/App.jsx
 function App() {
   return (
     <div>
@@ -176,7 +168,6 @@ function App() {
 
       <ul>
         {list.map((item) => (
-# leanpub-start-insert
           <li key={item.objectID}>
             <span>
               <a href={item.url}>{item.title}</a>
@@ -185,26 +176,23 @@ function App() {
             <span>{item.num_comments}</span>
             <span>{item.points}</span>
           </li>
-# leanpub-end-insert
         ))}
       </ul>
     </div>
   );
 }
-~~~~~~~
+```
 
 Within the `map()` method, we have access to each object and its properties. The `url` property of each item is used as the `href` attribute for the anchor element. So JavaScript in JSX can not only be used to display values, but also to assign HTML attributes dynamically. In this case, there are no quotes around the curly braces.
 
 If you check your browser now, the first item reads "ReactJordan Walke34". You did nothing wrong: JSX ignores the line breaks between the elements, so there is no space between the 3 comments and the 4 points. We will style the application later, but until then we need at least a gap between these values. So let's add our first bit of CSS to the empty *src/index.css* file:
 
-{title="src/index.css",lang="css"}
-~~~~~~~
-# leanpub-start-insert
+```css{2-4}
+// src/index.css
 span {
   margin-right: 10px;
 }
-# leanpub-end-insert
-~~~~~~~
+```
 
 Now the values are easier to read. The file gets imported in *src/main.jsx*, so you don't need to do anything else. That's all the CSS we need for now.
 

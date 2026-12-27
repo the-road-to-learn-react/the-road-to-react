@@ -4,22 +4,21 @@ So far, we've covered the two most popular hooks in React: useState and useEffec
 
 We will use the two hooks that we already know to create a new custom hook called `useStorageState`, which keeps the component's state in sync with the browser's local storage. In our App component, we want to use it the same way as React's useState Hook. It should take an initial state and return the current state and a state updater function. The only difference is that it takes care of the local storage under the hood:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 // with React's hook
 const [searchTerm, setSearchTerm] = useState('React');
 
 // with our custom hook
 const [searchTerm, setSearchTerm] = useStorageState('React');
-~~~~~~~
+```
 
 Let's write the hook first and use it afterward. A custom hook is just a function, so we can define it above the App component. Copy the `useState` and `useEffect` hooks from the App component into it. Then replace the fixed `'React'` with an argument called `initialState`, and return the two values that the App component needs:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{4-14}
+// src/App.jsx
 import { useEffect, useState } from 'react';
 
-# leanpub-start-insert
 function useStorageState(initialState) {
   const [searchTerm, setSearchTerm] = useState(
     localStorage.getItem('search') ?? initialState
@@ -31,23 +30,20 @@ function useStorageState(initialState) {
 
   return [searchTerm, setSearchTerm];
 }
-# leanpub-end-insert
 
 function App() {
   ...
 }
-~~~~~~~
+```
 
 Nothing has changed in the browser, because we don't use our hook yet. So next, use it in the App component. The new line replaces the `useState` hook with the `localStorage.getItem()` in it. The whole `useEffect` hook gets deleted in the App component too, because both live in our custom hook now:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5}
+// src/App.jsx
 function App() {
   const stories = [ ... ];
 
-# leanpub-start-insert
   const [searchTerm, setSearchTerm] = useStorageState('React');
-# leanpub-end-insert
 
   const handleSearch = (event) => {
     setSearchTerm(event.target.value);
@@ -55,7 +51,7 @@ function App() {
 
   ...
 }
-~~~~~~~
+```
 
 The application should work the same way as before. If you see a blank page and `useStorageState is not a function or its return value is not iterable` in the browser's console, the custom hook doesn't return the array.
 
@@ -65,43 +61,33 @@ The first convention is more than a matter of taste, because there are rules for
 
 Another goal of a custom hook should be reusability. At the moment, all the names in our hook are about the search, even though it could store any other text for us as well. So let's rename `searchTerm` to `value` and `setSearchTerm` to `setValue` within the custom hook:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{3,8-11}
+// src/App.jsx
 function useStorageState(initialState) {
-# leanpub-start-insert
   const [value, setValue] = useState(
-# leanpub-end-insert
     localStorage.getItem('search') ?? initialState
   );
 
   useEffect(() => {
-# leanpub-start-insert
     localStorage.setItem('search', value);
   }, [value]);
 
   return [value, setValue];
-# leanpub-end-insert
 }
-~~~~~~~
+```
 
 There is still one problem with this custom hook: It always uses `'search'` as the key for the local storage. If we used the hook a second time in our application (e.g. for another input field), both hooks would read and write the same entry, so they would overwrite each other's values. To fix this, we have to pass in the key from the outside as well. Change the hook and its usage in the App component together before you save the file:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2,4,8-9,17-20}
+// src/App.jsx
 function useStorageState(key, initialState) {
-# leanpub-end-insert
   const [value, setValue] = useState(
-# leanpub-start-insert
     localStorage.getItem(key) ?? initialState
-# leanpub-end-insert
   );
 
   useEffect(() => {
-# leanpub-start-insert
     localStorage.setItem(key, value);
   }, [value, key]);
-# leanpub-end-insert
 
   return [value, setValue];
 }
@@ -109,16 +95,14 @@ function useStorageState(key, initialState) {
 function App() {
   ...
 
-# leanpub-start-insert
   const [searchTerm, setSearchTerm] = useStorageState(
     'search',
     'React'
   );
-# leanpub-end-insert
 
   ...
 }
-~~~~~~~
+```
 
 If you forget the App component, its `'React'` becomes the key, and there is no initial state anymore. You will see a blank page and `Cannot read properties of undefined (reading 'toLowerCase')` in the console. The message points to our filter, but the mistake is in the call of the hook.
 

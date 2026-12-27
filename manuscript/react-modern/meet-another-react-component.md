@@ -2,13 +2,12 @@
 
 Components are the foundation of every React application. With a growing React project, you will get more and more components to manage. Each component encapsulates a piece of functionality (e.g. rendering a list of items). So far we've only been using the App component. In the long run, this one component would become very large and difficult to understand. So instead of making one component larger and more complex over time, we'll split it into multiple components. Therefore, we'll start with a new List component which extracts the list from the App component. Copy the whole `<ul>` element with everything in it from the App component to a new function between the App component and the last line of the file:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6-21}
+// src/App.jsx
 const list = [ ... ];
 
 function App() { ... }
 
-# leanpub-start-insert
 function List() {
   return (
     <ul>
@@ -25,15 +24,14 @@ function List() {
     </ul>
   );
 }
-# leanpub-end-insert
 
 export default App;
-~~~~~~~
+```
 
 Nothing changes in the browser yet, because nobody uses the new List component. In the App component, delete the `<ul>` element with everything in it and use the List component in its place:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{12}
+// src/App.jsx
 function App() {
   return (
     <div>
@@ -44,28 +42,24 @@ function App() {
 
       <hr />
 
-# leanpub-start-insert
       <List />
-# leanpub-end-insert
     </div>
   );
 }
-~~~~~~~
+```
 
 The browser should show the same list as before. You've just created your first React component on your own. It's used like an HTML element, but its name starts with a capital letter. That's how React knows the difference: If you use `<list />` instead, React assumes that it's an HTML element, your list disappears, and there will be a message about it in the browser's developer tools.
 
 With this example in mind, we can see how each component takes care of one task in a larger React project. Extracting a component is something that you will do very often as a React developer, because components tend to grow in size and complexity. Go ahead and extract the label and input elements from the App component into their own Search component. The following code snippet shows how the book would solve this task. Again, the elements are deleted from the App component:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{7,16-23}
+// src/App.jsx
 function App() {
   return (
     <div>
       <h1>My Hacker Stories</h1>
 
-# leanpub-start-insert
       <Search />
-# leanpub-end-insert
 
       <hr />
 
@@ -74,7 +68,6 @@ function App() {
   );
 }
 
-# leanpub-start-insert
 function Search() {
   return (
     <div>
@@ -83,10 +76,9 @@ function Search() {
     </div>
   );
 }
-# leanpub-end-insert
 
 function List() { ... }
-~~~~~~~
+```
 
 Did you see an error message which says `Adjacent JSX elements must be wrapped in an enclosing tag`? A component has to return one outermost element. For the List component that's the `<ul>` element, but in the Search component there are two elements next to each other. That's why the book wraps them in a `<div>` element. The error message suggests something else, a so-called fragment, which we will get to know in a later section.
 

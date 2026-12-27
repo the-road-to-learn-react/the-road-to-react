@@ -6,8 +6,8 @@ Usually, the data of a React application comes from a remote server. It takes so
 
 JavaScript doesn't stop and wait for something that takes time. It starts the task, continues with the next line, and comes back once the task is done. This is called **asynchronous**. The tool for it is a **promise**: an object that stands for a value which will arrive later. If you haven't worked with promises before, take your time for the following example, because all the next sections build on it. You can copy it into the *Console* tab of your browser's developer tools and press enter. The first time, the browser may ask you to allow pasting:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const promise = new Promise((resolve) => {
   setTimeout(() => resolve('Hello'), 2000);
 });
@@ -20,7 +20,7 @@ console.log('I am first');
 
 // I am first
 // (two seconds later) Hello
-~~~~~~~
+```
 
 There are two sides to a promise. The first part creates it: We pass a function to `new Promise()`. JavaScript runs this function right away and hands it one argument called `resolve`. This is a function too, and we call it with the value as soon as we have it. Here this happens after two seconds, because `setTimeout()` calls a function after the given number of milliseconds. We say that the promise **resolves** then.
 
@@ -28,29 +28,26 @@ The second part uses the promise: The `then()` method takes a function which run
 
 Now let's use a promise in our application. Below the `initialStories`, add a function which returns a promise. For now, it resolves with our stories right away, without any delay:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{4-8}
+// src/App.jsx
 const initialStories = [ ... ];
 
-# leanpub-start-insert
 function getAsyncStories() {
   return new Promise((resolve) =>
     resolve({ data: { stories: initialStories } })
   );
 }
-# leanpub-end-insert
-~~~~~~~
+```
 
 You may be wondering why the stories are wrapped in two objects. A remote API usually doesn't answer with just a list, but with an object that has the list somewhere in it. So we do the same with our sample data.
 
 In the App component, use an empty array instead of the `initialStories` as the initial state, because there are no stories at the beginning anymore. Then get the stories from the promise in a new `useEffect` hook, because requesting data is a side-effect:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5-11}
+// src/App.jsx
 function App() {
   ...
 
-# leanpub-start-insert
   const [stories, setStories] = useState([]);
 
   useEffect(() => {
@@ -58,29 +55,26 @@ function App() {
       setStories(result.data.stories);
     });
   }, []);
-# leanpub-end-insert
 
   ...
 }
-~~~~~~~
+```
 
 The `getAsyncStories` function gives us the promise and not the stories, so we need `then()` to get to them. Due to the empty dependency array, the effect only runs after the initial rendering. Just a reminder: While you are developing, Strict Mode runs it a second time. In our case, it sets the same stories twice, which doesn't do any harm.
 
 Even though the data arrives asynchronously now, you will not see a difference when you reload the page, because it's there almost immediately. Let's change this with a more realistic delay, because every request to a remote API takes some time. As in the first example, resolve the promise after two seconds:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{4-7}
+// src/App.jsx
 function getAsyncStories() {
   return new Promise((resolve) =>
-# leanpub-start-insert
     setTimeout(
       () => resolve({ data: { stories: initialStories } }),
       2000
     )
-# leanpub-end-insert
   );
 }
-~~~~~~~
+```
 
 Don't forget the arrow function around `resolve()`. It's the same mistake as with `onChange={handleChange()}`: Without the arrow function, you call `resolve()` yourself right away, and the stories show up without any delay.
 

@@ -8,19 +8,15 @@ We will move the `useState` hook from the Search component to the App component,
 
 The following implementation demonstrates the first part of it. In the App component, the state updater function replaces the `console.log()`. In the Search component, there is more to delete than to add: The line with the `useState` hook, the whole `handleChange` function, and the paragraph with "Searching for ..." go away:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{5,8,28}
+// src/App.jsx
 function App() {
   const stories = [ ... ];
 
-# leanpub-start-insert
   const [searchTerm, setSearchTerm] = useState('');
-# leanpub-end-insert
 
   const handleSearch = (event) => {
-# leanpub-start-insert
     setSearchTerm(event.target.value);
-# leanpub-end-insert
   };
 
   return (
@@ -40,13 +36,11 @@ function Search(props) {
   return (
     <div>
       <label htmlFor="search">Search: </label>
-# leanpub-start-insert
       <input id="search" type="text" onChange={props.onSearch} />
-# leanpub-end-insert
     </div>
   );
 }
-~~~~~~~
+```
 
 If you type into the input field now, you will not see any change on the page. That's fine for the moment, because we don't use the new state yet. The linter tells you the same if you run it: `Variable 'searchTerm' is declared but never used. Unused variables should start with a '_'.` Don't rename the variable though, because we will need it in a moment. However, if you see a blank page, and the console says `searchTerm is not defined`, the paragraph with "Searching for ..." is still there in your Search component.
 
@@ -58,8 +52,8 @@ Rule of thumb: Manage state in a place where all components which depend on it c
 
 Finally, by managing the search state in the App component, we can filter the `stories` with the stateful `searchTerm` before passing them as the `list` prop to the List component. The [JavaScript array's built-in filter method](https://mzl.la/3BYFAOR) is used to create a new filtered array. It takes a function as an argument, which receives each item in the array and returns `true` or `false`. If the function returns `true`, meaning the condition is met, the item stays in the newly created array. If the function returns `false`, it's left out:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const words = [
   'spray',
   'limit',
@@ -73,12 +67,12 @@ const filteredWords = words.filter((word) => word.length > 6);
 
 console.log(filteredWords);
 // ["exuberant", "destruction", "present"]
-~~~~~~~
+```
 
 Try it yourself with the `stories` and the `searchTerm` before consulting the following implementation. A variable can only be used below the line where it is declared, so filter the `stories` somewhere below the `useState` line. Otherwise you will see a blank page, and the console says `Cannot access 'searchTerm' before initialization`:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{11-13,23}
+// src/App.jsx
 function App() {
   const stories = [ ... ];
 
@@ -88,11 +82,9 @@ function App() {
     setSearchTerm(event.target.value);
   };
 
-# leanpub-start-insert
   const searchedStories = stories.filter((story) =>
     story.title.includes(searchTerm)
   );
-# leanpub-end-insert
 
   return (
     <div>
@@ -102,13 +94,11 @@ function App() {
 
       <hr />
 
-# leanpub-start-insert
       <List list={searchedStories} />
-# leanpub-end-insert
     </div>
   );
 }
-~~~~~~~
+```
 
 Here, the string's built-in `includes()` method checks whether the `searchTerm` is part of the story's `title`. An empty string is part of every string, so you see both stories before you type anything.
 
@@ -118,28 +108,24 @@ Notice that `searchedStories` is a normal variable and not state. The App compon
 
 What's not working very well yet: The `filter()` method checks whether the `searchTerm` is part of the `title` property of each story, but it's case-sensitive. If we search for "react", the "React" story isn't found. Try to fix this problem yourself by making the `filter()` method's condition case-insensitive with the pure force of JavaScript. The following code snippet shows you how to achieve it by lowercasing the `searchTerm` and the `title` of the story:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6}
+// src/App.jsx
 function App() {
   ...
 
   const searchedStories = stories.filter((story) =>
-# leanpub-start-insert
     story.title.toLowerCase().includes(searchTerm.toLowerCase())
-# leanpub-end-insert
   );
 
   ...
 }
-~~~~~~~
+```
 
 Now you should be able to search for "eact", "React", or "react" and see one of the two stories. Congratulations, you have just added the first real interactive feature to your application. It uses state to derive a filtered list of stories, and props to pass a callback handler to the Search component. The next drawing shows all the steps from the key press to the filtered list:
 
 ![](images/state-where.png)
 
 Knowing where to put state turns out to be an important skill in every React developer's career, so come back to the rule of thumb from above whenever you are not sure.
-
-{pagebreak}
 
 ### Exercises:
 

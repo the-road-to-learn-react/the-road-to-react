@@ -6,9 +6,8 @@ The *src/App.jsx* file will be our focus throughout this book, unless otherwise 
 
 Let's start by reducing the component to a more lightweight version, so that you can get started without too much distracting [boilerplate code](https://bit.ly/3lZzckS). Delete everything in the *src/App.jsx* file and type the following lines instead:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2-10}
+// src/App.jsx
 function App() {
   return (
     <div>
@@ -18,8 +17,7 @@ function App() {
 }
 
 export default App;
-# leanpub-end-insert
-~~~~~~~
+```
 
 By the way, you may have noticed that the code from Vite doesn't use semicolons at the end of a line. The book uses them in the files that we write ourselves. JavaScript accepts both.
 
@@ -40,8 +38,8 @@ The last line of the file, `export default App`, is JavaScript as well. It makes
 
 Like any other JavaScript function, a function component can have implementation details between the first line of the function and the return statement. You will see this in action many times throughout this book:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 function App() {
   // you can do something in between
 
@@ -51,7 +49,7 @@ function App() {
     </div>
   );
 }
-~~~~~~~
+```
 
 You may have noticed that we never call the `App` function ourselves. That's the job of React. When React calls the function of a component to find out what should be displayed in the browser, we say that the component **renders**. This happens for the first time when the application starts (read: initial rendering, sometimes called first render), but also whenever something changes and the component may have to display something different (read: re-rendering). So keep in mind that everything in the function runs again with every rendering. We will learn more about this later too.
 

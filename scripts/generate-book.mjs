@@ -7,7 +7,6 @@ import { mkdirSync, mkdtempSync, readFileSync, utimesSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { readBook } from './leanpub.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CMYK = '/System/Library/ColorSync/Profiles/Generic CMYK Profile.icc';
@@ -64,6 +63,8 @@ function parseRanges(ranges = '') {
 const escapeHtml = (text) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
+// A code block starts with its language and its highlighted lines, and the first
+// line is the title, e.g. ```javascript{2,5-7} and then // src/App.jsx.
 // Every code block is there twice: once for the PDF (Typst) and once for the
 // EPUB (HTML). Pandoc only takes the one that fits the format.
 function convertCodeBlock(match, language, ranges, title, code) {
@@ -103,7 +104,17 @@ function convertImage(match, name) {
   return `![${title}](manuscript/images/${name}.png "${description}")`;
 }
 
-const { frontmatter, mainmatter } = readBook('manuscript');
+// Book.txt lists the files in their order: first the front matter with the
+// foreword, then everything after {mainmatter}
+const [frontmatter, mainmatter] = readFileSync('manuscript/Book.txt', 'utf8')
+  .split('{mainmatter}')
+  .map((part) =>
+    part
+      .split('\n')
+      .filter((line) => line.endsWith('.md'))
+      .map((name) => readFileSync(join('manuscript', name), 'utf8'))
+      .join('\n\n')
+  );
 
 const markdown = [frontmatter, '```{=typst}\n#show: mainmatter\n```', mainmatter]
   .join('\n\n')

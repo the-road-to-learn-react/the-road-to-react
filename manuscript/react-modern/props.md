@@ -4,10 +4,9 @@ Currently, we are using the `list` as a global variable in our project. At the b
 
 Before using props for the first time, we'll move the `list` from the global scope into the App component and give it a more self-descriptive name: `stories`. In the JSX section, we said that a variable which doesn't need anything from within the component should be defined outside of it. We make an exception for the `stories`, because they will change later (e.g. when a user removes one of them), and everything that changes has to be managed in a component. So delete the `list` above the App component and declare the `stories` between the App component's function signature (read: the first line of the function) and its return statement. Next, we'll use **React props** to pass the `stories` to the List component:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{3-20,30}
+// src/App.jsx
 function App() {
-# leanpub-start-insert
   const stories = [
     {
       title: 'React',
@@ -26,7 +25,6 @@ function App() {
       objectID: 1,
     },
   ];
-# leanpub-end-insert
 
   return (
     <div>
@@ -36,28 +34,22 @@ function App() {
 
       <hr />
 
-# leanpub-start-insert
       <List list={stories} />
-# leanpub-end-insert
     </div>
   );
 }
-~~~~~~~
+```
 
 The variable is called `stories` in the App component, but we assign it to an attribute called `list` when we use the List component. So the List component will receive it under the name `list`. This looks like an HTML attribute, but because List is our own component, we are free to choose the name.
 
 If you check your browser now, you will see a blank page, and the *Console* tab in the browser's developer tools says `list is not defined`. That's expected, because the List component still uses the global `list` which isn't there anymore. The next step fixes it: Try to retrieve the `list` in the List component yourself by introducing a parameter in its function signature. If you find the solution yourself, congratulations on passing your first information from one component to another. If not, the following code snippet shows how it works:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2,5}
+// src/App.jsx
 function List(props) {
-# leanpub-end-insert
   return (
     <ul>
-# leanpub-start-insert
       {props.list.map((item) => (
-# leanpub-end-insert
         <li key={item.objectID}>
           ...
         </li>
@@ -65,7 +57,7 @@ function List(props) {
     </ul>
   );
 }
-~~~~~~~
+```
 
 Everything that we pass from a parent component to a child component via the attributes in JSX can be accessed in the child component. The child component receives one parameter (`props`) in its function signature. It's an object which includes all the passed attributes as properties (short: props). That's why we have to write `props.list` here. If you name the parameter `list` instead, you get the whole object under this name, and the console says `list.map is not a function`. And if it says `Cannot read properties of undefined (reading 'map')`, the names on both sides don't match, for example `stories={stories}` in the App component and `props.list` in the List component.
 
@@ -75,21 +67,18 @@ Another use case for React props is the List component and its potential child c
 
 Before you check the following solution, try it yourself: Extract an Item component from the List component and pass each `item` in the `map()` method's callback function to this new component. If you don't come up with a solution yourself after some time, check out how the book implements it. The whole `<li>` element moves from the List component to the Item component:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6,12-23}
+// src/App.jsx
 function List(props) {
   return (
     <ul>
       {props.list.map((item) => (
-# leanpub-start-insert
         <Item key={item.objectID} item={item} />
-# leanpub-end-insert
       ))}
     </ul>
   );
 }
 
-# leanpub-start-insert
 function Item(props) {
   return (
     <li>
@@ -102,8 +91,7 @@ function Item(props) {
     </li>
   );
 }
-# leanpub-end-insert
-~~~~~~~
+```
 
 Don't forget the `key` which we introduced in an earlier section. It belongs to the `<Item />` element and not to the `<li>` element in the Item component, because the `<Item />` element is what we return for each item in the `map()` method.
 

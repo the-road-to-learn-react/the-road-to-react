@@ -8,8 +8,8 @@ The first one of them, props destructuring, is used in almost every React applic
 
 React props are just a JavaScript object, otherwise we couldn't access `props.list` or `props.onSearch` in our React components. Since `props` is an object which just passes information from one component to another component, we can apply a couple of JavaScript tricks to it. For example, consider how we usually access an object's properties:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const user = {
   firstName: 'Robin',
   lastName: 'Wieruch',
@@ -17,25 +17,23 @@ const user = {
 
 const firstName = user.firstName;
 const lastName = user.lastName;
-~~~~~~~
+```
 
 With modern [JavaScript object destructuring](https://mzl.la/30KbXTC), one line can replace the last two lines:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const { firstName, lastName } = user;
-~~~~~~~
+```
 
 We have already seen the same for an array with the `useState` hook. With an array, the order of the entries decides, so we can choose the names. With an object, we use the names of its properties in curly braces.
 
 If we need to access multiple properties of an object, using one line of code instead of multiple lines is often simpler and more elegant. That's why object destructuring is already widely used in JavaScript. Before you read the following code, try to transfer this knowledge to the React props in our Search component yourself:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{3,11-12}
+// src/App.jsx
 function Search(props) {
-# leanpub-start-insert
   const { search, onSearch } = props;
-# leanpub-end-insert
 
   return (
     <div>
@@ -43,23 +41,19 @@ function Search(props) {
       <input
         id="search"
         type="text"
-# leanpub-start-insert
         value={search}
         onChange={onSearch}
-# leanpub-end-insert
       />
     </div>
   );
 }
-~~~~~~~
+```
 
 That's a basic destructuring of the `props` object in a React component, so that the object's properties can be used conveniently in the component. We can take this one step further by destructuring the `props` object right away in the function signature of our component. The line that we have just added goes away again:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2}
+// src/App.jsx
 function Search({ search, onSearch }) {
-# leanpub-end-insert
   return (
     <div>
       <label htmlFor="search">Search: </label>
@@ -72,47 +66,37 @@ function Search({ search, onSearch }) {
     </div>
   );
 }
-~~~~~~~
+```
 
 Don't forget the curly braces in the function signature. A component receives only one parameter, the `props` object, and the curly braces take it apart. If you write `Search(search, onSearch)` instead, `search` is the whole `props` object, and you will see `[object Object]` in the input field.
 
 We rarely need the `props` object itself in a component, but rather the information that is contained in it. By destructuring the `props` object right away in the component's function signature, we can conveniently access all information without dealing with its `props` container. The List and Item components can perform the same props destructuring:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
-# leanpub-start-insert
+```javascript{2,5,12,16,18-20}
+// src/App.jsx
 function List({ list }) {
-# leanpub-end-insert
   return (
     <ul>
-# leanpub-start-insert
       {list.map((item) => (
-# leanpub-end-insert
         <Item key={item.objectID} item={item} />
       ))}
     </ul>
   );
 }
 
-# leanpub-start-insert
 function Item({ item }) {
-# leanpub-end-insert
   return (
     <li>
       <span>
-# leanpub-start-insert
         <a href={item.url}>{item.title}</a>
-# leanpub-end-insert
       </span>
-# leanpub-start-insert
       <span>{item.author}</span>
       <span>{item.num_comments}</span>
       <span>{item.points}</span>
-# leanpub-end-insert
     </li>
   );
 }
-~~~~~~~
+```
 
 This is the most important part of this section, and it's the version that we will continue to use. As a rule of thumb: Almost always use object destructuring for props in a function component's function signature, because props are rarely used themselves. Your application works the same as before, and there should be no `props.` left in it.
 
@@ -120,8 +104,8 @@ This is the most important part of this section, and it's the version that we wi
 
 We have changed the same file in many small steps by now, so here is the complete *src/App.jsx* file at this point. If your application doesn't work as expected, compare your file with it before you continue:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript
+// src/App.jsx
 import { useState } from 'react';
 
 function App() {
@@ -205,7 +189,7 @@ function Item({ item }) {
 }
 
 export default App;
-~~~~~~~
+```
 
 The rest of this section is optional, and the application stays as printed here. You can skip it, do the exercises, and go on with React Side-Effects, because no later section depends on it. If you want to learn more about JavaScript objects in React, the next two parts show you two variations of the List and Item components. Just read them, or try them out and undo them afterward.
 
@@ -213,8 +197,8 @@ The rest of this section is optional, and the application stays as printed here.
 
 The `item` in the Item component is a JavaScript object, just like the `props` from before. The Item component doesn't use the object itself either, but only its properties. So we could destructure it as well, right where we destructure the `props`. This is called *nested destructuring*. First, an object in an object without destructuring:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const user = {
   firstName: 'Robin',
   pet: {
@@ -227,12 +211,12 @@ const name = user.pet.name;
 
 console.log(firstName + ' has a pet called ' + name);
 // "Robin has a pet called Trixi"
-~~~~~~~
+```
 
 And second, the same with nested object destructuring in place of the two lines for `firstName` and `name`:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const {
   firstName,
   pet: {
@@ -242,7 +226,7 @@ const {
 
 console.log(firstName + ' has a pet called ' + name);
 // "Robin has a pet called Trixi"
-~~~~~~~
+```
 
 In the Item component (variation 1), the function signature would become `function Item({ item: { title, url, author, num_comments, points } })`, and the elements could use `{title}` instead of `{item.title}`. However, this introduces lots of clutter in the function signature. While it's not the most readable option here, it can be useful in other scenarios.
 
@@ -250,8 +234,8 @@ In the Item component (variation 1), the function signature would become `functi
 
 Let's take another approach with JavaScript's spread and rest operators. In order to prepare for it, we start with the following variation. Rather than passing the item as an object from List to Item component, we are passing every property of the `item` object:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript{11-15,22}
+// Code Playground
 // Variation 2: Spread and Rest Operators
 // Step 1
 
@@ -261,22 +245,18 @@ function List({ list }) {
       {list.map((item) => (
         <Item
           key={item.objectID}
-# leanpub-start-insert
           title={item.title}
           url={item.url}
           author={item.author}
           num_comments={item.num_comments}
           points={item.points}
-# leanpub-end-insert
         />
       ))}
     </ul>
   );
 }
 
-# leanpub-start-insert
 function Item({ title, url, author, num_comments, points }) {
-# leanpub-end-insert
   return (
     <li>
       <span>
@@ -288,12 +268,12 @@ function Item({ title, url, author, num_comments, points }) {
     </li>
   );
 }
-~~~~~~~
+```
 
 Now, even though the Item component's function signature is more concise, the clutter ended up in the List component instead, because every property is passed to the Item component individually. We can improve this approach using [JavaScript's spread operator](https://mzl.la/3jetIkn). The three dots are real JavaScript here, and not the placeholder that this book uses for code that didn't change:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const profile = {
   firstName: 'Robin',
   lastName: 'Wieruch',
@@ -318,12 +298,12 @@ console.log(user);
 //   country: "Germany",
 //   city: "Berlin"
 // }
-~~~~~~~
+```
 
 JavaScript's spread operator allows us to literally spread all key/value pairs of an object to another object. This can also be done in React's JSX. Instead of passing each property one at a time via props from List to Item component as before, we can use JavaScript's spread operator to pass all the object's key/value pairs as attribute/value pairs to a JSX element. The Item component stays the same as in the first step:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript{9}
+// Code Playground
 // Variation 2: Spread and Rest Operators
 // Step 2
 
@@ -331,19 +311,17 @@ function List({ list }) {
   return (
     <ul>
       {list.map((item) => (
-# leanpub-start-insert
         <Item key={item.objectID} {...item} />
-# leanpub-end-insert
       ))}
     </ul>
   );
 }
-~~~~~~~
+```
 
 This refactoring made the process of passing the information from List to Item component more concise. Finally, we'll use JavaScript's rest operator as the icing on the cake. It is always the last part of an object destructuring and collects all the properties that are left:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 const user = {
   id: '1',
   firstName: 'Robin',
@@ -363,29 +341,27 @@ console.log(userWithoutAddress);
 
 console.log(city);
 // "Berlin"
-~~~~~~~
+```
 
 Even though both have the same syntax (three dots), the rest operator shouldn't be confused with the spread operator. The rest operator is used where an object is taken apart, so on the left side of an assignment or in a function signature. The spread operator is used where something new is created, so on the right side of an assignment or in JSX.
 
 Now the rest operator can be used in our List component to separate the `objectID` from the item, because the `objectID` is only used as a `key` and isn't used in the Item component. Only the remaining (read: rest) item gets spread as attribute/value pairs into the Item component (as before):
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript{8-9}
+// Code Playground
 // Variation 2: Spread and Rest Operators
 // Final Step
 
 function List({ list }) {
   return (
     <ul>
-# leanpub-start-insert
       {list.map(({ objectID, ...item }) => (
         <Item key={objectID} {...item} />
-# leanpub-end-insert
       ))}
     </ul>
   );
 }
-~~~~~~~
+```
 
 While this final variation is very concise, it comes with advanced JavaScript features that may be unknown to some. That's why we will not use it in the next sections. Our version with `item={item}` may not be the most concise, but it is the easiest to understand. Variation 1 with its nested destructuring didn't add much benefit, and variation 2 added too many advanced JavaScript features (spread operator, rest operator) which are not familiar to everyone. All these variations have their pros and cons. When refactoring a component, always aim for readability, especially when working in a team of people, and make sure everyone is using a common React code style.
 

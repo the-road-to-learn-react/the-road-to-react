@@ -20,11 +20,11 @@ When you install Node, you get npm (node package manager) with it. We'll use npm
 
 On the Node website, choose the version that is marked as LTS (long-term support). At the time of writing, this is Node 26. After the installation, open a new command line and verify the versions of Node and npm:
 
-{title="Command Line",lang="text"}
-~~~~~~~
+```text
+// Command Line
 node --version
 npm --version
-~~~~~~~
+```
 
 Each command should output a version number, for example `v26.15.1` for Node and `11.21.3` for npm. If you don't see a version number, you need to install Node first. If you have already installed Node, make sure that it's either Node 26 or Node 24 (24.15 or newer), because some of the tools that we'll use later in this book need a recent version.
 

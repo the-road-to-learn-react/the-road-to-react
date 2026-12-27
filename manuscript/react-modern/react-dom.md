@@ -2,8 +2,8 @@
 
 In the last sections, we defined the List component (e.g. `function List() { ... }`) and used it (e.g. `<List />`). There are different words for both. The function is the **component declaration**, and you write it only *once*. What you use in JSX, `<List />`, is a React **element**. For each element, React creates an **instance** of the component (read: the component gets instantiated). So with *one* declaration you can have *multiple* instances:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 // declaration of the App component
 function App() {
   return (
@@ -18,14 +18,14 @@ function App() {
 
 // declaration of the List component
 function List() { ... }
-~~~~~~~
+```
 
 It works the same way for HTML elements: You can use as many `<li>` elements as you want. However, at the very beginning we started with the declaration of the App component, yet never came across its instantiation. It must be somewhere, otherwise the App component and all of its descendant components (read: all the components below it) in the component hierarchy would not render.
 
 Open the *src/main.jsx* file to see the App component's instantiation with the `<App />` element. We don't need to change anything there. The file may differ a bit from your file, but the following snippet shows all the essential aspects of it:
 
-{title="src/main.jsx",lang="javascript"}
-~~~~~~~
+```javascript
+// src/main.jsx
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
@@ -36,7 +36,7 @@ createRoot(document.getElementById('root')).render(
     <App />
   </StrictMode>,
 )
-~~~~~~~
+```
 
 There are two libraries imported at the beginning of the file: `react` and `react-dom`. While React is used for the day-to-day business of a React developer, React DOM is usually used once in a React application to connect React to the native HTML world. DOM (Document Object Model) is the name for the HTML elements of a page as the browser makes them available to JavaScript. Below the libraries, the file imports our CSS file and the App component.
 
@@ -50,8 +50,8 @@ The App component is wrapped in another component called `StrictMode`. It comes 
 
 By the way, you don't have to pass the App component to the `render()` method. It takes any other JSX too:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 import { createRoot } from 'react-dom/client'
 
 const title = 'React'
@@ -59,7 +59,7 @@ const title = 'React'
 createRoot(document.getElementById('root')).render(
   <h1>Hello {title}</h1>,
 )
-~~~~~~~
+```
 
 So React DOM is everything that's needed to integrate React into any website which uses HTML. If you start a React application from scratch, there is usually only one `createRoot()` call in your application. However, if you happen to work on a legacy application that used something other than React before, you may see multiple `createRoot()` calls, because only certain areas of the application are powered by React.
 

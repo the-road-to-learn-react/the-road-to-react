@@ -15,8 +15,8 @@ A **server-side search**, on the other hand, sends the search term to the server
 
 There are not many steps involved to get from a client-side to a server-side search. First, delete the `searchedStories` with its `filter()` from the App component, because we will receive the stories filtered by the search term from the API. Pass the stories from the state to the List component instead:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{12}
+// src/App.jsx
 function App() {
   ...
 
@@ -27,32 +27,26 @@ function App() {
       {stories.isLoading ? (
         <p>Loading ...</p>
       ) : (
-# leanpub-start-insert
         <List list={stories.data} onRemoveItem={handleRemoveStory} />
-# leanpub-end-insert
       )}
     </div>
   );
 }
-~~~~~~~
+```
 
 At this point, the search doesn't do anything anymore. Second, instead of using the fixed search term `react`, use the actual `searchTerm` from the state for the request. If the `searchTerm` is an empty string, there is nothing to search for, so we leave the function early and don't send a request:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{6,10}
+// src/App.jsx
 function App() {
   ...
 
   useEffect(() => {
-# leanpub-start-insert
     if (!searchTerm) return;
-# leanpub-end-insert
 
     dispatchStories({ type: 'STORIES_FETCH_INIT' });
 
-# leanpub-start-insert
     fetch(`${API_ENDPOINT}${searchTerm}`)
-# leanpub-end-insert
       .then((response) => {
         ...
       })
@@ -66,14 +60,14 @@ function App() {
 
   ...
 }
-~~~~~~~
+```
 
 Type another search term into the input field. Nothing happens, but if you reload the page, you will see the stories for this term. So there is one crucial piece missing. Can you spot it? If you can't, run `npm run lint` on the command line, which gives you a hint: `React Hook useEffect has a missing dependency: 'searchTerm'`.
 
 The dependency array of our effect is still empty, so the effect only runs after the initial rendering. It uses the `searchTerm`, but it doesn't care when the `searchTerm` changes. If we want to run the side-effect also when the `searchTerm` changes, we have to include it in the dependency array:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{20}
+// src/App.jsx
 function App() {
   ...
 
@@ -92,13 +86,11 @@ function App() {
       .catch((error) => {
         ...
       });
-# leanpub-start-insert
   }, [searchTerm]);
-# leanpub-end-insert
 
   ...
 }
-~~~~~~~
+```
 
 If React logs an error about the size of this array after you have saved the file, reload the page. You may know this one from the exercises about side-effects. Now every time a user types into the input field, the `searchTerm` changes, the effect runs, and we get the matching stories from the API. We've changed the client-side search to a server-side search.
 
@@ -108,19 +100,19 @@ And what happens if a request fails? You will see "Something went wrong ...", bu
 
 There is one more thing that you will only notice with certain search terms. Search for `C#` and have a look at the stories. They don't have anything to do with C#. The problem is the `#`, because some characters have a special meaning in a URL. Everything after a `#` never reaches the server, so the API only receives the `C`. The same goes for the `&`, which separates two parameters like `tags` and `query`. JavaScript's built-in [encodeURIComponent()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent) function replaces such characters with a code that is allowed in a URL:
 
-{title="Code Playground",lang="javascript"}
-~~~~~~~
+```javascript
+// Code Playground
 console.log(encodeURIComponent('C#'));
 // C%23
 
 console.log(encodeURIComponent('AT&T'));
 // AT%26T
-~~~~~~~
+```
 
 As a rule of thumb: Always use this function when you put something into a URL that comes from a user. In our case that's the `searchTerm`:
 
-{title="src/App.jsx",lang="javascript"}
-~~~~~~~
+```javascript{10}
+// src/App.jsx
 function App() {
   ...
 
@@ -129,9 +121,7 @@ function App() {
 
     dispatchStories({ type: 'STORIES_FETCH_INIT' });
 
-# leanpub-start-insert
     fetch(`${API_ENDPOINT}${encodeURIComponent(searchTerm)}`)
-# leanpub-end-insert
       .then((response) => {
         ...
       })
@@ -145,7 +135,7 @@ function App() {
 
   ...
 }
-~~~~~~~
+```
 
 The feature works, but it isn't perfect yet. If you type quickly, there are several requests on their way at the same time, and there is no guarantee that their responses arrive in the same order. In the following drawing, a user has already typed "Re" (1) and adds a "d" (2). The response for "Red" is fast and shows up in the list (3). The response for "Re" is slow and arrives afterward (4), so it replaces the newer stories:
 
