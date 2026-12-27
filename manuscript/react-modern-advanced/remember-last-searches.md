@@ -150,7 +150,7 @@ function App() {
 }
 ~~~~~~~
 
-If there are fewer than six searches, the `slice()` method just returns the ones that are there. So when you reload the page, there is no button until you search for something else. If you search for the same term more than once, you may still see more than five buttons. That's not a mistake in the new line. React can't tell buttons with the same key apart, so it leaves old ones on the page, and the second task will fix this.
+If there are fewer than six searches, the `slice()` method just returns the ones that are there. So when you reload the page, there is no button until you submit another search. If you search for the same term more than once, you may still see more than five buttons. That's not a mistake in the new line. React can't tell buttons with the same key apart, so it leaves old ones on the page, and the second task will fix this.
 
 For the second task, we make sure that a search term is never in the array twice. If a user searches for a term again, we remove the old entry with the `filter()` method before we add the new one with `concat()`:
 

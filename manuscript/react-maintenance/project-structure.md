@@ -278,7 +278,7 @@ list/
 --list.test.jsx
 ~~~~~~~
 
-If you import a folder like `'./list'`, Vite looks for a file called *index.jsx* in it. So the other files wouldn't even notice that the *list.jsx* file has become a folder.
+If you import a folder like `'./list'`, Vite looks for a file called *index.jsx* in it. So the other files wouldn't even notice that the *list.jsx* file has become a folder. You only have to restart the development server, because otherwise the page is blank.
 
 You don't have to decide on a structure at the start of a project. Begin with a few files, and add a folder when you feel that you need it. And if keeping everything in one file feels right for a small application, there is no rule against it.
 

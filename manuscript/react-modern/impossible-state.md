@@ -63,7 +63,9 @@ function storiesReducer(state, action) {
         isLoading: false,
         isError: true,
       };
+# leanpub-end-insert
     case 'REMOVE_STORY':
+# leanpub-start-insert
       return {
         ...state,
         data: state.data.filter(

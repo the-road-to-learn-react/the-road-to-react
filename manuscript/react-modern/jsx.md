@@ -99,11 +99,11 @@ const welcome = {
 function App() {
   return (
     <div>
-      <h1>
 # leanpub-start-insert
+      <h1>
         {welcome.greeting} {welcome.title}
-# leanpub-end-insert
       </h1>
+# leanpub-end-insert
 
       <label htmlFor="search">Search: </label>
       <input id="search" type="text" />
@@ -190,19 +190,19 @@ In the last section, you saw two mistakes which are part of the daily life of ev
 ~~~~~~~
 [PARSE_ERROR] Expected corresponding JSX closing tag for 'input'.
 
-[ src/App.jsx:10:7 ]
+[ src/App.jsx:12:7 ]
 
- 9 |       <input id="search" type="text">
-10 |     </div>
+11 |       <input id="search" type="text">
+12 |     </div>
 
 [PARSE_ERROR] Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
 
-[ src/App.jsx:12:1 ]
+[ src/App.jsx:14:1 ]
 
-12 | }
+14 | }
 ~~~~~~~
 
-I shortened it here, but there are two messages for one mistake, and only the first one helps. So always start with the first message. The numbers tell you where the problem was noticed: line 10, character 7. The mistake itself is often a bit earlier, here in line 9. Once you have fixed it and saved the file, the message disappears on its own.
+I shortened it here, but there are two messages for one mistake, and only the first one helps. So always start with the first message. The numbers tell you where the problem was noticed: line 12, character 7. The mistake itself is often a bit earlier, here in line 11. Once you have fixed it and saved the file, the message disappears on its own.
 
 **The page is blank.** In this case, Vite was able to translate your code, but it failed while it was running in the browser. The message is in the browser's developer tools. Open them with a right-click on the page, select *Inspect*, and go to the *Console* tab. For example, if there is a typo in the name of a variable, let's say `{tilte}` instead of `{title}`, you will find the following message there:
 

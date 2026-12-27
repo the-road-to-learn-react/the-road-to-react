@@ -1321,7 +1321,7 @@ Your tests stay in the project from now on, so keep them running while you conti
   * If there is an empty search term in the local storage, the application doesn't send a request. Hint: There is a `toHaveBeenCalled` matcher, and you can put `.not` in front of it.
   * If the list is sorted by "Title" in reverse order and a user clicks "Points", the points start with their normal order.
   * If a user types something into the input field without submitting it, "More" still loads the next page of the current search. Hint: To break it, replace `search.term` with `searchTerm` in the `handleMore` function.
-* Optional: Read more about [writing tests with Playwright](https://playwright.dev/docs/writing-tests), and write an E2E test which opens your application and searches for a story.
+* Optional: Read more about [writing tests with Playwright](https://playwright.dev/docs/writing-tests), and write an E2E test which opens your application and searches for a story. Put it into a new project next to this one, because `npm test` would run its file too, and fail.
 
 ### Interview Questions:
 

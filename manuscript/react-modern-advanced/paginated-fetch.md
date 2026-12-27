@@ -166,11 +166,11 @@ function App() {
 }
 ~~~~~~~
 
-Now the list grows with every click on the button. If you have sorted the list before, don't look for the new stories at the end, because they are sorted into the list too.
+Now the list grows with every click on the button.
 
 A word of warning before you change the next line of code: When you save the *src/App.jsx* file after you have clicked "More", the last page is suddenly in the list twice, and the console says `Encountered two children with the same key`. This is not a mistake in your code. The development server replaces the file while the application is running, and React runs all effects again. So the last page is fetched again and added to the list again. Reload the page whenever this happens. Your users will never see it, because it only happens in development.
 
-However, there is a flicker which your users will see. When fetching the next page, the whole list disappears for a moment, because we display "Loading ..." instead of it. Once the request is done, the list comes back, and the user has to scroll down to find the new stories:
+However, there is a flicker which your users will see. When fetching the next page, the whole list disappears for a moment, because we display "Loading ..." instead of it. Once the request is done, the list comes back without its sort, and the user has to scroll down to find the new stories:
 
 ![](images/flicker.png)
 
@@ -205,7 +205,7 @@ function App() {
 }
 ~~~~~~~
 
-This has two consequences for a new search as well. First, the old stories stay in the list until the new ones arrive, and "Loading ..." is below them, so you may have to scroll down to see it. And second, the list keeps its sort now, because the List component and its state don't disappear anymore while we are loading.
+This has two consequences for a new search as well. First, the old stories stay in the list until the new ones arrive, and "Loading ..." is below them, so you may have to scroll down to see it. And second, the list keeps its sort now, because the List component and its state don't disappear anymore while we are loading. So don't look for the next stories at the end of a sorted list, because they are sorted into it.
 
 There is one thing left to do. Search for something that doesn't exist (e.g. "qwertzuiopasdf"). There are no stories, but there is a "More" button. It's also still there after the last page. Fortunately, the API tells us the number of pages. Because it starts to count at 0, the last page is `nbPages - 1`. In other words, there are more pages if `page + 1` is less than `nbPages`.
 

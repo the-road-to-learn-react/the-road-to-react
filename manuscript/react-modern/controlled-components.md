@@ -34,14 +34,14 @@ function Search(props) {
   return (
     <div>
       <label htmlFor="search">Search: </label>
+# leanpub-start-insert
       <input
         id="search"
         type="text"
-# leanpub-start-insert
         value={props.search}
-# leanpub-end-insert
         onChange={props.onSearch}
       />
+# leanpub-end-insert
     </div>
   );
 }

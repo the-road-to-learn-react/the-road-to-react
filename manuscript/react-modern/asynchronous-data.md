@@ -84,7 +84,7 @@ function getAsyncStories() {
 
 Don't forget the arrow function around `resolve()`. It's the same mistake as with `onChange={handleChange()}`: Without the arrow function, you call `resolve()` yourself right away, and the stories show up without any delay.
 
-Reload the page, and you should see an empty list for two seconds. Afterward, the "React" story shows up. The "Redux" story is there too, but our search term is still "React", so it's filtered out until you clear the input field. The following drawing shows what happens step by step:
+Reload the page, and you should see an empty list for two seconds. Afterward, the stories show up. If the search term is "React", you only see the "React" story, because the "Redux" story is filtered out. The following drawing shows what happens step by step:
 
 ![](images/first-render-without-data.png)
 

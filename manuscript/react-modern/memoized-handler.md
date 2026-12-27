@@ -100,7 +100,9 @@ function App() {
         console.error(error);
         dispatchStories({ type: 'STORIES_FETCH_FAILURE' });
       });
+# leanpub-start-insert
     // B
+# leanpub-end-insert
   }, [searchTerm]);
 
 # leanpub-start-insert

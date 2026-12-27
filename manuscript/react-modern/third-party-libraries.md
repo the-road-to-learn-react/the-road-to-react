@@ -84,7 +84,7 @@ So should you always use axios? No. For an application like ours, `fetch()` with
 This question is about more than convenience, because every library is code from someone else that runs on your machine and in your application. On 31 March 2026, an attacker took over the npm account of axios' lead maintainer and [published two versions with malware](https://github.com/axios/axios/issues/10636), 1.14.1 and 0.30.4. They were removed after about three hours. The versions that you get today are not affected, but it can happen to every library. There are a few things that you can do about it:
 
 * Keep the *package-lock.json* file and add it to your Git repository. It makes sure that everybody on the team installs the same versions, and not one that has just been published.
-* Don't be the first one to install a new version. With `npm install axios --min-release-age=7`, npm only takes versions which are older than seven days. The two versions from above were gone long before that.
+* Don't be the first one to install a new version. When you add the next library to a project, put `--min-release-age=7` at the end of the `npm install` command, and npm only takes versions which are older than seven days. The two versions from above were gone long before that.
 * Run `npm audit` from time to time. It tells you about known security problems in your dependencies.
 
 ### Exercises:

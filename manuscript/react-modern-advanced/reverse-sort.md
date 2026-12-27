@@ -114,7 +114,7 @@ The reverse sort works now, so you have a fully sortable list! Click each button
   * Optional: If you are using TypeScript, check out the author's source code [here](https://github.com/the-road-to-learn-react/hacker-stories/tree/2026_reverse-sort-ts).
 * Remove `sort.sortKey === sortKey &&` from the handler, reload the page, and click "Points". What's wrong with the order, and why? Undo your change afterward.
 * Sort the list by "Title" and search for other stories afterward. Why is the sort gone? What would be different if the sort state was in the App component?
-* Give the user feedback about the active sort and its direction, for example with an arrow next to the text of the active button.
+* Give the user feedback about the active sort and its direction, for example with an arrow next to the text of the active button. Undo your changes afterward.
 
 ### Interview Questions:
 
